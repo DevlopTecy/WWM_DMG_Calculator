@@ -1,0 +1,152 @@
+{
+  "ShatteredStone": {
+    "name": "Shattered Stone",
+    "shortName": "ShS",
+    "description": "Reduces Physical Defense by 5% against non-player targets.",
+    "duration": 10,
+    "refresh": true,
+    "showCoverage": true,
+    "maxStack": 1,
+    "shared": true,
+    "effect": [{ "effect": { "defenseBonus": -0.05 } }]
+  },
+  "SoulShaken": {
+    "name": "Soul-Shaken",
+    "shortName": "SS",
+    "description": "Ordinary DoT damage taken increases by 5% per stack, plus 5% for Strategic Sword or Heavenquaker Spear. High Bleed instead receives 10% per stack; these bonuses do not stack.",
+    "duration": 18,
+    "maxStack": 5,
+    "shared": true,
+    "stackEffects": [
+      [
+        {
+          "effect": { "dmgBonus": 0.05 },
+          "requirement": [
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ]
+        },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "martialArt", "value": "HeavenQuakerSpear" },
+                { "target": "martialArt", "value": "StrategicSword" }
+              ]
+            },
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ],
+          "effect": { "dmgBonus": 0.05 }
+        },
+        { "requirement": [{ "target": "skillTag", "value": "HighBleed" }], "effect": { "dmgBonus": 0.1 } }
+      ],
+      [
+        {
+          "effect": { "dmgBonus": 0.1 },
+          "requirement": [
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ]
+        },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "martialArt", "value": "HeavenQuakerSpear" },
+                { "target": "martialArt", "value": "StrategicSword" }
+              ]
+            },
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ],
+          "effect": { "dmgBonus": 0.1 }
+        },
+        { "requirement": [{ "target": "skillTag", "value": "HighBleed" }], "effect": { "dmgBonus": 0.2 } }
+      ],
+      [
+        {
+          "effect": { "dmgBonus": 0.15 },
+          "requirement": [
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ]
+        },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "martialArt", "value": "HeavenQuakerSpear" },
+                { "target": "martialArt", "value": "StrategicSword" }
+              ]
+            },
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ],
+          "effect": { "dmgBonus": 0.15 }
+        },
+        { "requirement": [{ "target": "skillTag", "value": "HighBleed" }], "effect": { "dmgBonus": 0.3 } }
+      ],
+      [
+        {
+          "effect": { "dmgBonus": 0.2 },
+          "requirement": [
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ]
+        },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "martialArt", "value": "HeavenQuakerSpear" },
+                { "target": "martialArt", "value": "StrategicSword" }
+              ]
+            },
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ],
+          "effect": { "dmgBonus": 0.2 }
+        },
+        { "requirement": [{ "target": "skillTag", "value": "HighBleed" }], "effect": { "dmgBonus": 0.4 } }
+      ],
+      [
+        {
+          "effect": { "dmgBonus": 0.25 },
+          "requirement": [
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ]
+        },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "martialArt", "value": "HeavenQuakerSpear" },
+                { "target": "martialArt", "value": "StrategicSword" }
+              ]
+            },
+            { "operator": "not", "operand": [{ "target": "skillTag", "value": "HighBleed" }] },
+            { "target": "skillTag", "value": "DOT" }
+          ],
+          "effect": { "dmgBonus": 0.25 }
+        },
+        { "requirement": [{ "target": "skillTag", "value": "HighBleed" }], "effect": { "dmgBonus": 0.5 } }
+      ]
+    ],
+    "refresh": true
+  },
+  "WineGu": {
+    "name": "Wine Gu",
+    "duration": 15,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [{ "effect": { "dmgBonus": 0.05 } }],
+    "shortName": "WG"
+  }
+}

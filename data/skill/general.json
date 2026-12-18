@@ -1,0 +1,399 @@
+{
+  "UseMedicine": {
+    "name": "Use Medicine",
+    "castTime": 1.623,
+    "defaultInterruptTime": 1.371,
+    "cooldown": 1,
+    "ignorePing": true,
+    "interruptPriority": { "sourceSkillId": 57001001, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPoints": [{ "time": 1.371, "description": { "kind": "recovery" } }],
+    "action": [
+      { "type": "heal", "target": "self", "maxHPRatio": 0.26, "flatHealing": 60000, "time": 0.797 },
+      { "type": "useMedicine", "time": 1.623 }
+    ],
+    "tags": ["General"]
+  },
+  "PiercingDamage": {
+    "name": "Piercing Damage",
+    "damageGroup": { "id": "FivefoldBleed", "name": "Fivefold Bleed" },
+    "castTime": 0,
+    "action": [{ "type": "damage", "qi": { "rate": 0.6 }, "phyCoef": 1, "time": 0 }],
+    "modifier": [],
+    "tags": ["Triggered", "DirectDamage", "PiercingDamage"]
+  },
+  "Defense": {
+    "interruptPriority": { "sourceSkillId": 20301011, "priority": 1 },
+    "name": "Defense",
+    "castTime": 0.3,
+    "editableCastTime": { "min": 0.2, "defense": true },
+    "action": [],
+    "modifier": [],
+    "tags": ["General"],
+    "attackResponse": { "onSuccess": "DefenseSuccess", "perAttack": true },
+    "movement": null
+  },
+  "RiposteTrigger": {
+    "name": "Riposte Trigger",
+    "castTime": 10,
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Riposte",
+        "stack": 1,
+        "reapply": true,
+        "time": 10,
+        "requirement": [{ "target": "self", "value": "Cadence" }]
+      }
+    ],
+    "modifier": [
+      { "requirement": [{ "target": "self", "value": "ExquisiteSceneryT4" }], "effect": { "castTimeModifier": -5 } }
+    ],
+    "tags": ["General", "Triggered"]
+  },
+  "AoRT4Shield": {
+    "name": "AoR T4 Shield",
+    "castTime": 3,
+    "action": [
+      { "type": "apply", "target": "self", "value": "Shield", "stack": 1, "duration": 14, "reapply": true, "time": 0 },
+      {
+        "type": "extend",
+        "target": "self",
+        "value": "Shield",
+        "duration": 2,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "FormBend4" }]
+      }
+    ],
+    "modifier": [],
+    "tags": ["General", "Shield"],
+    "movement": null
+  },
+  "Deflect": {
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
+    "ignorePing": true,
+    "name": "Deflect",
+    "castTime": {
+      "function": "switch",
+      "param1": "currentWeapon",
+      "param2": {
+        "HengBlade": 0.25,
+        "MoBlade": 0.3,
+        "Spear": 0.3,
+        "Umbrella": 0.3,
+        "RopeDart": 0.3,
+        "Gauntlet": 0.3,
+        "Sword": 0.3,
+        "Fan": 0.3,
+        "DualBlades": 0.3
+      },
+      "fallback": 0.3
+    },
+    "action": [],
+    "modifier": [],
+    "tags": ["Deflect"],
+    "movement": null
+  },
+  "DeflectSuccessful": {
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
+    "ignorePing": true,
+    "name": "Deflect (Successful)",
+    "castTime": {
+      "function": "switch",
+      "param1": "currentWeapon",
+      "param2": {
+        "HengBlade": 0.25,
+        "MoBlade": 0.3,
+        "Spear": 0.3,
+        "Umbrella": 0.3,
+        "RopeDart": 0.3,
+        "Gauntlet": 0.3,
+        "Sword": 0.3,
+        "Fan": 0.3,
+        "DualBlades": 0.3
+      },
+      "fallback": 0.3
+    },
+    "action": [],
+    "modifier": [],
+    "tags": ["Deflect"],
+    "attackResponse": { "endMargin": 0.1, "onSuccess": "DeflectSuccess", "fallback": true },
+    "movement": null
+  },
+  "MoraleChant": {
+    "name": "Morale Chant",
+    "damageGroup": { "id": "MoraleChant", "name": "Morale Chant" },
+    "castTime": 0,
+    "cooldown": 10,
+    "action": [
+      { "type": "damage", "phyCoef": 1, "phyBonus": 0, "attrBonus": 0, "time": 0, "attrCoef": 1 },
+      {
+        "type": "damage",
+        "phyCoef": 1,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0,
+        "attrCoef": 1,
+        "requirement": [{ "target": "target", "value": "Controlled" }]
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "General", "MoraleChant", "Triggered"],
+    "cooldownGroup": "MoraleChant"
+  },
+  "BreakingPointT6Dodge": {
+    "name": "Disintegration",
+    "castTime": 0,
+    "cooldown": 15,
+    "action": [
+      { "type": "apply", "target": "self", "value": "Disintegration", "stack": 5, "reapply": true, "time": 0 },
+      { "type": "apply", "target": "self", "value": "BreakingPointCooldown", "time": 0 }
+    ],
+    "tags": ["Triggered"]
+  },
+  "PerfectDodge": {
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2, "canCancelDefense": true },
+    "name": "Perfect Dodge",
+    "castTime": {
+      "function": "switch",
+      "param1": "currentWeapon",
+      "param2": {
+        "HengBlade": 0.4,
+        "MoBlade": 0.7,
+        "Spear": 0.4,
+        "Umbrella": 0.4,
+        "RopeDart": 0.4,
+        "Gauntlet": 0.4,
+        "Sword": 0.4,
+        "Fan": 0.5,
+        "DualBlades": 0.3
+      },
+      "fallback": 0.4
+    },
+    "action": [],
+    "modifier": [],
+    "tags": ["General", "PerfectDodge"],
+    "attackResponse": {
+      "endMargin": 0.1,
+      "onSuccess": "PerfectDodgeSuccess",
+      "fallback": true,
+      "successRecovery": { "param1": "currentWeapon", "param2": { "DualBlades": 0.1 }, "function": "switch" }
+    },
+    "movement": null
+  },
+  "Dodge": {
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2, "canCancelDefense": true },
+    "name": "Dodge",
+    "castTime": {
+      "function": "switch",
+      "param1": "currentWeapon",
+      "param2": {
+        "HengBlade": 0.4,
+        "MoBlade": 0.7,
+        "Spear": 0.4,
+        "Umbrella": 0.4,
+        "RopeDart": 0.4,
+        "Gauntlet": 0.4,
+        "Sword": 0.4,
+        "Fan": 0.5,
+        "DualBlades": 0.3
+      },
+      "fallback": 0.4
+    },
+    "action": [{ "type": "consumeResource", "value": "Endurance", "amount": 15, "time": 0 }],
+    "modifier": [],
+    "tags": ["General", "Dodge", "PerfectDodge"],
+    "attackResponse": {
+      "endMargin": 0.1,
+      "duration": { "function": "switch", "param1": "currentWeapon", "param2": { "Gauntlet": 0.25 }, "fallback": 0.2 },
+      "onSuccess": "PerfectDodgeSuccess",
+      "successRecovery": { "param1": "currentWeapon", "param2": { "DualBlades": 0.1 }, "function": "switch" }
+    },
+    "movement": null
+  },
+  "PerfectDodgeSuccess": {
+    "name": "Perfect Dodge",
+    "castTime": 0,
+    "action": [
+      { "type": "addResource", "value": "Vitality", "amount": 3, "time": 0 },
+      {
+        "type": "addResource",
+        "value": "Vitality",
+        "amount": 1,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "FuryHarvestT1" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Etherwrath",
+        "stack": 5,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Etherwrath4P" }]
+      },
+      {
+        "type": "trigger",
+        "target": "self",
+        "value": "BreakingPointT6Dodge",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "BreakingPointT6" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "MysteryDMGBoost",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Mystery" }],
+        "boostDamageSource": "Mystery"
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "MysteryDMGBoost",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "MysteryUmbra" }],
+        "boostDamageSource": "MysteryUmbra"
+      },
+      {
+        "type": "trigger",
+        "target": "self",
+        "requirement": [{ "target": "self", "value": "MysteryUmbra" }],
+        "value": {
+          "function": "switch",
+          "param1": "currentWeapon",
+          "param2": {
+            "HengBlade": "GhostlyStepsUmbraDodgeHengBlade",
+            "MoBlade": "GhostlyStepsUmbraDodgeMoBlade",
+            "Spear": "GhostlyStepsUmbraDodgeSpear",
+            "Umbrella": "GhostlyStepsUmbraDodgeUmbrella",
+            "RopeDart": "GhostlyStepsUmbraDodgeRopeDart",
+            "Gauntlet": "GhostlyStepsUmbraDodgeGauntlet",
+            "DualBlades": "GhostlyStepsUmbraDodgeDualBlades"
+          },
+          "resolveAt": "skillStart"
+        },
+        "time": 0
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Samsara",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "EchoesOfOblivionT3" }]
+      }
+    ],
+    "tags": ["Triggered", "General", "PerfectDodge"]
+  },
+  "DeflectSuccess": {
+    "name": "Deflect (Successful)",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "AdaptiveSteelHengBlade",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "AdaptiveSteelT0" },
+          { "target": "currentWeapon", "value": "HengBlade" }
+        ]
+      },
+      { "type": "addResource", "value": "Vitality", "amount": 3, "time": 0 },
+      {
+        "type": "addResource",
+        "value": "Vitality",
+        "amount": 1,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "FuryHarvestT4" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cleftpeak",
+        "stack": 5,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Cleftpeak4P" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "RisingMomentum",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "targetType", "value": "Boss" }]
+      }
+    ],
+    "tags": ["Triggered", "Deflect"]
+  },
+  "DivinecraftSolidFoundationGrant": {
+    "name": "Solid Foundation (Grant)",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "DivinecraftSolidFoundation",
+        "stack": 1,
+        "reapply": true,
+        "time": 0
+      }
+    ],
+    "modifier": [],
+    "tags": ["Triggered", "Divinecraft"]
+  },
+  "DivinecraftSolidFoundationStrike": {
+    "name": "Solid Foundation",
+    "castTime": 0,
+    "action": [{ "type": "damage", "phyCoef": 0.4, "rateRoute": "divinecraft", "averageAttack": true, "time": 0 }],
+    "modifier": [],
+    "tags": ["Triggered", "DirectDamage", "Divinecraft"]
+  },
+  "DefenseSuccess": {
+    "name": "Defense (Successful)",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Riposte",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "ExquisiteSceneryT0" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cadence",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "ExquisiteSceneryT0" }]
+      }
+    ],
+    "tags": ["General", "Triggered"]
+  },
+  "MoraleChantHealing": {
+    "name": "Morale Chant Healing",
+    "damageGroup": { "id": "MoraleChant", "name": "Morale Chant" },
+    "castTime": 0,
+    "cooldown": 10,
+    "cooldownGroup": "MoraleChant",
+    "action": [{ "type": "heal", "phyCoef": 1, "silkbindCoef": 1, "phyBonus": 0, "attrBonus": 0, "time": 0 }],
+    "tags": ["Heal", "General", "MoraleChant", "Triggered"]
+  },
+  "PurewrathStack": {
+    "name": "Purewrath Script",
+    "castTime": 0,
+    "action": [{ "type": "apply", "target": "self", "value": "Purewrath", "stack": 1, "time": 0 }],
+    "tags": ["Triggered"]
+  }
+}

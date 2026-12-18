@@ -1,0 +1,27 @@
+{
+  "Vulnerable": {
+    "name": "Vulnerable",
+    "shortName": "Vul",
+    "showCoverage": true,
+    "description": "Increases HP damage taken by 8%, with an additional 10% for Might. Does not increase Qi damage.",
+    "duration": 16,
+    "maxStack": 1,
+    "shared": true,
+    "effect": [
+      { "hpDMGBonus": 0.08, "qiDMGBonus": 0 },
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "martialArt", "value": "StormbreakerSpear" },
+              { "target": "martialArt", "value": "ThundercryBlade" }
+            ]
+          }
+        ],
+        "effect": { "hpDMGBonus": 0.1, "qiDMGBonus": 0 }
+      }
+    ],
+    "refresh": true
+  }
+}

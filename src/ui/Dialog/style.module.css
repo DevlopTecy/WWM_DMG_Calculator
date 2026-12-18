@@ -1,0 +1,18 @@
+@layer ui {
+  .dialog {
+    inline-size: min(47.5rem, calc(100dvw - var(--space-lg) * 2));
+    max-block-size: calc(100dvh - var(--space-xl));
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 var(--space-lg) 4.25rem var(--shadow-strong);
+  }
+
+  .dialog::backdrop {
+    background: var(--backdrop);
+    backdrop-filter: blur(0.125rem);
+  }
+}

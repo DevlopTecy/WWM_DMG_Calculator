@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-subtle: var(--text-subtle);
+  --color-sand: var(--sand);
+  --color-on-sand: var(--on-sand);
+  --color-sand-container: var(--sand-container);
+  --color-sage: var(--sage);
+  --color-on-sage: var(--on-sage);
+  --color-sage-container: var(--sage-container);
+  --color-mist: var(--mist);
+  --color-on-mist: var(--on-mist);
+  --color-mist-container: var(--mist-container);
+  --color-rose: var(--rose);
+  --color-on-rose: var(--on-rose);
+  --color-rose-container: var(--rose-container);
+  --font-hero: "Manrope", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Moonlit Mist · DAWN (Light Ink Wash) */
+:root {
+  --canvas: #f3efe7;
+  --surface: #faf7f1;
+  --surface-2: #eee9de;
+  --surface-3: #e5dfd1;
+  --line: #ded7c8;
+  --line-strong: #cec5b4;
+  --text: #2b2e35;
+  --text-muted: #5e6472;
+  --text-subtle: #747b89;
+  --sand: #8a6a2f;
+  --on-sand: #faf7f1;
+  --sand-container: #ede3cf;
+  --sage: #3f7566;
+  --on-sage: #faf7f1;
+  --sage-container: #dde9e4;
+  --mist: #4c6290;
+  --on-mist: #faf7f1;
+  --mist-container: #e0e6f1;
+  --rose: #a54e4e;
+  --on-rose: #faf7f1;
+  --rose-container: #f2e2e2;
+
+  /* Map existing WBM variables so embedded WBM editors/dialogs harmonize with Moonlit Dawn */
+  --bg: #f3efe7;
+  --panel: #faf7f1;
+  --panel-alt: #eee9de;
+  --ink: #2b2e35;
+  --muted: #5e6472;
+  --accent: #8a6a2f;
+  --accent-deep: #6b5020;
+  --accent-soft: #ede3cf;
+  --line-soft: #ded7c8;
+  --good: #3f7566;
+  --bad: #a54e4e;
+}
+
+/* Moonlit Mist · DUSK (Default Midnight Charcoal) */
+html.dark {
+  --canvas: #14171c;
+  --surface: #1b1f26;
+  --surface-2: #232831;
+  --surface-3: #2b313c;
+  --line: #252932;
+  --line-strong: #323844;
+  --text: #dde1e8;
+  --text-muted: #a3aab8;
+  --text-subtle: #858d9c;
+  --sand: #e0c9a0;
+  --on-sand: #2a2113;
+  --sand-container: #302d2a;
+  --sage: #a4c3b2;
+  --on-sage: #16241d;
+  --sage-container: #293031;
+  --mist: #9fb3d1;
+  --on-mist: #16202e;
+  --mist-container: #282e38;
+  --rose: #dca3a3;
+  --on-rose: #2e1a1a;
+  --rose-container: #302a2f;
+  --bg: #14171c;
+  --panel: #1b1f26;
+  --panel-alt: #232831;
+  --ink: #dde1e8;
+  --muted: #a3aab8;
+  --accent: #e0c9a0;
+  --accent-deep: #c9af82;
+  --accent-soft: #302d2a;
+  --line-soft: #252932;
+  --good: #a4c3b2;
+  --bad: #dca3a3;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--text);
+    font-family:
+      Manrope,
+      "Noto Sans",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .tabular-nums,
+  .font-data {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.lantern-halo {
+  filter: drop-shadow(0 0 10px rgb(224 201 160 / 0.2));
+}
+
+html:not(.dark) .lantern-halo {
+  filter: drop-shadow(0 0 10px rgb(138 106 47 / 0.16));
+}
+
+.calm-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    rgb(220 163 163 / 0.34) 3px,
+    rgb(220 163 163 / 0.34) 6px
+  );
+}
+
+html:not(.dark) .calm-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    rgb(165 78 78 / 0.24) 3px,
+    rgb(165 78 78 / 0.24) 6px
+  );
+}
+
+/* Custom thin subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+/* Ensure modals and WBM subpanels inside drawers sit comfortably in Moonlit surface */
+.moonlit-embedded-host {
+  color: var(--text);
+}
+
+.moonlit-embedded-host .panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}

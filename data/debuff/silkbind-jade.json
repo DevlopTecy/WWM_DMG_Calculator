@@ -1,0 +1,36 @@
+{
+  "LingeringBone": {
+    "name": "Lingering Bone",
+    "duration": 5,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "shortName": "LB"
+  },
+  "JadeCombo": {
+    "name": "Combo",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "Ballistic" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BlossomBarrageT1" }] }
+        ],
+        "effect": { "hpDMGBonus": 0.1 }
+      }
+    ]
+  },
+  "EmptyPeak": {
+    "name": "Empty Peak",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "description": "The applier deals 5% more Qi damage. Reapplication renews the ten-second duration.",
+    "effect": [{ "qiDMGBonus": 0.05 }],
+    "shared": false
+  }
+}

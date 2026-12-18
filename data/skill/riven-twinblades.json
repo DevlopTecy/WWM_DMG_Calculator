@@ -1,0 +1,372 @@
+{
+  "HeroesBlood": {
+    "interruptPriority": { "sourceSkillId": 20503105, "priority": 2 },
+    "name": "Hero's Blood",
+    "shortName": "TB Special",
+    "castTime": 0.758888888888889,
+    "cooldown": 12,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.35897827388888887,
+        "phyCoef": 0.329365,
+        "phyBonus": 91.5,
+        "attrCoef": 0.329365,
+        "attrBonus": 50,
+        "hitbox": [-1, 1],
+        "sweep": true
+      },
+      {
+        "type": "damage",
+        "time": 0.35953183777777775,
+        "phyCoef": 0.329365,
+        "phyBonus": 91.5,
+        "attrCoef": 0.329365,
+        "attrBonus": 50,
+        "hitbox": [-1, 1],
+        "sweep": true
+      },
+      { "type": "addResource", "value": "Binge", "amount": 40, "time": 0.35897827388888887, "requiresHit": true },
+      { "type": "trigger", "value": "DraughtBingeCheck", "time": 0.35897827388888887, "requiresHit": true },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "Drunkslay",
+        "stack": 1,
+        "time": 0.35897827388888887,
+        "requirement": [{ "target": "self", "value": "SkyspeakT6" }],
+        "requiresHit": true
+      }
+    ],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "DualBlades",
+      "RivenTwinblades",
+      "HeroesBlood",
+      "Special",
+      "BamboocutDraught"
+    ],
+    "martialArt": "rivenTwinblades",
+    "weapon": "DualBlades",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.03, -0.312566],
+        [0.06, -0.415426],
+        [0.351666667, -0.415426]
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.351666667, 0.0],
+            [0.411666667, 0.0],
+            [0.431666667, 0.084849],
+            [0.451666667, 1.021541],
+            [0.471666667, 2.450094],
+            [0.491666667, 3.822887],
+            [0.511666667, 5.244105],
+            [0.531666667, 6.113895],
+            [0.551666667, 6.470672],
+            [0.571666667, 6.5],
+            [0.6, 6.5]
+          ],
+          "bands": [{ "below": 8, "to": -2.5 }]
+        }
+      ],
+      "window": [0.35897827388888887, 0.58181],
+      "lateContact": { "window": [0.55569, 0.58348], "hitbox": [-0.9, 2.1] }
+    }
+  },
+  "Reveldrift": {
+    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2, "windows": [{ "from": 0.466, "priority": 1000 }] },
+    "name": "Reveldrift",
+    "shortName": "TB Q",
+    "castTime": 1.1,
+    "cooldown": 15,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.331599348,
+        "phyCoef": 0.2640125,
+        "phyBonus": 73.25,
+        "attrCoef": 0.2640125,
+        "attrBonus": 40
+      },
+      {
+        "type": "damage",
+        "time": 0.40194170999999995,
+        "phyCoef": 0.2640125,
+        "phyBonus": 73.25,
+        "attrCoef": 0.2640125,
+        "attrBonus": 40,
+        "interrupt": { "route": { "legacySkillId": "ReveldriftCancel", "fields": { "cooldownGroup": "Reveldrift" } } }
+      },
+      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.331599348 },
+      {
+        "type": "interrupt",
+        "time": 0.63,
+        "interrupt": { "allow": ["Realmplay"], "description": { "kind": "skillShortName", "skillId": "Realmplay" } }
+      }
+    ],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "DualBlades",
+      "RivenTwinblades",
+      "Reveldrift",
+      "MartialArt",
+      "BamboocutDraught"
+    ],
+    "martialArt": "rivenTwinblades",
+    "weapon": "DualBlades",
+    "cooldownUses": 2,
+    "movement": {
+      "path": [
+        [0.2, 0.0],
+        [0.25, 0.036741],
+        [0.3, 0.156448],
+        [0.35, 0.574477],
+        [0.4, 1.057465],
+        [0.45, 1.377825],
+        [0.5, 1.635668],
+        [0.55, 1.795817],
+        [0.6, 1.905521],
+        [0.65, 1.991004],
+        [0.7, 2.061356],
+        [0.75, 2.123869],
+        [0.8, 2.187041],
+        [0.85, 2.256282],
+        [0.9, 2.316838],
+        [0.95, 2.373435],
+        [1.0, 2.443925],
+        [1.05, 2.518523],
+        [1.1, 2.569864]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.01 },
+        { "below": 5, "to": 2 }
+      ]
+    }
+  },
+  "Realmplay": {
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": { "sourceSkillId": 20503102, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
+    "requiresInterrupt": true,
+    "name": "Realmplay",
+    "castTime": 0.466,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.160908678,
+        "phyCoef": 0.402,
+        "phyBonus": 111.5,
+        "attrCoef": 0.402,
+        "attrBonus": 61
+      },
+      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.160908678 }
+    ],
+    "tags": ["DirectDamage", "MartialArts", "DualBlades", "RivenTwinblades", "MartialArt", "BamboocutDraught"],
+    "martialArt": "rivenTwinblades",
+    "weapon": "DualBlades",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, 0.148595],
+        [0.1, 0.296527],
+        [0.15, 0.456713],
+        [0.2, 0.666877],
+        [0.25, 0.839142],
+        [0.3, 1.048046],
+        [0.35, 1.611501],
+        [0.4, 1.721111],
+        [0.45, 1.796842],
+        [0.466, 1.816148]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.01 },
+        { "below": 4.5, "to": 1.5 }
+      ]
+    }
+  },
+  "HeroesBloodInebriate": {
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": {
+      "sourceSkillId": 20503106,
+      "priority": 2,
+      "windows": [{ "from": 0.7727272727272726, "until": 2.909090909090909, "priority": 1000 }]
+    },
+    "name": "Hero's Blood - Inebriate",
+    "shortName": "TB Deepdaze Special",
+    "castTime": 2.949090909090909,
+    "cooldown": 0,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.9546579000000001,
+        "phyCoef": 2.0394,
+        "phyBonus": 564,
+        "attrCoef": 2.0394,
+        "attrBonus": 307.5,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.38833947,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.46925877,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.59108859,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.6665579,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.7874780700000001,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 1.90930789,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 2.0302359699999997,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 2.09115088,
+        "phyCoef": 0.3399,
+        "phyBonus": 94,
+        "attrCoef": 0.3399,
+        "attrBonus": 51.25,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 2.5748394699999997,
+        "phyCoef": 1.0197,
+        "phyBonus": 282,
+        "attrCoef": 1.0197,
+        "attrBonus": 153.75,
+        "damageScale": 1.5
+      },
+      {
+        "type": "damage",
+        "time": 2.57574912,
+        "phyCoef": 1.0197,
+        "phyBonus": 282,
+        "attrCoef": 1.0197,
+        "attrBonus": 153.75,
+        "damageScale": 1.5
+      },
+      { "type": "apply", "target": "self", "value": "Carouse", "stack": 1, "time": 0 }
+    ],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "DualBlades",
+      "RivenTwinblades",
+      "HeroesBloodInebriate",
+      "Special",
+      "Deepdaze",
+      "InebriateEnhanced",
+      "BamboocutDraught"
+    ],
+    "martialArt": "rivenTwinblades",
+    "weapon": "DualBlades",
+    "movement": {
+      "path": [
+        [0.772727273, 0.0],
+        [0.784727273, -0.027097],
+        [0.796727273, -0.148832],
+        [0.808727273, -0.090676],
+        [0.820727273, 0.313826],
+        [0.832727273, 1.754189],
+        [0.844727273, 3.354836],
+        [0.856727273, 4.999972],
+        [0.868727273, 6.531715],
+        [0.880727273, 7.502321],
+        [0.892727273, 8.099766],
+        [0.904727273, 8.178699],
+        [0.916727273, 8.145055],
+        [0.928727273, 8.050942],
+        [0.940727273, 7.984825],
+        [0.952727273, 8.020247],
+        [0.9546579, 8.036564]
+      ],
+      "bands": [{ "below": 10, "to": 1 }],
+      "phases": [
+        {
+          "path": [
+            [2.545454545, 0.0],
+            [2.569454545, 0.429857],
+            [2.593454545, 0.923257],
+            [2.617454545, 1.829251],
+            [2.641454545, 3.497831],
+            [2.665454545, 5.659658],
+            [2.689454545, 7.702219],
+            [2.713454545, 8.176418],
+            [2.737454545, 7.966465],
+            [2.761454545, 7.955374],
+            [2.785454545, 7.957995],
+            [2.809454545, 7.96386],
+            [2.833454545, 7.969334],
+            [2.857454545, 7.974195],
+            [2.881454545, 7.98006],
+            [2.905454545, 7.98644],
+            [2.929454545, 7.993743],
+            [2.949090909, 8.0]
+          ],
+          "bands": [{ "below": 6, "to": -4 }]
+        }
+      ]
+    }
+  },
+  "DrunkslayDamage": {
+    "name": "Drunkslay",
+    "castTime": 0,
+    "tags": ["Triggered", "Replayed"],
+    "action": [{ "type": "replay", "coef": 0.2, "time": 0 }]
+  }
+}

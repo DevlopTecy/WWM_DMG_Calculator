@@ -1,0 +1,245 @@
+{
+  "name": "Sacred Sunderpoint",
+  "altersTimeline": true,
+  "sourceEdition": "Global",
+  "sourceId": 751,
+  "sourceTiers": [
+    [
+      {
+        "text": "Equipping both <Trialedge Spear|781|#C|20204> and <Peakwane Spear|781|#C|20205> allows you to activate both <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201>. Unleashing these Varied Combos and their triggered effects grants enhancements based on the Martial Art in use: <Trialedge Spear|781|#C|20204> deals an additional #Y5%#E Affinity damage, while <Peakwane Spear|781|#C|20205> grants #Y5%#E HP Drain."
+      }
+    ],
+    [
+      {
+        "text": "Equipping both <Trialedge Spear|781|#C|20204> and <Peakwane Spear|781|#C|20205> allows you to activate both <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201>. Unleashing these Varied Combos and their triggered effects grants enhancements based on the Martial Art in use: <Trialedge Spear|781|#C|20204> deals an additional #Y5%#E Affinity damage, while <Peakwane Spear|781|#C|20205> grants #Y5%#E HP Drain."
+      },
+      {
+        "text": "Casting <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201> grants #YClear Law#E and #YNoble Path#E respectively: #YClear Law#E increases HP damage dealt by the next <Windcalm Plunder|781|#C|20205|20205201> by #Y10%#E, while #YNoble Path#E increases HP damage dealt by the next <Rainhush Verdict|781|#C|20204|20204201> by #Y10%#E. If the target is a non-player unit, these damage boost effects are enhanced to #Y20%#E.",
+        "bullet": true
+      }
+    ],
+    [
+      {
+        "text": "Increases <Max Physical Attack|780|#C|15> based on Solo Mode Level.",
+        "bullet": true,
+        "soloLevelValues": [
+          {
+            "referenceTag": "<Max Physical Attack|780|#C|15>",
+            "formats": ["1f"],
+            "levels": [
+              null,
+              null,
+              null,
+              null,
+              14.9,
+              20.3,
+              26.7,
+              33.8,
+              39.6,
+              39.6,
+              39.6,
+              47,
+              54.8,
+              63.9,
+              70.9,
+              74.4,
+              77.9,
+              84,
+              90.6,
+              97.8,
+              105.5,
+              113.1,
+              121.3,
+              130.1,
+              139.5
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "text": "Equipping both <Trialedge Spear|781|#C|20204> and <Peakwane Spear|781|#C|20205> allows you to activate both <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201>. Unleashing these Varied Combos and their triggered effects grants enhancements based on the Martial Art in use: <Trialedge Spear|781|#C|20204> deals an additional #Y5%#E Affinity damage, while <Peakwane Spear|781|#C|20205> grants #Y5%#E HP Drain."
+      },
+      {
+        "text": "While #YLethal#E is active, Clear Law and Noble Path are enhanced into #YClear Law: Pierce#E and #YNoble Path: Pierce#E. #YClear Law: Pierce#E increases HP damage dealt by the next <Windcalm Plunder|781|#C|20205|20205201> by 15%, while #YNoble Path: Pierce#E increases HP damage dealt by the next <Rainhush Verdict|781|#C|20204|20204201> by 15%. If the target is a non-player unit, the damage boost effects are enhanced to #Y30%#E.",
+        "bullet": true
+      }
+    ],
+    [
+      {
+        "text": "Equipping both <Trialedge Spear|781|#C|20204> and <Peakwane Spear|781|#C|20205> allows you to activate both <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201>. Unleashing these Varied Combos and their triggered effects grants enhancements based on the Martial Art in use: <Trialedge Spear|781|#C|20204> deals an additional #Y5%#E Affinity damage, while <Peakwane Spear|781|#C|20205> grants #Y5%#E HP Drain."
+      },
+      {
+        "text": "The duration of #YClear Law#E and #YNoble Path#E series effects is increased to #Y8#E seconds. When #YLethal#E is not active, dealing damage to an Exhausted Boss unit with <Golden Edict|781|#C|20204|20204101> or <Dragonheart Rush|781|#C|20205|20205105> fully restores #YSpear Momentum#E and applies Spring Might to the target. This effect triggers up to once every #Y60#E seconds.",
+        "bullet": true
+      }
+    ],
+    [{ "text": "Increases <Direct Affinity Rate|780|#C|150> by 2.3%.", "bullet": true }],
+    [
+      {
+        "text": "Equipping both <Trialedge Spear|781|#C|20204> and <Peakwane Spear|781|#C|20205> allows you to activate both <Rainhush Verdict|781|#C|20204|20204201> and <Windcalm Plunder|781|#C|20205|20205201>. Unleashing these Varied Combos and their triggered effects grants enhancements based on the Martial Art in use: <Trialedge Spear|781|#C|20204> deals an additional #Y5%#E Affinity damage, while <Peakwane Spear|781|#C|20205> grants #Y5%#E HP Drain."
+      },
+      {
+        "text": "#YLethal#E DMG Boost effect enhanced: <Hush & Calm Series Skills|781|#C|20204|20204201> now deal #Y10%#E increased base damage against player units and #Y30%#E against non-player units. In non-Arena modes, <Hush & Calm Series Skills|781|#C|20204|20204201> now cost #Y1#E #YSpear Momentum#E. While #YLethal#E is active, these skills and their triggered effects also gain additional Affinity DMG Boost and HP Drain effects.",
+        "bullet": true
+      }
+    ]
+  ],
+  "effect": {
+    "ShenDuanQingFengT0": {
+      "effect": [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "BoltVCSeries" },
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "currentMartialArt", "value": "jueyuXuanfengSpear" },
+                [
+                  { "target": "self", "value": "ShenDuanQingFengT6" },
+                  { "target": "self", "value": "BoltFengRui" }
+                ]
+              ]
+            }
+          ],
+          "effect": { "affinityDmgBonus": 0.05 }
+        },
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "BoltVCSeries" },
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "currentMartialArt", "value": "boshanQuyueSpear" },
+                [
+                  { "target": "self", "value": "ShenDuanQingFengT6" },
+                  { "target": "self", "value": "BoltFengRui" }
+                ]
+              ]
+            }
+          ],
+          "effect": { "leech": 0.05 }
+        }
+      ]
+    },
+    "ShenDuanQingFengT1": {
+      "trigger": [
+        {
+          "event": "skillEnd",
+          "requirement": [{ "target": "skillTag", "value": "BoltRedVC" }],
+          "action": [
+            { "type": "consume", "target": "self", "value": "BoltZhongDao" },
+            {
+              "type": "apply",
+              "target": "self",
+              "value": "BoltMingFa",
+              "stack": 1,
+              "duration": 8,
+              "requirement": [{ "target": "self", "value": "ShenDuanQingFengT4" }]
+            },
+            {
+              "type": "apply",
+              "target": "self",
+              "value": "BoltMingFa",
+              "stack": 1,
+              "duration": 5,
+              "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShenDuanQingFengT4" }] }]
+            }
+          ]
+        },
+        {
+          "event": "skillEnd",
+          "requirement": [{ "target": "skillTag", "value": "BoltBlueVC" }],
+          "action": [
+            { "type": "consume", "target": "self", "value": "BoltMingFa" },
+            {
+              "type": "apply",
+              "target": "self",
+              "value": "BoltZhongDao",
+              "stack": 1,
+              "duration": 8,
+              "requirement": [{ "target": "self", "value": "ShenDuanQingFengT4" }]
+            },
+            {
+              "type": "apply",
+              "target": "self",
+              "value": "BoltZhongDao",
+              "stack": 1,
+              "duration": 5,
+              "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShenDuanQingFengT4" }] }]
+            }
+          ]
+        }
+      ]
+    },
+    "ShenDuanQingFengT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                14.9,
+                20.3,
+                26.7,
+                33.8,
+                39.6,
+                39.6,
+                39.6,
+                47,
+                54.8,
+                63.9,
+                70.9,
+                74.4,
+                77.9,
+                84,
+                90.6,
+                97.8,
+                105.5,
+                113.1,
+                121.3,
+                130.1,
+                139.5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ShenDuanQingFengT3": {},
+    "ShenDuanQingFengT4": {
+      "trigger": [
+        {
+          "event": "damage",
+          "requirement": [
+            { "target": "skillTag", "value": "BoltExhaustedRefill" },
+            { "target": "target", "value": "Exhausted" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "BoltFengRui" }] }
+          ],
+          "action": [
+            { "type": "setResource", "value": "SpearMomentum", "amount": 6 },
+            { "type": "apply", "target": "target", "value": "BoltQuanWei", "stack": 1 }
+          ],
+          "cooldown": 60
+        }
+      ]
+    },
+    "ShenDuanQingFengT5": { "effect": [{ "rawStat": { "directAffinity": 0.023 } }] },
+    "ShenDuanQingFengT6": {
+      "effect": [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "BoltVCSeries" },
+            { "target": "self", "value": "BoltFengRui" }
+          ],
+          "effect": { "baseDMGBonus": 0.3 }
+        }
+      ]
+    }
+  }
+}

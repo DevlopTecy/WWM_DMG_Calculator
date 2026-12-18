@@ -1,0 +1,468 @@
+@layer components {
+  @keyframes notice-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-xs));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .notice-area {
+    position: fixed;
+    inset-block-end: var(--space-lg);
+    inset-inline-end: var(--space-lg);
+    z-index: 40;
+    inline-size: min(26rem, calc(100vw - 2rem));
+    max-block-size: min(24rem, 55dvh);
+    overflow-y: auto;
+    pointer-events: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .notice-list {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2xs);
+  }
+
+  .notice-item {
+    --notice-bg: light-dark(#dbeefa, #162433);
+    --notice-border: light-dark(#8ec1e6, #2d557a);
+    --notice-fg: light-dark(#1c5480, #9cd0f8);
+    --notice-text: light-dark(#194568, #e4f1fc);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--notice-border);
+    border-radius: var(--radius-md);
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    box-shadow: 0 0.375rem 1.25rem var(--shadow-strong);
+    pointer-events: auto;
+    animation: notice-enter 200ms ease-out both;
+  }
+
+  .notice-item-error {
+    --notice-bg: light-dark(#f8dfdf, #2d1719);
+    --notice-border: light-dark(#dfa1a0, #763336);
+    --notice-fg: light-dark(#9f2321, #f69790);
+    --notice-text: light-dark(#7d1d1b, #fde9e7);
+  }
+
+  .notice-icon {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: 0 0 auto;
+    color: var(--notice-fg);
+  }
+
+  .notice-body {
+    min-inline-size: 0;
+
+    [data-button] {
+      margin-block-start: var(--space-xs);
+      border-color: transparent;
+    }
+  }
+
+  .notice-message {
+    margin: 0;
+    color: var(--notice-text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .notice-title {
+    color: var(--notice-fg);
+    font-weight: 700;
+  }
+
+  div.notice-message > .notice-title {
+    display: block;
+    margin-block-end: var(--space-3xs);
+  }
+
+  .notice-dismiss {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: oklch(from var(--notice-fg) l c h / 0.65);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+
+    svg {
+      display: block;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    &:hover {
+      background: oklch(from var(--notice-fg) l c h / 0.14);
+      color: var(--notice-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--notice-fg);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notice-item {
+      animation: none;
+    }
+  }
+
+  .setup-placeholder-panel {
+    min-block-size: var(--desktop-size-5-75, 92px);
+  }
+
+  /*
+   * A panel's heading, and the label of each row within it, sit above a joined option group
+   * whose rounded edge begins below them. Indenting by half that radius lines the text up
+   * with where the corner's curve ends, so the label reads as belonging to the block beneath
+   * it rather than sitting outboard of it. The offset is derived from the radius rather than
+   * written as a length, so it follows the token if the corner radius changes.
+   */
+  .setup-placeholder-panel [data-panel-heading],
+  .inner-way-panel [data-panel-heading],
+  .setup-category-panel [data-panel-heading] {
+    padding-block-end: var(--space-xs);
+    margin-block-end: var(--space-sm);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .setup-placeholder-panel [data-panel-heading] h2,
+  .inner-way-panel [data-panel-heading] h2,
+  .setup-category-panel [data-panel-heading] h2,
+  .gear-set-list .setup-field > span,
+  .setup-category-row > span {
+    margin-inline-start: 0;
+  }
+
+  .gear-set-list .setup-field > span,
+  .setup-category-row > span {
+    font-weight: 500;
+  }
+
+  .setup-placeholder-panel p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .setup-select {
+    inline-size: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--desktop-space-0-5, 7px);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .gear-set-list {
+    display: grid;
+    gap: var(--desktop-space-0-75, 12px);
+  }
+
+  .setup-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(4.5rem, auto);
+    align-items: center;
+    gap: var(--desktop-space-0-5, 8px);
+    color: var(--text-muted);
+  }
+
+  .gear-set-list .setup-field {
+    grid-template-columns: 1fr;
+    gap: var(--desktop-space-0-25, 6px);
+  }
+
+  .setup-option-control {
+    display: grid;
+    gap: var(--desktop-space-0-25, 5px);
+    min-inline-size: 0;
+  }
+
+  .setup-delta-label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--desktop-space-0-125, 2px);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .setup-delta-label > span {
+    display: block;
+  }
+
+  .setup-active-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--path-accent);
+    font-weight: 600;
+  }
+
+  .setup-active-label::before {
+    content: "✓";
+  }
+
+  .setup-inactive-label {
+    color: var(--text-muted);
+  }
+
+  /* Divinecraft Panel */
+  .divinecraft-panel [data-panel-heading] {
+    align-items: flex-start;
+  }
+
+  .divinecraft-option-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--desktop-space-0-25, 6px);
+  }
+
+  .divinecraft-option-spacer {
+    display: none;
+  }
+
+  .divinecraft-option-list .divinecraft-option:has(.divinecraft-none-mark) {
+    order: 1;
+  }
+
+  .divinecraft-option {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-rows: auto minmax(var(--desktop-size-1-5, 24px), auto) minmax(var(--desktop-size-1-5, 22px), auto);
+    align-content: start;
+    gap: var(--desktop-space-0-25, 5px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--desktop-space-0-25, 5px);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+  }
+
+  .divinecraft-option:hover:not(:disabled),
+  .divinecraft-option.selected {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+    color: var(--text);
+  }
+
+  .divinecraft-option:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+  }
+
+  .divinecraft-image-frame {
+    display: block;
+    inline-size: min(100%, 6rem);
+    margin-inline: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-2xs);
+    background: oklch(from var(--border) calc(l + 0.1) c h / 0.35);
+  }
+
+  .divinecraft-image-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .divinecraft-none-mark,
+  .script-none-mark {
+    display: grid;
+    inline-size: 100%;
+    block-size: 100%;
+    place-items: center;
+  }
+
+  .divinecraft-none-mark::before,
+  .script-none-mark::before {
+    content: "";
+    inline-size: 46%;
+    block-size: 46%;
+    background-color: var(--text-dim);
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.64 18.36L18.36 5.64'/%3E%3C/svg%3E");
+    transition: background-color var(--transition-fast);
+  }
+
+  :is(.script-option, .divinecraft-option):is(.selected, :hover)
+    :is(.script-none-mark, .divinecraft-none-mark)::before {
+    background-color: var(--path-accent);
+  }
+
+  .divinecraft-option strong {
+    align-self: center;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+
+  .divinecraft-option-status {
+    align-self: center;
+    min-inline-size: 0;
+  }
+
+  .divinecraft-option-status small {
+    display: block;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .divinecraft-option-status .setup-delta-label {
+    display: grid;
+    white-space: normal;
+  }
+
+  .script-option-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--desktop-space-0-25, 6px);
+  }
+
+  .script-option {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-rows: auto minmax(var(--desktop-size-1-5, 24px), auto) minmax(var(--desktop-size-1-5, 22px), auto);
+    align-content: start;
+    gap: var(--desktop-space-0-25, 5px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--desktop-space-0-25, 5px);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+  }
+
+  .script-option:hover,
+  .script-option.selected {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+    color: var(--text);
+  }
+
+  .script-image-frame {
+    display: block;
+    inline-size: min(100%, 6rem);
+    margin-inline: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-2xs);
+    background: oklch(from var(--border) calc(l + 0.1) c h / 0.35);
+  }
+
+  .script-image-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .script-option strong {
+    align-self: center;
+    min-inline-size: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    line-height: 1.15;
+  }
+
+  .script-option-status {
+    align-self: center;
+    min-inline-size: 0;
+  }
+
+  .script-option-status small {
+    display: block;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .script-option-status .setup-delta-label {
+    display: grid;
+    white-space: normal;
+  }
+
+  /* Food and Global Buffs/Debuffs share category labels above option groups. */
+  .setup-category-panel {
+    padding: var(--space-sm);
+  }
+
+  .setup-category-panel [data-panel-heading] {
+    margin-block-end: var(--space-sm);
+  }
+
+  .setup-category-list {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .setup-category-row {
+    display: grid;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    color: var(--text-muted);
+  }
+
+  /* Joined Food + Script + Divinecraft card */
+  .consumables-group {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0;
+  }
+
+  .consumables-group > [data-panel] {
+    margin-block-end: 0;
+    border-radius: 0;
+  }
+
+  .consumables-group > [data-panel]:first-child {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  .consumables-group > [data-panel] + [data-panel] {
+    border-block-start: 0;
+  }
+
+  .consumables-group > [data-panel]:last-child {
+    border-end-start-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+}

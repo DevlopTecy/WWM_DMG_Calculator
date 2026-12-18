@@ -1,0 +1,1090 @@
+{
+  "Formbend": {
+    "name": "Formbend",
+    "altersTimeline": true,
+    "tags": [
+      "SilkbindJade",
+      "VernalUmbrella",
+      "InkwellFan",
+      "StonesplitStrength",
+      "StonesplitMight",
+      "SnowpartingBlade",
+      "PhalanxbaneBlade",
+      "ThundercryBlade",
+      "StormbreakerSpear"
+    ],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "condition": "FormBend4",
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Moonflare": {
+    "name": "Moonflare",
+    "altersTimeline": true,
+    "tags": ["SilkbindDeluge", "PanaceaFan", "SoulshadeUmbrella"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Calmwaters": {
+    "name": "Calmwaters",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Eaglerise": {
+    "name": "Eaglerise",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "RippleStep": {
+    "name": "Ripple Step",
+    "altersTimeline": true,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "FlawlessGuardian": {
+    "name": "Flawless Guardian",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "BeyondtheChill": {
+    "name": "Beyond the Chill",
+    "altersTimeline": true,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Whirlsnow": {
+    "name": "Whirlsnow",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Jadeclasp": {
+    "name": "Jadeclasp",
+    "altersTimeline": true,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "maxHp": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                2960,
+                3440,
+                3440,
+                4000.0,
+                4000.0,
+                4620.0,
+                4620.0,
+                5300.0,
+                5300.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Ebonward": {
+    "name": "Ebonward",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Honorbound": {
+    "name": "Honorbound",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Brimflow": {
+    "name": "Brimflow",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Shadecrest": {
+    "name": "Shadecrest",
+    "altersTimeline": true,
+    "tags": ["BellstrikeBolt", "JueyuXuanfengSpear", "BoshanQuyueSpear"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "physicalDefense": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  39,
+                  45.4,
+                  45.4,
+                  52.8,
+                  52.8,
+                  60.6,
+                  60.6,
+                  69.8,
+                  69.8
+                ]
+              }
+            }
+          },
+          { "effect": { "directDamageReduction": 0.05 } },
+          {
+            "trigger": {
+              "event": "skillStart",
+              "cooldown": 20,
+              "requirement": [{ "target": "skillTag", "value": "DualWeapon" }],
+              "action": { "type": "apply", "target": "self", "value": "ShadecrestActive", "stack": 1 }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

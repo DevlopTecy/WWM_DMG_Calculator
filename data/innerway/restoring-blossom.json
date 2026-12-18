@@ -1,0 +1,67 @@
+{
+  "name": "Restoring Blossom",
+  "altersTimeline": true,
+  "effect": {
+    "RestoringBlossomT0": {
+      "effect": [
+        {
+          "effect": {
+            "criticalHealingStacks": {
+              "recipientBuff": "RestoringBlossomNurturing",
+              "casterBuff": "RestoringBlossomConcentration",
+              "duration": 6,
+              "maxStack": 3,
+              "receivedPerStack": 0.02,
+              "dealtPerStack": 0
+            }
+          }
+        }
+      ]
+    },
+    "RestoringBlossomT1": { "effect": [{ "effect": { "criticalHealingStacks": { "duration": 10 } } }] },
+    "RestoringBlossomT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "minSilkbind": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                7.6,
+                10.3,
+                13.6,
+                17.3,
+                20.2,
+                20.2,
+                20.2,
+                24,
+                28,
+                32.6,
+                36.2,
+                38,
+                39.8,
+                42.9,
+                46.3,
+                49.9,
+                53.9,
+                57.7,
+                61.9,
+                66.4,
+                71.2
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "RestoringBlossomT3": { "effect": [{ "effect": { "criticalHealingStacks": { "dealtPerStack": 0.02 } } }] },
+    "RestoringBlossomT4": { "effect": [{ "effect": { "criticalHealingStacks": { "maxStack": 6 } } }] },
+    "RestoringBlossomT5": { "effect": [{ "rawStat": { "criticalHealingBonus": 0.04 } }] },
+    "RestoringBlossomT6": {
+      "effect": [{ "effect": { "criticalHealingStacks": { "lowHPThreshold": 0.3, "additionalLowHPStacks": 2 } } }]
+    }
+  }
+}

@@ -1,0 +1,1203 @@
+@layer components {
+  .build-manager-panel {
+    container-name: build-manager;
+    container-type: inline-size;
+    min-block-size: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .build-manager-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--space-md);
+    min-block-size: 32rem;
+  }
+
+  .viewport-page-shell .build-manager-layout {
+    min-block-size: 0;
+  }
+
+  .build-list {
+    position: sticky;
+    inset-block-start: var(--space-md);
+    align-self: start;
+    display: flex;
+    min-block-size: 0;
+    max-block-size: calc(100dvh - 2rem);
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .viewport-page-shell .build-list {
+    position: static;
+    align-self: stretch;
+    max-block-size: none;
+    overflow: hidden;
+  }
+
+  .build-list-heading {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(min-content, max-content);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--desktop-space-0-5, 8px);
+    min-block-size: var(--desktop-size-2-75, 44px);
+    padding: var(--desktop-space-0-5, 8px) var(--desktop-space-0-5, 9px) var(--desktop-space-0-5, 8px)
+      var(--desktop-space-0-75, 13px);
+    border-block-end: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .build-list-entries {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .build-list-create {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: var(--desktop-size-2-75, 44px);
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--desktop-space-0-5, 7px);
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid var(--border-muted);
+    padding: var(--desktop-space-0-5, 9px) var(--desktop-space-0-75, 13px);
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 650;
+    text-align: start;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .build-list-create:hover {
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  .build-list-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--desktop-space-0-5, 8px);
+    min-block-size: var(--desktop-size-3-25, 52px);
+    border-block-end: 1px solid var(--border-muted);
+    padding: var(--desktop-space-0-5, 9px) var(--desktop-space-0-5, 8px) var(--desktop-space-0-5, 9px)
+      var(--desktop-space-0-75, 13px);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .build-list-item:hover {
+    background: color-mix(in oklab, var(--path-accent-soft) 50%, transparent);
+  }
+
+  .build-list-item.editing {
+    background: var(--path-accent-soft);
+  }
+
+  .build-list-item.incompatible {
+    opacity: 0.48;
+  }
+
+  .build-list-item.incompatible:hover,
+  .build-list-item.incompatible.editing {
+    opacity: 0.78;
+  }
+
+  .build-list-item > span {
+    min-inline-size: 0;
+  }
+
+  .build-list-item > .build-select-button {
+    display: block;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* Extend selection across the row's padding and gaps; keep removal above it. */
+  .build-select-button::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .build-list-item strong,
+  .build-list-item small {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .build-list-item small {
+    margin-block-start: var(--desktop-space-0-125, 2px);
+    color: var(--text-muted);
+  }
+
+  .active-build-icon {
+    margin-inline-end: var(--desktop-space-0-25, 6px);
+    color: var(--path-accent);
+    font-style: normal;
+  }
+
+  .build-remove-button {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+
+    /* 24px is the smallest target that clears WCAG 2.2 AA's 24×24 minimum, and it gives a 1em
+       icon 4px of breathing room on each side rather than 3.5px, which read as cramped. */
+    inline-size: var(--desktop-size-1-5, 24px);
+    block-size: var(--desktop-size-1-5, 24px);
+    flex: 0 0 auto;
+    place-items: center;
+    border: 0;
+
+    /* The user agent gives a button 1px 6px of padding, which this rule never cancels. Inside a
+       24px box that leaves 12px of content width, narrower than a 1em icon, so the icon overflows
+       to the right and `place-items` cannot recentre it. Same reset `.icon-only` uses. */
+    padding-inline: 0;
+    border-radius: var(--radius-2xs);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .build-remove-button:hover:not(:disabled) {
+    background: var(--error-soft);
+    color: var(--error);
+  }
+
+  .build-remove-button:disabled {
+    cursor: default;
+    opacity: 0.25;
+  }
+
+  .build-transfer-actions {
+    margin-block-start: 0;
+    border-block-start: 1px solid var(--border);
+    padding: var(--desktop-space-0-5, 10px);
+  }
+
+  .viewport-page-shell .build-transfer-actions {
+    margin-block-start: auto;
+  }
+
+  .build-transfer-actions > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--desktop-space-0-5, 7px);
+  }
+
+  .build-transfer-actions [data-button] {
+    text-align: center;
+  }
+
+  .build-official-import-button {
+    inline-size: 100%;
+    margin-block-start: var(--desktop-space-0-5, 7px);
+  }
+
+  .build-transfer-actions p {
+    margin: var(--desktop-space-0-5, 7px) var(--desktop-space-0-125, 2px) 0;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .build-transfer-actions p.error {
+    color: var(--error);
+  }
+
+  .build-editor-content {
+    min-inline-size: 0;
+    padding: 0 0 var(--space-xs) var(--space-md);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .build-editor-content [data-panel]:not(.gear-editor-panel) {
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) 1.25rem;
+    box-shadow: none;
+  }
+
+  .build-editor-content [data-panel-heading] h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .build-detail-heading {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-block-end: var(--space-md);
+    padding-block: var(--space-xs) var(--space-sm);
+    border-block-end: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .build-detail-heading h3 {
+    margin: 0;
+    font-size: var(--desktop-font-1-375, 1.35rem);
+  }
+
+  .build-detail-title {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--desktop-space-0-5, 8px);
+  }
+
+  .build-detail-title:has(.build-name-input) {
+    flex-wrap: nowrap;
+  }
+
+  /*
+   * The active build's own rate is a headline figure and takes the accent colour. A build
+   * being compared is coloured by whether it is ahead of or behind the active one instead, so
+   * the accent is not set here: a rule that always set one would win over the delta's own
+   * colour and a worse build would read as an improvement.
+   */
+  .build-detail-dps {
+    font-size: var(--desktop-font-0-875, 0.85rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .build-detail-dps-active {
+    color: var(--primary);
+  }
+
+  /* A build that is not active shows only how it differs, so the figures it is actually
+     worth are one hover away rather than crowding the row beside the build's name. */
+  .build-detail-dps-tooltip {
+    display: grid;
+    gap: var(--desktop-space-0-25, 4px);
+    min-inline-size: 14rem;
+  }
+
+  .build-detail-dps-tooltip .build-detail-dps-row {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .build-detail-dps-tooltip .build-detail-dps-row > span {
+    color: var(--text-muted);
+  }
+
+  .build-detail-dps-tooltip .build-detail-dps-row > strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .detail-active-button {
+    min-inline-size: 6rem;
+  }
+
+  .detail-active-actions {
+    display: flex;
+    flex: 0 0 auto;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--desktop-space-0-5, 10px);
+  }
+
+  .detail-active-actions [data-button] {
+    white-space: nowrap;
+  }
+
+  .build-name-input {
+    display: block;
+    min-inline-size: 0;
+    inline-size: min(100%, var(--desktop-size-26-25, 420px));
+    margin-block-start: 0;
+    border: 1px solid var(--path-accent);
+    border-radius: var(--radius-xs);
+    padding: var(--desktop-space-0-25, 6px) var(--desktop-space-0-5, 8px);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--desktop-font-1-25, 1.3rem);
+  }
+
+  .build-name-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+  }
+
+  .build-page {
+    display: grid;
+    gap: var(--desktop-space-0-25, 4px);
+  }
+
+  .build-overview-container {
+    container: build-overview / inline-size;
+  }
+
+  .build-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 25.5rem);
+    align-items: start;
+    gap: var(--space-sm);
+  }
+
+  .build-management-grid {
+    container-type: inline-size;
+    display: grid;
+    min-inline-size: 0;
+    align-content: start;
+    gap: var(--space-sm);
+  }
+
+  .build-management-grid [data-panel] {
+    margin-block-end: 0;
+  }
+
+  .build-setup-column {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    min-inline-size: 0;
+  }
+
+  .build-setup-column [data-panel] {
+    margin-block-end: 0;
+    padding: var(--space-md);
+  }
+
+  .build-setup-panel {
+    min-inline-size: 0;
+  }
+
+  .build-setup-panel .setup-option-list button:disabled.selected {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+    color: var(--text);
+    opacity: 0.72;
+  }
+
+  .build-setup-panel .inner-way-row select:disabled {
+    border-color: var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+
+  .build-affix-summary-heading {
+    display: flex;
+    inline-size: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--desktop-space-0-75, 12px);
+  }
+
+  .build-affix-summary-heading > span {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .build-affix-summary-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .build-affix-summary-list li {
+    display: flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--desktop-space-0-75, 12px);
+    padding-block: var(--desktop-space-0-5, 7px);
+    border-block-end: 1px solid var(--border-muted);
+    color: var(--text-muted);
+  }
+
+  .build-affix-summary-list li:last-child {
+    border-block-end: 0;
+  }
+
+  .build-affix-summary-list span {
+    min-inline-size: 0;
+    overflow-wrap: normal;
+  }
+
+  .build-affix-summary-list strong {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .build-affix-summary-empty {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  /* Gear Card: one card shape, filled differently by the equipped grid and the inventory. */
+  .gear-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .gear-card {
+    position: relative;
+    display: flex;
+    min-block-size: 16.25rem;
+    min-inline-size: 0;
+    flex-direction: column;
+    padding: var(--space-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  /* The equipped grid is one row of slots, so its cards are shorter and denser. */
+  .gear-card--select {
+    min-block-size: 13.25rem;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .gear-card--select:hover:not(.gear-card--disabled),
+  .gear-card--selected {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+  }
+
+  @media (hover: hover) {
+    .gear-card--select:hover {
+      box-shadow: inset 0 0 0 100vmax oklch(from var(--text) l c h / 0.045);
+    }
+  }
+
+  .gear-card--select:has(.gear-card-select-trigger:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .gear-card--disabled {
+    cursor: auto;
+  }
+
+  .gear-card-select-trigger {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: inherit;
+  }
+
+  .gear-card-select-trigger:focus-visible {
+    outline: none;
+  }
+
+  .gear-card--equipped {
+    border-color: var(--path-accent);
+    box-shadow: inset 0 0 0 1px oklch(from var(--path-accent) l c h / 0.25);
+  }
+
+  .gear-card-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-inline-size: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    user-select: text;
+  }
+
+  .gear-card-topline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .gear-card-topline > strong,
+  .gear-card-identity > strong {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .gear-card-usage {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--text-muted);
+  }
+
+  .gear-slot-name {
+    color: var(--path-accent);
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .gear-base-stats {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(1.25em, auto));
+    gap: var(--space-3xs);
+    min-block-size: 2.625em;
+  }
+
+  .gear-base-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    color: var(--text-muted);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .gear-base-stat strong {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gear-empty {
+    margin: auto 0;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .gear-attribute-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block-start: var(--desktop-space-0-5, 10px);
+    padding-block-start: var(--space-xs);
+    border-block-start: 1px solid var(--border-muted);
+  }
+
+  .gear-attribute-list.compact {
+    margin-block-start: var(--desktop-space-0-25, 6px);
+    padding-block-start: var(--desktop-space-0-25, 6px);
+  }
+
+  .gear-attribute {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    color: var(--text-muted);
+  }
+
+  .gear-attribute span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .gear-attribute small {
+    display: block;
+    color: var(--text-dim);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .gear-attribute strong {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The attunement row is a separate kind of stat from the affixes above it, and it says so
+     with its own label. The list gap alone leaves the two looking like one run of numbers, so
+     the row takes a gap of its own on top: 12px, which with the list's 4px puts 16px between
+     it and the affix above, against 4px between affixes. */
+  .gear-attunement-attribute {
+    margin-block-start: var(--space-sm);
+  }
+
+  .gear-attunement-attribute > strong {
+    align-self: flex-end;
+  }
+
+  .gear-card-heading {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  /* Both header columns are grids. Neither declares its own gap here, because a rule that set
+     one for both would out-specify the per-column rules below and silently fix them at one
+     value, which is what the shared `> div` selector used to do. */
+  .gear-card-heading > * {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .gear-card-identity {
+    gap: var(--space-3xs);
+  }
+
+  .gear-card-status {
+    justify-items: end;
+    gap: var(--space-2xs);
+    text-align: end;
+  }
+
+  .gear-card-status > span {
+    color: var(--path-accent);
+    font-weight: 750;
+    text-transform: uppercase;
+  }
+
+  .gear-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block-start: auto;
+    padding-block-start: var(--desktop-space-0-75, 14px);
+  }
+
+  /* Only the labelled action shares the row's width. The icon actions take their square
+     footprint from the glyph, so the primitive's own size applies and this leaves them be. */
+  .gear-card-actions .gear-card-equip {
+    min-inline-size: min(100%, 5rem);
+    flex: 1 1 5rem;
+    padding-inline: var(--desktop-space-0-25, 6px);
+  }
+
+  .add-gear-card {
+    display: grid;
+    min-block-size: 16.25rem;
+    place-content: center;
+    gap: var(--space-2xs);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .add-gear-card:hover {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+    color: var(--text);
+  }
+
+  .add-gear-card span {
+    color: var(--path-accent);
+    font-size: 2.375rem;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  /* Gear Editor */
+  .gear-editor-panel {
+    max-inline-size: var(--desktop-size-68-75, 1100px);
+  }
+
+  .gear-editor-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(9rem, 11.25rem)) minmax(min-content, auto);
+    align-items: end;
+    gap: var(--desktop-space-0-75, 12px);
+  }
+
+  .gear-editor-roll-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--desktop-space-0-5, 10px);
+    min-block-size: var(--desktop-size-2-25, 37px);
+  }
+
+  .gear-relayed-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--desktop-space-0-25, 6px);
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gear-relayed-toggle input {
+    inline-size: var(--desktop-size-1, 15px);
+    block-size: var(--desktop-size-1, 15px);
+    accent-color: var(--path-accent);
+  }
+
+  .gear-relayed-indicator {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    padding: var(--space-3xs);
+    border-radius: var(--radius-2xs);
+    color: var(--primary);
+    cursor: help;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 0 var(--desktop-size-0-5, 8px) oklch(from var(--primary) l c h / 0.45);
+    transition: background-color var(--transition-fast);
+  }
+
+  .gear-relayed-indicator:hover {
+    background: var(--primary-soft);
+  }
+
+  .gear-card-usage + .gear-relayed-indicator {
+    margin-inline-start: 0;
+  }
+
+  .gear-editor-sections {
+    display: grid;
+    gap: var(--desktop-space-1, 18px);
+    margin-block-start: var(--desktop-space-1, 20px);
+  }
+
+  .gear-editor-sections h3 {
+    margin: 0 0 var(--desktop-space-0-5, 8px);
+    color: var(--text);
+  }
+
+  .gear-value-editor {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) var(--desktop-size-9-5, 150px);
+    gap: var(--desktop-space-0-5, 9px);
+  }
+
+  .gear-value-editor label {
+    display: grid;
+    align-content: start;
+    gap: var(--desktop-space-0-25, 5px);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .gear-value-editor select,
+  .gear-value-editor input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--desktop-space-0-5, 8px) var(--desktop-space-0-5, 9px);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gear-value-editor select:focus-visible,
+  .gear-value-editor input:focus-visible {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+  }
+
+  .gear-value-input > span:last-child {
+    position: relative;
+  }
+
+  .gear-value-input input {
+    padding-inline-end: var(--desktop-space-1-5, 28px);
+  }
+
+  .gear-value-input i {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--desktop-space-0-5, 9px);
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-style: normal;
+  }
+
+  .gear-additional-affixes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--desktop-space-0-5, 10px) var(--desktop-space-0-75, 14px);
+  }
+
+  /* Gear OCR */
+  .gear-ocr-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+    gap: var(--space-md);
+    margin-block-start: var(--space-md);
+  }
+
+  .gear-ocr-dropzone {
+    display: grid;
+    min-block-size: 22rem;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-md);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    background: var(--surface-alt);
+    text-align: center;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .gear-ocr-dropzone:hover {
+    border-color: var(--path-accent-border);
+  }
+
+  .gear-ocr-dropzone.dragging {
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
+  }
+
+  .gear-ocr-dropzone > img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 24rem;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+
+  .gear-ocr-drop-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xs);
+    max-inline-size: 20rem;
+  }
+
+  .gear-ocr-drop-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: var(--space-2xs);
+    border: 1px solid var(--path-accent-border);
+    border-radius: var(--radius-pill);
+    background: var(--path-accent-soft);
+    color: var(--path-accent);
+  }
+
+  .gear-ocr-drop-empty strong {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .gear-ocr-drop-empty span {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .gear-ocr-example {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    margin: 0;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    padding: var(--space-sm);
+    background: var(--surface-sunken);
+  }
+
+  .gear-ocr-example img {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 24rem;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+
+  .gear-ocr-example figcaption {
+    padding-inline: var(--space-2xs);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .gear-ocr-progress {
+    display: grid;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--border-muted);
+  }
+
+  .gear-ocr-progress > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    text-transform: capitalize;
+  }
+
+  .gear-ocr-progress progress {
+    inline-size: 100%;
+    block-size: 0.5rem;
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--surface-sunken);
+    accent-color: var(--path-accent);
+  }
+
+  .gear-ocr-progress progress::-webkit-progress-bar {
+    background: var(--surface-sunken);
+    border-radius: var(--radius-pill);
+  }
+
+  .gear-ocr-progress progress::-webkit-progress-value {
+    background: var(--path-accent);
+    border-radius: var(--radius-pill);
+  }
+
+  .gear-ocr-progress progress::-moz-progress-bar {
+    background: var(--path-accent);
+    border-radius: var(--radius-pill);
+  }
+
+  .gear-ocr-error {
+    margin-block-end: 0;
+  }
+
+  /* Inner Way & Attunement */
+  .inner-way-list,
+  .attunement-list {
+    display: grid;
+    gap: var(--desktop-space-0-5, 8px);
+  }
+
+  .inner-way-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(4.25rem, auto);
+    gap: var(--desktop-space-0-5, 7px);
+  }
+
+  .inner-way-row select,
+  .attunement-input-wrap input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--desktop-space-0-5, 7px);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .inner-way-row select {
+    block-size: 2.375rem;
+    padding-block: var(--space-2xs);
+  }
+
+  .inner-way-row select:focus-visible,
+  .attunement-input-wrap input:focus-visible {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+  }
+
+  .attunement-field {
+    display: grid;
+    grid-template-columns: 16rem 6rem;
+    align-items: center;
+    gap: var(--desktop-space-0-25, 6px);
+    min-inline-size: 0;
+    color: var(--text-muted);
+  }
+
+  .attunement-label {
+    display: flex;
+    align-items: center;
+    gap: var(--desktop-space-0-25, 5px);
+    min-inline-size: 0;
+  }
+
+  .attunement-label > span {
+    min-inline-size: 0;
+    line-height: 1.25;
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+
+  .attunement-input-wrap {
+    display: block;
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .attunement-input-wrap input {
+    padding-inline-end: var(--desktop-space-1-5, 22px);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    appearance: textfield;
+  }
+
+  .attunement-field .inline-derived-value {
+    position: relative;
+    padding-inline: 0 var(--desktop-space-1-5, var(--space-lg));
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .attunement-field .inline-derived-value .effective-unit {
+    position: absolute;
+    inset-inline-end: var(--desktop-space-0-5, var(--space-xs));
+  }
+
+  .attunement-input-wrap i {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--desktop-space-0-5, 7px);
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-style: normal;
+    pointer-events: none;
+  }
+
+  .attunement-field.modified-field input {
+    border-color: oklch(from var(--primary) l c h / 0.72);
+    background: oklch(from var(--primary) l c h / 0.08);
+  }
+
+  .attunement-section-start {
+    margin-block-start: var(--desktop-space-0-5, 8px);
+    padding-block-start: var(--desktop-space-0-5, 10px);
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* Gear Responsive & Zoom-Safe Container Breakpoints */
+  @container (inline-size < 64rem) {
+    .gear-card-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    }
+  }
+
+  @container build-overview (inline-size < 74rem) {
+    .build-overview-grid {
+      --build-overview-stacked: 1;
+
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @container build-manager (inline-size < 56rem) {
+    .build-manager-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .build-list {
+      position: static;
+      block-size: auto;
+      max-block-size: none;
+    }
+
+    .build-editor-content {
+      padding: 0 0 var(--space-sm);
+      border-inline-start: 0;
+    }
+
+    .build-detail-heading {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .detail-active-actions {
+      justify-content: space-between;
+    }
+
+    .detail-active-button {
+      align-self: flex-start;
+    }
+
+    .viewport-page-shell .build-manager-layout {
+      grid-template-rows: 11.25rem minmax(0, 1fr);
+    }
+
+    .viewport-page-shell .build-list {
+      block-size: 11.25rem;
+      max-block-size: 11.25rem;
+    }
+  }
+
+  @container build-editor (inline-size < 36rem) {
+    .gear-card-grid,
+    .gear-additional-affixes,
+    .gear-ocr-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .gear-value-editor {
+      grid-template-columns: 1fr 7.5rem;
+    }
+
+    .gear-ocr-dropzone {
+      min-block-size: 17.5rem;
+    }
+
+    .attunement-field {
+      grid-template-columns: minmax(0, 1fr) 6rem;
+    }
+  }
+}

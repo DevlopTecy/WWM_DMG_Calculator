@@ -1,0 +1,155 @@
+{
+  "EchoesOfAThousandPlants": {
+    "interruptPriority": { "sourceSkillId": 20602103, "priority": 2, "canCancelDefense": true },
+    "name": "Echoes of a Thousand Plants",
+    "shortName": "Umbrella Special",
+    "castTime": 1.093,
+    "cooldown": 30,
+    "cooldownGroup": "EchoesOfAThousandPlants",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.54,
+        "phyBonus": 149,
+        "attrBonus": 82,
+        "time": 0.5963992753846155,
+        "attrCoef": 0.54
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "EchoesOfAThousandPlants",
+        "stack": 1,
+        "reapply": true,
+        "time": 0.6,
+        "interrupt": { "route": { "legacySkillId": "EchoesOfAThousandPlantsCancel" } }
+      }
+    ],
+    "modifier": [{ "requirement": [{ "target": "self", "value": "MendingLoomT1" }], "effect": { "cooldown": 1 } }],
+    "tags": ["DirectDamage", "MartialArts", "Special", "Umbrella", "SoulshadeUmbrella", "EchoesOfAThousandPlants"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.140223],
+        [0.12, 0.289116],
+        [0.18, 0.505949],
+        [0.24, 0.785308],
+        [0.3, 1.049752],
+        [0.36, 1.206799],
+        [0.42, 1.32772],
+        [0.48, 1.44899],
+        [0.54, 1.567489],
+        [0.6, 1.688453],
+        [0.66, 1.7948],
+        [0.72, 1.880575],
+        [0.78, 1.949986],
+        [0.84, 2.018263],
+        [0.9, 2.092755],
+        [0.96, 2.168266],
+        [1.02, 2.236379],
+        [1.08, 2.293993],
+        [1.093, 2.305818]
+      ],
+      "stopAt": 1
+    }
+  },
+  "EchoesOfAThousandPlantsFanQQ": {
+    "name": "Echoes of a Thousand Plants",
+    "shortName": "Umbrella Special",
+    "castTime": 0.6,
+    "cooldown": 30,
+    "cooldownGroup": "EchoesOfAThousandPlants",
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "EchoesOfAThousandPlants",
+        "stack": 1,
+        "reapply": true,
+        "time": 0.6
+      }
+    ],
+    "modifier": [{ "requirement": [{ "target": "self", "value": "MendingLoomT1" }], "effect": { "cooldown": 1 } }],
+    "tags": ["Triggered", "EchoesOfAThousandPlants"]
+  },
+  "FloatingGrace": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20602101, "priority": 2, "canCancelDefense": true },
+    "name": "Floating Grace",
+    "shortName": "Umbrella Q",
+    "group": true,
+    "castTime": 1.1,
+    "action": [
+      { "type": "consume", "target": "self", "value": "EchoesOfAThousandPlants", "stack": "all", "time": 0 },
+      {
+        "type": "heal",
+        "averageAttack": true,
+        "phyCoef": 4.919188,
+        "phyBonus": 1363,
+        "attrBonus": 743,
+        "time": 1,
+        "silkbindCoef": 4.919188
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "FloatingGraceDeluge",
+        "duration": 12,
+        "stack": 1,
+        "reapply": true,
+        "requirement": [{ "target": "equippedMartialArt", "value": "panaceaFan" }],
+        "time": 1
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "FloatingGrace",
+        "duration": 12,
+        "stack": 1,
+        "reapply": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "equippedMartialArt", "value": "panaceaFan" }] }],
+        "time": 1
+      }
+    ],
+    "modifier": [],
+    "tags": ["Heal", "MartialArts", "MartialArt", "Umbrella", "SoulshadeUmbrella", "FloatingGrace"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "cooldown": 30,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.087454],
+        [0.12, 0.329407],
+        [0.18, 0.549084],
+        [0.24, 0.619854],
+        [0.3, 0.722676],
+        [0.36, 0.822206],
+        [0.42, 0.914961],
+        [0.48, 0.997565],
+        [0.54, 1.080747],
+        [0.6, 1.181803],
+        [0.66, 1.314289],
+        [0.72, 1.411523],
+        [0.78, 1.433844],
+        [0.84, 1.443913],
+        [0.9, 1.455801],
+        [0.96, 1.465474],
+        [1.02, 1.473379],
+        [1.08, 1.479422],
+        [1.1, 1.481198]
+      ],
+      "stopAt": 1
+    }
+  },
+  "MendingLoomHealing": {
+    "name": "Mending Loom",
+    "hideFromRotationEditor": true,
+    "castTime": 0,
+    "damageGroup": { "id": "MendingLoom", "name": "Mending Loom" },
+    "action": [{ "type": "heal", "maxHPRatio": 0.1, "time": 0, "phyCoef": 0.01, "silkbindCoef": 0.01 }],
+    "tags": ["Heal", "Triggered", "InnerWay", "MendingLoom"]
+  }
+}
