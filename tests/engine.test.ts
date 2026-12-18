@@ -7,6 +7,7 @@ import { GEAR_SETS } from "@/data/sets"
 import { WEAPONS } from "@/data/weapons"
 import {
   autoOptimizeBuild,
+  buildOverrideFromResolved,
   calculateDamage,
   calculateHitProbabilities,
   computeExpectedHawkwingStacks,
@@ -98,5 +99,120 @@ describe("Clean-Room WWM Damage Engine (MIT)", () => {
     expect(sim.p50Dps).toBeLessThanOrEqual(sim.p95Dps)
     expect(sim.p95Dps).toBeLessThanOrEqual(sim.bestDps)
     expect(sim.bins.length).toBe(40)
+  })
+
+  it("preserves matching DPS when copying resolved stats into directOverride via buildOverrideFromResolved", () => {
+    for (const preset of BUILD_PRESETS) {
+      const weapon = WEAPONS.find(w => w.id === preset.config.weaponId)!
+      const enemy = getBreakthroughBaseline(preset.config.conditions.enemyBracket)
+      const dmg = calculateDamage(preset.config, weapon, enemy, GEAR_SETS, INNER_WAYS)
+
+      const directOverride = buildOverrideFromResolved(
+        dmg.resolved,
+        weapon,
+        preset.config.directOverride,
+        preset.config.conditions,
+      )
+      expect(directOverride.enabled).toBe(true)
+
+      const manualCfg = { ...preset.config, directOverride }
+      const manualDmg = calculateDamage(manualCfg, weapon, enemy, GEAR_SETS, INNER_WAYS)
+      expect(Math.abs(manualDmg.dps - dmg.dps) / dmg.dps).toBeLessThan(0.01)
+    }
+  })
+
+  it("increases DPS predictably for path-specific, weapon-specific, and split formless directOverride fields", () => {
+    const bellstrikePreset = BUILD_PRESETS.find(
+      p => WEAPONS.find(w => w.id === p.config.weaponId)?.path === "bellstrike",
+    )!
+    const weapon = WEAPONS.find(w => w.id === bellstrikePreset.config.weaponId)!
+    const enemy = getBreakthroughBaseline(bellstrikePreset.config.conditions.enemyBracket)
+    const initialDmg = calculateDamage(bellstrikePreset.config, weapon, enemy, GEAR_SETS, INNER_WAYS)
+
+    const baseOverride = buildOverrideFromResolved(
+      initialDmg.resolved,
+      weapon,
+      bellstrikePreset.config.directOverride,
+      bellstrikePreset.config.conditions.includeAttributeConversions,
+    )
+    // Ensure clean non-zero room below max so min/max increases are unambiguous
+    baseOverride.bellstrikeMinAtk = 390
+    baseOverride.bellstrikeMaxAtk = 830
+    baseOverride.minFormlessAtk = 40
+    baseOverride.maxFormlessAtk = 40
+
+    const baseCfg = { ...bellstrikePreset.config, directOverride: baseOverride }
+    const baseDmg = calculateDamage(baseCfg, weapon, enemy, GEAR_SETS, INNER_WAYS)
+
+    const overrideCases: Array<{
+      field:
+        | "bellstrikeMinAtk"
+        | "bellstrikeMaxAtk"
+        | "bellstrikePenetration"
+        | "bellstrikeDmgBoostPct"
+        | "primaryWeaponDmgBoostPct"
+        | "minFormlessAtk"
+        | "maxFormlessAtk"
+      delta: number
+    }> = [
+      { field: "bellstrikeMinAtk", delta: 100 },
+      { field: "bellstrikeMaxAtk", delta: 150 },
+      { field: "bellstrikePenetration", delta: 20 },
+      { field: "bellstrikeDmgBoostPct", delta: 10 },
+      { field: "primaryWeaponDmgBoostPct", delta: 10 },
+      { field: "minFormlessAtk", delta: 100 },
+      { field: "maxFormlessAtk", delta: 100 },
+    ]
+
+    for (const { field, delta } of overrideCases) {
+      const editedOverride = {
+        ...baseOverride,
+        [field]: baseOverride[field] + delta,
+      }
+      const editedDmg = calculateDamage(
+        { ...baseCfg, directOverride: editedOverride },
+        weapon,
+        enemy,
+        GEAR_SETS,
+        INNER_WAYS,
+      )
+      expect(editedDmg.dps, `Expected ${field} +${delta} to increase DPS`).toBeGreaterThan(baseDmg.dps)
+    }
+
+    // Verify split minFormlessAtk / maxFormlessAtk averages into resolved.formlessAtk
+    const splitFormlessDmg = calculateDamage(
+      {
+        ...baseCfg,
+        directOverride: {
+          ...baseOverride,
+          minFormlessAtk: 60,
+          maxFormlessAtk: 140,
+        },
+      },
+      weapon,
+      enemy,
+      GEAR_SETS,
+      INNER_WAYS,
+    )
+    expect(splitFormlessDmg.resolved.formlessAtk).toBeCloseTo(100, 6)
+
+    // Verify off-path override fields do not alter Bellstrike DPS
+    const offPathDmg = calculateDamage(
+      {
+        ...baseCfg,
+        directOverride: {
+          ...baseOverride,
+          stonesplitMinAtk: baseOverride.stonesplitMinAtk + 500,
+          stonesplitMaxAtk: baseOverride.stonesplitMaxAtk + 500,
+          stonesplitPenetration: baseOverride.stonesplitPenetration + 50,
+          stonesplitDmgBoostPct: baseOverride.stonesplitDmgBoostPct + 50,
+        },
+      },
+      weapon,
+      enemy,
+      GEAR_SETS,
+      INNER_WAYS,
+    )
+    expect(offPathDmg.dps).toBeCloseTo(baseDmg.dps, 6)
   })
 })

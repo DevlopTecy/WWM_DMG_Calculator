@@ -7,13 +7,14 @@ import type { BuildConfig } from "@/engine/types"
 
 import { weaponIconUrl } from "./icons"
 
-export type MoonlitTab = "now" | "gear" | "damage" | "simulate"
+export type MoonlitTab = "now" | "gear" | "stats" | "damage" | "simulate"
 
 const NAV_ITEMS: Array<{ id: MoonlitTab; label: string; icon: string }> = [
-  { id: "now", label: "Now", icon: "auto_awesome" },
+  { id: "now", label: "Build", icon: "auto_awesome" },
   { id: "gear", label: "Gear", icon: "hardware" },
-  { id: "damage", label: "Damage", icon: "analytics" },
-  { id: "simulate", label: "Simulate", icon: "scatter_plot" },
+  { id: "stats", label: "Stats", icon: "tune" },
+  { id: "damage", label: "Damage", icon: "bar_chart" },
+  { id: "simulate", label: "Sim", icon: "scatter_plot" },
 ]
 
 export function MoonlitShell({
@@ -157,8 +158,9 @@ export function MoonlitShell({
                     {config.conditions.enemyBracket}
                   </span>
                 </div>
-                <div className="max-w-[125px] truncate text-[11px] text-ink-muted sm:max-w-[210px]">
-                  {primaryWeapon.subPathLabel}
+                <div className="max-w-[135px] truncate text-[11px] text-ink-muted sm:max-w-[220px]">
+                  {primaryWeapon.name}
+                  {secondaryWeapon ? ` + ${secondaryWeapon.name}` : ""}
                 </div>
               </div>
               <span className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted">expand_more</span>
@@ -180,14 +182,18 @@ export function MoonlitShell({
                     }}
                     className="text-[12px] font-medium text-sand hover:underline"
                   >
-                    Switch Weapon →
+                    Switch Build / Weapons →
                   </button>
                 </div>
 
-                <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
+                <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
                   {profiles.map(entry => {
                     const selected = entry.id === config.id
                     const entryWep = WEAPONS.find(w => w.id === entry.weaponId)
+                    const entryWep2 = WEAPONS.find(w => w.id === entry.secondaryWeaponId)
+                    const entryIcon1 = weaponIconUrl(entryWep?.id ?? entry.weaponId)
+                    const entryIcon2 = weaponIconUrl(entryWep2?.id ?? entry.secondaryWeaponId)
+                    const weaponSubtitle = `${entryWep?.name ?? entry.weaponId}${entryWep2 ? ` + ${entryWep2.name}` : ""}`
                     return (
                       <button
                         key={entry.id}
@@ -196,24 +202,47 @@ export function MoonlitShell({
                           onSelectProfile(entry.id)
                           setProfileOpen(false)
                         }}
-                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                           selected
                             ? "border-sand/45 bg-sand-container/40 text-ink"
                             : "border-transparent bg-surface-2/60 text-ink-muted hover:border-line hover:text-ink"
                         }`}
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[13px] font-semibold text-ink">{entry.name}</span>
-                            {selected && <span className="h-1.5 w-1.5 rounded-full bg-sand" />}
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <div className="flex shrink-0 items-center -space-x-1.5">
+                            {entryIcon1 ? (
+                              <img
+                                src={entryIcon1}
+                                alt={entryWep?.name ?? ""}
+                                className="h-7 w-7 rounded-lg border border-line bg-[#1b1f26] object-contain p-0.5"
+                              />
+                            ) : (
+                              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-[#1b1f26]">
+                                <span className="material-symbols-outlined text-[15px] text-sand">swords</span>
+                              </div>
+                            )}
+                            {entryIcon2 && (
+                              <img
+                                src={entryIcon2}
+                                alt={entryWep2?.name ?? ""}
+                                className="h-7 w-7 rounded-lg border border-line bg-[#1b1f26] object-contain p-0.5"
+                              />
+                            )}
                           </div>
-                          <div className="truncate text-[11px] text-ink-muted">
-                            {selected ? dpsDisplay : (entryWep?.name ?? entry.weaponId)}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-[13px] font-semibold text-ink">{entry.name}</span>
+                              {selected && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />}
+                            </div>
+                            <div className="truncate text-[11px] text-ink-muted">{weaponSubtitle}</div>
                           </div>
                         </div>
-                        <span className="rounded-md bg-surface px-2 py-0.5 font-data text-[11px] text-ink-muted">
-                          {entry.conditions.enemyBracket}
-                        </span>
+                        <div className="flex shrink-0 flex-col items-end gap-0.5">
+                          <span className="rounded-md bg-surface px-2 py-0.5 font-data text-[11px] text-ink-muted">
+                            {entry.conditions.enemyBracket}
+                          </span>
+                          {selected && <span className="font-data text-[10px] font-medium text-sand">{dpsDisplay}</span>}
+                        </div>
                       </button>
                     )
                   })}
@@ -260,8 +289,8 @@ export function MoonlitShell({
             )}
           </div>
 
-          {/* Center: 4 Clean Destination Tabs (Desktop) */}
-          <nav className="hidden h-full items-center gap-1 sm:flex" aria-label="Primary sections">
+          {/* Center: 5 Clean Destination Tabs (Desktop) */}
+          <nav className="hidden h-full items-center gap-0.5 sm:flex" aria-label="Primary sections">
             {NAV_ITEMS.map(item => {
               const active = activeTab === item.id
               return (
@@ -270,10 +299,11 @@ export function MoonlitShell({
                   type="button"
                   onClick={() => onSelectTab(item.id)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex h-full items-center gap-1.5 px-3.5 text-[14px] font-medium transition-colors ${
+                  className={`relative flex h-full items-center gap-1.5 px-3 text-[14px] font-medium transition-colors ${
                     active ? "text-sand" : "text-ink-muted hover:text-ink"
                   }`}
                 >
+                  <span className="material-symbols-outlined text-[17px]">{item.icon}</span>
                   <span>{item.label}</span>
                   {active && (
                     <span className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-sand" aria-hidden="true" />
@@ -349,7 +379,7 @@ export function MoonlitShell({
 
       {/* Mobile Fixed Bottom Nav */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-line bg-surface/95 backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-line bg-surface/95 px-1 backdrop-blur-md sm:hidden"
         aria-label="Mobile sections"
       >
         {NAV_ITEMS.map(item => {
@@ -360,12 +390,12 @@ export function MoonlitShell({
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-colors ${
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-colors ${
                 active ? "text-sand" : "text-ink-muted"
               }`}
             >
-              <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
-              <span className="text-[11px] font-medium">{item.label}</span>
+              <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+              <span className="max-w-full truncate pb-0.5 text-[10px] font-medium leading-tight">{item.label}</span>
             </button>
           )
         })}

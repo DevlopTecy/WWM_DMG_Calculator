@@ -7,6 +7,7 @@ import { BUILD_PRESETS } from "@/data/presets"
 import { GEAR_SETS } from "@/data/sets"
 import { WEAPONS } from "@/data/weapons"
 import {
+  buildOverrideFromResolved,
   calculateDamage,
   evaluateGearGraduation,
   evaluateMarginalUpgrades,
@@ -15,8 +16,9 @@ import {
   simulateRotation,
 } from "@/engine/formulas"
 import { createBuildShareUrl, readSharedBuildFromHash } from "@/engine/share"
-import type { BuildConfig, EnemyLevelBracket, GearSlotId } from "@/engine/types"
+import type { BuildConfig, DirectStatOverrides, EnemyLevelBracket, GearSlotId } from "@/engine/types"
 import { useLabStore } from "@/state/useLabStore"
+import { CharacterStatsView } from "@/ui-moonlit/CharacterStatsView"
 import { DamageView } from "@/ui-moonlit/DamageView"
 import { GearView } from "@/ui-moonlit/GearView"
 import { ConditionGlyph, weaponIconUrl } from "@/ui-moonlit/icons"
@@ -132,6 +134,7 @@ export default function App() {
             onUpdateInnerWay={store.updateInnerWay}
             onSelectWeaponPair={store.selectWeaponPair}
             onJumpToGear={() => setActiveTab("gear")}
+            onJumpToStats={() => setActiveTab("stats")}
             onOpenScanner={mode => setScannerState({ open: true, mode, slotId: "weapon1" })}
           />
         )}
@@ -144,6 +147,27 @@ export default function App() {
             onRetuneLine={store.retuneGearLine}
             onAutoOptimize={store.runAutoOptimize}
             onOpenScanner={slotId => setScannerState({ open: true, mode: "gear", slotId })}
+          />
+        )}
+
+        {activeTab === "stats" && (
+          <CharacterStatsView
+            config={activeConfig}
+            damage={damage}
+            mainDps={mainDps}
+            onToggleOverride={enabled => store.updateDirectOverride({ enabled })}
+            onUpdateOverride={store.updateDirectOverride}
+            onCopyGearNumbersWithPatch={(patch?: Partial<DirectStatOverrides>) => {
+              const cloned = buildOverrideFromResolved(
+                damage.resolved,
+                weapon,
+                activeConfig.directOverride,
+                activeConfig.conditions,
+              )
+              store.setDirectOverride(patch ? { ...cloned, ...patch, enabled: true } : cloned)
+            }}
+            onResetOverride={store.resetDirectOverride}
+            onOpenScanner={() => setScannerState({ open: true, mode: "stats", slotId: "weapon1" })}
           />
         )}
 
@@ -336,8 +360,8 @@ export default function App() {
         }}
         onApplyDirectOverride={patch => {
           store.updateDirectOverride(patch)
-          store.showNotice("Applied Character Details screenshot numbers (Direct Override active)!")
-          setActiveTab("now")
+          store.showNotice("Applied Character Details screenshot numbers (Custom Numbers active)!")
+          setActiveTab("stats")
         }}
       />
 

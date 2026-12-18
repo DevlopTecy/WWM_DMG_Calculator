@@ -303,6 +303,16 @@ export type DirectStatOverrides = {
   maxPathAtk: number
   offPathMinAtk: number
   formlessAtk: number
+  minFormlessAtk: number
+  maxFormlessAtk: number
+  bellstrikeMinAtk: number
+  bellstrikeMaxAtk: number
+  stonesplitMinAtk: number
+  stonesplitMaxAtk: number
+  silkbindMinAtk: number
+  silkbindMaxAtk: number
+  bamboocutMinAtk: number
+  bamboocutMaxAtk: number
   precisionRatePct: number
   critRatePct: number
   directCritRatePct: number
@@ -311,10 +321,16 @@ export type DirectStatOverrides = {
   critDmgBonusPct: number
   affinityDmgBonusPct: number
   weaponDmgBoostPct: number
+  primaryWeaponDmgBoostPct: number
+  secondaryWeaponDmgBoostPct: number
   chargedDmgBoostPct: number
   mysticDmgBoostPct: number
   bossDmgBoostPct: number
   penetration: number
+  bellstrikePenetration: number
+  stonesplitPenetration: number
+  silkbindPenetration: number
+  bamboocutPenetration: number
   effectivePrecisionBonusPct: number
   effectiveCritBonusPct: number
   effectiveAffinityBonusPct: number
@@ -323,8 +339,17 @@ export type DirectStatOverrides = {
   pathAttackBonusPct: number
   physDmgBoostPct: number
   pathDmgBoostPct: number
+  bellstrikeDmgBoostPct: number
+  stonesplitDmgBoostPct: number
+  silkbindDmgBoostPct: number
+  bamboocutDmgBoostPct: number
   hpDmgBoostPct: number
+  dotDmgBoostPct?: number
   formlessPenetration: number
+  maxHp: number
+  body: number
+  physicalDefense: number
+  defense: number
 }
 
 export type BuildConfig = {

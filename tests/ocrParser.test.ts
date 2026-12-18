@@ -129,4 +129,63 @@ describe("Screenshot OCR Parsers (MIT)", () => {
     expect(res.attunementValue).toBe(10.0)
     expect(res.matchedLineCount).toBe(6)
   })
+
+  it("parses full in-game Character Details screenshot format with path-specific, martial arts, HP, and defense stats", () => {
+    const fullCharacterDetailsSample = `
+      Character Details · Attributes
+      Max HP 254582
+      Body 205
+      Agility 205
+      Power 745
+      Momentum 529
+      Defense 205
+      Physical Defense 561.05
+      Physical Attack 1334~4692
+      Min Bellstrike Attack 391.4
+      Max Bellstrike Attack 832.12
+      Bellstrike Penetration 31.2
+      Min Formless Attack 39.6
+      Max Formless Attack 39.6
+      Precision Rate 100.7%
+      Critical Rate 39.6%
+      Affinity Rate 73.7%
+      Direct Affinity Rate 4.6%
+      Critical DMG Bonus 50.0%
+      Affinity DMG Bonus 40.2%
+      Bellstrike DMG Bonus 12.6%
+      All Martial Arts Boost 6.77%
+      Sword DMG Boost 6.96%
+      Boss DMG Bonus 7.14%
+    `
+
+    expect(detectOcrScreenshotKind(fullCharacterDetailsSample)).toBe("stats")
+    const parsed = parseCharacterStatsOcr(fullCharacterDetailsSample)
+
+    expect(parsed.patch).toEqual({
+      maxHp: 254582,
+      body: 205,
+      agility: 205,
+      power: 745,
+      momentum: 529,
+      defense: 205,
+      physicalDefense: 561.0,
+      minPhysAtk: 1334,
+      maxPhysAtk: 4692,
+      bellstrikeMinAtk: 391.4,
+      bellstrikeMaxAtk: 832.1,
+      bellstrikePenetration: 31.2,
+      minFormlessAtk: 39.6,
+      maxFormlessAtk: 39.6,
+      precisionRatePct: 100.7,
+      critRatePct: 39.6,
+      affinityRatePct: 73.7,
+      directAffinityRatePct: 4.6,
+      critDmgBonusPct: 50.0,
+      affinityDmgBonusPct: 40.2,
+      bellstrikeDmgBoostPct: 12.6,
+      weaponDmgBoostPct: 6.8,
+      primaryWeaponDmgBoostPct: 7.0,
+      bossDmgBoostPct: 7.1,
+    })
+  })
 })

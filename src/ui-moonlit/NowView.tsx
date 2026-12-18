@@ -36,6 +36,23 @@ function formatNum(value: number, digits = 0): string {
 
 type DrawerKind = null | "advice" | "loadout" | "conditions" | "stats" | "presets"
 
+function dominantSetId(slots: BuildConfig["gearSlots"]): string | undefined {
+  const counts = new Map<string, number>()
+  for (const slot of slots) {
+    if (!slot.setId) continue
+    counts.set(slot.setId, (counts.get(slot.setId) ?? 0) + 1)
+  }
+  let bestId: string | undefined
+  let bestCount = 0
+  for (const [setId, count] of counts) {
+    if (count > bestCount) {
+      bestId = setId
+      bestCount = count
+    }
+  }
+  return bestId ?? slots[0]?.setId
+}
+
 export function NowView({
   config,
   enemy,
@@ -52,6 +69,7 @@ export function NowView({
   onUpdateInnerWay,
   onSelectWeaponPair,
   onJumpToGear,
+  onJumpToStats,
   onOpenScanner,
 }: {
   config: BuildConfig
@@ -69,9 +87,17 @@ export function NowView({
   onUpdateInnerWay: (slotIndex: number, id: string, tier: number) => void
   onSelectWeaponPair: (weapon1Id: string, weapon2Id: string) => void
   onJumpToGear: () => void
+  onJumpToStats?: () => void
   onOpenScanner: (mode: "auto" | "gear" | "stats") => void
 }) {
   const [drawer, setDrawer] = useState<DrawerKind>(null)
+  const handleJumpToStats = () => {
+    if (onJumpToStats) {
+      onJumpToStats()
+    } else {
+      setDrawer("stats")
+    }
+  }
 
   const primaryWeapon = WEAPONS.find(w => w.id === config.weaponId) ?? WEAPONS[0]
   const secondaryWeapon = WEAPONS.find(w => w.id === config.secondaryWeaponId) ?? WEAPONS[1]
@@ -107,8 +133,8 @@ export function NowView({
   const statRows = [
     {
       metric: "precision" as const,
-      label: "Precision",
-      subtitle: `Raw ${resolved.rawPrecisionPct.toFixed(1)}% · JudgeRes ${enemy.judgementResistancePct}%`,
+      label: "Hit Accuracy",
+      subtitle: `Sheet ${resolved.rawPrecisionPct.toFixed(1)}% → ${resolved.effectivePrecisionPct.toFixed(1)}% Effective`,
       display: `${resolved.effectivePrecisionPct.toFixed(1)}%`,
       capLabel: "100.0%",
       barPct: Math.min(100, resolved.effectivePrecisionPct),
@@ -117,8 +143,8 @@ export function NowView({
     },
     {
       metric: "crit" as const,
-      label: "Critical Hit",
-      subtitle: `Direct Crit ${resolved.directCritPct.toFixed(1)}% / 20% cap`,
+      label: "Critical Chance",
+      subtitle: `Base + Direct ${resolved.directCritPct.toFixed(1)}% bonus`,
       display: `${resolved.finalCritPct.toFixed(1)}%`,
       capLabel: "80–100%",
       barPct: Math.min(100, resolved.finalCritPct),
@@ -127,8 +153,8 @@ export function NowView({
     },
     {
       metric: "affinity" as const,
-      label: "Affinity",
-      subtitle: `Capped ${resolved.cappedAffinityPct.toFixed(1)}% + Direct ${resolved.directAffinityPct.toFixed(1)}%`,
+      label: "Affinity Chance",
+      subtitle: `Converted ${resolved.cappedAffinityPct.toFixed(1)}% + Direct ${resolved.directAffinityPct.toFixed(1)}%`,
       display: `${resolved.finalAffinityPct.toFixed(1)}%`,
       capLabel: "100.0%",
       barPct: Math.min(100, resolved.finalAffinityPct),
@@ -146,6 +172,34 @@ export function NowView({
       tone: "bg-sand/85",
     },
   ]
+
+  const popularCombos = useMemo(() => {
+    const seen = new Set<string>()
+    const combos: Array<{
+      key: string
+      primary: (typeof WEAPONS)[number]
+      secondary: (typeof WEAPONS)[number]
+      tierLabel: string
+    }> = []
+    for (const w of WEAPONS) {
+      if (w.globalTier !== "T0.5" && w.globalTier !== "S" && w.cnTier !== "T0.5") continue
+      const pairId = w.bestPairIds[0]
+      if (!pairId) continue
+      const pair = WEAPONS.find(candidate => candidate.id === pairId)
+      if (!pair) continue
+      const pairKey = [w.id, pair.id].sort().join("::")
+      if (seen.has(pairKey)) continue
+      seen.add(pairKey)
+      combos.push({
+        key: pairKey,
+        primary: w,
+        secondary: pair,
+        tierLabel: w.releasedGlobal ? `Global ${w.globalTier}` : `CN ${w.cnTier}`,
+      })
+      if (combos.length >= 6) break
+    }
+    return combos
+  }, [])
 
   const bracketOptions: IconSelectOption[] = useMemo(
     () =>
@@ -246,7 +300,16 @@ export function NowView({
   const ringC = 2 * Math.PI * ringR
   const ringOffset = ringC * (1 - Math.max(0.05, Math.min(1, graduation.graduationPct / 100)))
 
-  const weaponSetSprite = setIconUrl(config.gearSlots[0]?.setId)
+  const weaponAccSlots = config.gearSlots.filter(
+    g => g.slotId === "weapon1" || g.slotId === "weapon2" || g.slotId === "disc" || g.slotId === "pendant",
+  )
+  const armorSlots = config.gearSlots.filter(
+    g => g.slotId === "helmet" || g.slotId === "armor" || g.slotId === "greaves" || g.slotId === "wristguards",
+  )
+  const weaponSetSprite = setIconUrl(dominantSetId(weaponAccSlots))
+  const armorSetSprite = setIconUrl(dominantSetId(armorSlots))
+  const primaryWeaponSprite = weaponIconUrl(primaryWeapon.id)
+  const secondaryWeaponSprite = weaponIconUrl(secondaryWeapon.id)
 
   return (
     <div className="space-y-6">
@@ -336,7 +399,7 @@ export function NowView({
                 </span>
                 {config.directOverride.enabled && (
                   <span className="rounded-full bg-mist-container px-2 py-0.5 font-data text-[10px] font-medium text-mist">
-                    Direct Override Active
+                    Custom Sheet Active
                   </span>
                 )}
               </div>
@@ -400,6 +463,103 @@ export function NowView({
         </div>
       </section>
 
+      {/* Clean 3-Step Visual Action Strip */}
+      <section className="grid gap-3 sm:grid-cols-3" aria-label="3-Step Build Guide">
+        <button
+          type="button"
+          onClick={() => setDrawer("presets")}
+          className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-sand/60 hover:bg-surface-2/40"
+        >
+          <div className="flex shrink-0 items-center -space-x-1.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1">
+              {primaryWeaponSprite ? (
+                <img src={primaryWeaponSprite} alt={primaryWeapon.name} className="h-full w-full object-contain" />
+              ) : (
+                <span className="material-symbols-outlined text-[18px] text-sand">swords</span>
+              )}
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1">
+              {secondaryWeaponSprite ? (
+                <img src={secondaryWeaponSprite} alt={secondaryWeapon.name} className="h-full w-full object-contain" />
+              ) : (
+                <span className="material-symbols-outlined text-[18px] text-ink-muted">swords</span>
+              )}
+            </div>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-sand">Step 1 · Pick Build</div>
+            <div className="truncate text-[14px] font-semibold text-ink group-hover:text-sand">{config.name}</div>
+            <div className="truncate text-[11px] text-ink-muted">
+              {primaryWeapon.name} + {secondaryWeapon.name}
+            </div>
+          </div>
+          <span className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted group-hover:text-sand">
+            chevron_right
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onJumpToGear}
+          className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-sand/60 hover:bg-surface-2/40"
+        >
+          <div className="flex shrink-0 items-center -space-x-1.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1">
+              {weaponSetSprite ? (
+                <img src={weaponSetSprite} alt={resolved.activeWeaponSetName} className="h-full w-full object-contain" />
+              ) : (
+                <span className="material-symbols-outlined text-[18px] text-sand">hardware</span>
+              )}
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1">
+              {armorSetSprite ? (
+                <img src={armorSetSprite} alt={resolved.activeArmorSetName} className="h-full w-full object-contain" />
+              ) : (
+                <span className="material-symbols-outlined text-[18px] text-mist">shield</span>
+              )}
+            </div>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-sage">
+              Step 2 · Weapon &amp; Armor
+            </div>
+            <div className="truncate text-[14px] font-semibold text-ink group-hover:text-sand">
+              {config.gearSlots.length}/8 Gear Slots
+            </div>
+            <div className="truncate text-[11px] text-ink-muted">
+              {resolved.activeWeaponSetName} · {resolved.activeArmorSetName}
+            </div>
+          </div>
+          <span className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted group-hover:text-sand">
+            chevron_right
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleJumpToStats}
+          className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-sand/60 hover:bg-surface-2/40"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-mist-container/60 text-mist">
+            <span className="material-symbols-outlined text-[20px]">tune</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-mist">
+              Step 3 · Character Stats
+            </div>
+            <div className="truncate text-[14px] font-semibold text-ink group-hover:text-sand">
+              {config.directOverride.enabled ? "Custom Sheet Active" : "Auto from Gear"}
+            </div>
+            <div className="truncate font-data text-[11px] text-ink-muted">
+              {formatNum(resolved.minPhysAtk)}–{formatNum(resolved.maxPhysAtk)} Attack
+            </div>
+          </div>
+          <span className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted group-hover:text-sand">
+            chevron_right
+          </span>
+        </button>
+      </section>
+
       {/* Next Best Move Card */}
       <section className="rounded-2xl border border-sand/30 bg-sand-container/35 p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -436,20 +596,31 @@ export function NowView({
         </div>
       </section>
 
-      {/* "Your stats, in plain words" */}
+      {/* Plain-English Stat Summary Card */}
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
           <div>
-            <h2 className="text-[16px] font-semibold text-ink">Your stats, in plain words</h2>
-            <p className="text-[12px] text-ink-muted">Hatched bars flag stats exceeding Judgement caps</p>
+            <h2 className="text-[16px] font-semibold text-ink">Key Combat Numbers</h2>
+            <p className="text-[12px] text-ink-muted">Striped tips highlight stats that went past enemy caps</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setDrawer("stats")}
-            className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-sand/50 hover:text-sand"
-          >
-            All stats & overrides
-          </button>
+          <div className="flex items-center gap-2">
+            {onJumpToStats && (
+              <button
+                type="button"
+                onClick={() => setDrawer("stats")}
+                className="rounded-lg border border-line bg-surface-2/70 px-2.5 py-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+              >
+                Quick Sheet
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleJumpToStats}
+              className="rounded-lg border border-sand/40 bg-sand-container/35 px-3 py-1.5 text-[12px] font-medium text-sand transition-colors hover:border-sand hover:bg-sand-container/60"
+            >
+              Edit Character Numbers →
+            </button>
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -487,7 +658,7 @@ export function NowView({
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
             <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
               <MetricGlyph metric="abrasion" className="h-3.5 w-3.5" />
-              <span>Abrasion</span>
+              <span>Glancing</span>
             </div>
             <div className="font-data text-[14px] font-medium text-rose">
               {(damage.probabilities.abrasion * 100).toFixed(1)}%
@@ -590,44 +761,79 @@ export function NowView({
         </button>
       </section>
 
-      {/* DRAWER: Presets & Quick Weapon Pair */}
+      {/* DRAWER: Visual Icon Build Picker & Quick Weapon Pair */}
       <SlideOverDrawer
         open={drawer === "presets"}
         onClose={() => setDrawer(null)}
-        title="Presets & Weapon Pairing"
-        subtitle="Load meta presets or switch primary/offhand weapons"
+        title="Pick Your Build"
+        subtitle="Load a curated meta build or pair any two weapons"
+        width="lg"
       >
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Curated Meta Presets</h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Curated Meta Builds ({BUILD_PRESETS.length})
+            </h3>
             <div className="mt-2.5 space-y-2">
-              {BUILD_PRESETS.map(p => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectPreset(p.id)
-                    setDrawer(null)
-                  }}
-                  className="w-full rounded-xl border border-line bg-surface-2/60 p-3 text-left transition-colors hover:border-sand/50"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-semibold text-ink">{p.name}</span>
-                    <span className="rounded bg-surface px-2 py-0.5 font-data text-[10px] uppercase text-sand">
-                      {p.region}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-ink-muted">{p.subtitle}</p>
-                </button>
-              ))}
+              {BUILD_PRESETS.map(p => {
+                const w1Icon = weaponIconUrl(p.config.weaponId)
+                const w2Icon = weaponIconUrl(p.config.secondaryWeaponId)
+                const isActive =
+                  p.config.weaponId === config.weaponId &&
+                  p.config.secondaryWeaponId === config.secondaryWeaponId &&
+                  p.id === config.id
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectPreset(p.id)
+                      setDrawer(null)
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+                      isActive
+                        ? "border-sand/60 bg-sand-container/35"
+                        : "border-line bg-surface-2/60 hover:border-sand/50"
+                    }`}
+                  >
+                    <div className="flex shrink-0 items-center -space-x-1.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                        {w1Icon ? (
+                          <img src={w1Icon} alt="" className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="material-symbols-outlined text-[16px] text-sand">swords</span>
+                        )}
+                      </div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                        {w2Icon ? (
+                          <img src={w2Icon} alt="" className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="material-symbols-outlined text-[16px] text-ink-muted">swords</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[13px] font-semibold text-ink">{p.name}</span>
+                        <span className="shrink-0 rounded bg-surface px-2 py-0.5 font-data text-[10px] font-medium text-sand">
+                          {p.region === "global" ? "Global" : "CN"}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-[11px] text-ink-muted">{p.subtitle}</p>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
           <div className="border-t border-line pt-4">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Custom Weapon Pair</h3>
-            <div className="mt-2.5 grid gap-3">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Quick Weapon Selector
+            </h3>
+            <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <span className="text-[12px] text-ink-muted">Primary Weapon</span>
+                <span className="text-[12px] text-ink-muted">Main Weapon</span>
                 <IconSelect
                   ariaLabel="Primary Weapon"
                   options={weaponOptions}
@@ -637,7 +843,7 @@ export function NowView({
               </div>
 
               <div className="space-y-1">
-                <span className="text-[12px] text-ink-muted">Offhand Weapon</span>
+                <span className="text-[12px] text-ink-muted">Secondary Weapon</span>
                 <IconSelect
                   ariaLabel="Offhand Weapon"
                   options={weaponOptions}
@@ -645,6 +851,62 @@ export function NowView({
                   onChange={nextW2 => onSelectWeaponPair(config.weaponId, nextW2)}
                 />
               </div>
+            </div>
+          </div>
+
+          <div className="border-t border-line pt-4">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Popular Combos (One-Click Pair)
+            </h3>
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {popularCombos.map(combo => {
+                const icon1 = weaponIconUrl(combo.primary.id)
+                const icon2 = weaponIconUrl(combo.secondary.id)
+                const isPairActive =
+                  combo.primary.id === config.weaponId && combo.secondary.id === config.secondaryWeaponId
+                return (
+                  <button
+                    key={combo.key}
+                    type="button"
+                    onClick={() => {
+                      onSelectWeaponPair(combo.primary.id, combo.secondary.id)
+                      setDrawer(null)
+                    }}
+                    className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
+                      isPairActive
+                        ? "border-sand/60 bg-sand-container/35"
+                        : "border-line bg-surface-2/50 hover:border-sand/50"
+                    }`}
+                  >
+                    <div className="flex shrink-0 items-center -space-x-1.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                        {icon1 ? (
+                          <img src={icon1} alt={combo.primary.name} className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="material-symbols-outlined text-[15px] text-sand">swords</span>
+                        )}
+                      </div>
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                        {icon2 ? (
+                          <img src={icon2} alt={combo.secondary.name} className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="material-symbols-outlined text-[15px] text-ink-muted">swords</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[12px] font-semibold text-ink">
+                        {combo.primary.name} + {combo.secondary.name}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[10px] text-ink-muted">
+                        <span className="font-data text-sand">{combo.tierLabel}</span>
+                        <span>·</span>
+                        <span className="truncate">{PATH_LABELS[combo.primary.path]}</span>
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>

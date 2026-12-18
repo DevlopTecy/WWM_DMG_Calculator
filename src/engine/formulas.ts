@@ -2,6 +2,7 @@ import { ENEMY_BRACKET_BY_ID, TUNING_STAT_BY_KEY, tierAffixAnchor } from "@/data
 import { DEFAULT_DIRECT_OVERRIDE } from "@/data/presets"
 import type {
   BuildConfig,
+  CombatConditions,
   DamageResult,
   EnemyBracketSpec,
   EnemyLevelBracket,
@@ -346,6 +347,172 @@ export function resolveResistanceAdjustedRates(
   }
 }
 
+export function computeConditionBuffAddons(conditions?: CombatConditions): {
+  dcHpDmgPct: number
+  scCritDmgPct: number
+  scAffDmgPct: number
+  scAttrDmgPct: number
+  scMysticDmgPct: number
+} {
+  if (!conditions) {
+    return { dcHpDmgPct: 0, scCritDmgPct: 0, scAffDmgPct: 0, scAttrDmgPct: 0, scMysticDmgPct: 0 }
+  }
+  let dcHpDmgPct = 0
+  if (["fire", "fireWater", "firePoison"].includes(conditions.divinecraft)) dcHpDmgPct = 1.5
+  else if (["waterFire", "poisonFire"].includes(conditions.divinecraft)) dcHpDmgPct = 1.4
+  else if (["waterPoison", "poisonWater"].includes(conditions.divinecraft)) dcHpDmgPct = 1.0
+
+  let scCritDmgPct = 0
+  let scAffDmgPct = 0
+  let scAttrDmgPct = 0
+  let scMysticDmgPct = 0
+  switch (conditions.script) {
+    case "wraithstrike":
+      if (conditions.targetBelow40Qi) scCritDmgPct = 10
+      break
+    case "voidrot":
+      if (conditions.targetBelow40Qi) scAffDmgPct = 10
+      break
+    case "convergence":
+      if (conditions.targetAbove60Qi) scAttrDmgPct = 15
+      break
+    case "opportunity":
+      if (conditions.targetBelow40Hp) scCritDmgPct = 10
+      break
+    case "detachment":
+      if (conditions.targetBelow40Hp) scAffDmgPct = 10
+      break
+    case "insight":
+      if (conditions.targetAbove60Hp) scMysticDmgPct = 15
+      break
+    case "waveborn":
+      scCritDmgPct = 10
+      break
+    case "clearfall":
+      scAffDmgPct = 10
+      break
+    case "voidsky":
+      scCritDmgPct = 7
+      break
+    case "soullink":
+      scAffDmgPct = 7
+      break
+    case "clarity":
+      if (conditions.useMedicine) scCritDmgPct = 20
+      break
+    case "honedBlade":
+      if (conditions.useMedicine) scAffDmgPct = 20
+      break
+    case "dusting":
+      if (conditions.useMedicine) scMysticDmgPct = 20
+      break
+    case "purewrath":
+      scMysticDmgPct = 8
+      break
+    case "none":
+      break
+  }
+  return { dcHpDmgPct, scCritDmgPct, scAffDmgPct, scAttrDmgPct, scMysticDmgPct }
+}
+
+export function buildOverrideFromResolved(
+  resolved: ResolvedCombatStats,
+  weapon: WeaponDef,
+  current: BuildConfig["directOverride"],
+  conditionsOrIncludeAttr: boolean | CombatConditions = false,
+): BuildConfig["directOverride"] {
+  const conditions = typeof conditionsOrIncludeAttr === "object" ? conditionsOrIncludeAttr : undefined
+  const includeAttrConversions =
+    typeof conditionsOrIncludeAttr === "boolean" ? conditionsOrIncludeAttr : conditionsOrIncludeAttr.includeAttributeConversions
+  const addons = computeConditionBuffAddons(conditions)
+
+  const r = (n: number, d = 1) => Number(n.toFixed(d))
+  // Subtract attribute conversion bonuses if conditions.includeAttributeConversions is active so Eff values match 1:1
+  const convMinPhys = includeAttrConversions ? resolved.agility * 0.9 + resolved.power * 0.22 : 0
+  const convMaxPhys = includeAttrConversions ? resolved.momentum * 0.9 + resolved.power * 1.36 : 0
+  const convCrit = includeAttrConversions ? resolved.agility * 0.076 : 0
+  const convAff = includeAttrConversions ? resolved.momentum * 0.038 : 0
+
+  const physScale = Math.max(0.1, 1 + resolved.physicalAttackBonusPct / 100)
+  const pathScale = Math.max(0.1, 1 + resolved.pathAttackBonusPct / 100)
+
+  const baseMinPhys = Math.max(0, resolved.minPhysAtk / physScale - convMinPhys)
+  const baseMaxPhys = Math.max(0, resolved.maxPhysAtk / physScale - convMaxPhys)
+  const baseMinPath = Math.max(0, resolved.minPathAtk / pathScale)
+  const baseMaxPath = Math.max(0, resolved.maxPathAtk / pathScale)
+  const baseCritDmg = Math.max(0, resolved.critDmgBonusPct - addons.scCritDmgPct)
+  const baseAffDmg = Math.max(0, resolved.affinityDmgBonusPct - addons.scAffDmgPct)
+  const baseMysticDmg = Math.max(0, resolved.mysticDmgBoostPct - addons.scMysticDmgPct)
+  const basePathDmg = Math.max(0, resolved.pathDmgBoostPct - addons.scAttrDmgPct)
+  const baseHpDmg = Math.max(0, resolved.hpDmgBoostPct - addons.dcHpDmgPct)
+
+  const pathMinKey = `${weapon.path}MinAtk` as const
+  const pathMaxKey = `${weapon.path}MaxAtk` as const
+  const pathPenKey = `${weapon.path}Penetration` as const
+  const pathDmgKey = `${weapon.path}DmgBoostPct` as const
+
+  return {
+    ...current,
+    enabled: true,
+    agility: r(resolved.agility, 1),
+    power: r(resolved.power, 1),
+    momentum: r(resolved.momentum, 1),
+    minPhysAtk: r(baseMinPhys, 1),
+    maxPhysAtk: r(baseMaxPhys, 1),
+    minPathAtk: r(baseMinPath, 1),
+    maxPathAtk: r(baseMaxPath, 1),
+    offPathMinAtk: r(resolved.offPathMinAtk, 1),
+    formlessAtk: r(resolved.formlessAtk, 1),
+    minFormlessAtk: r(resolved.formlessAtk, 1),
+    maxFormlessAtk: r(resolved.formlessAtk, 1),
+    bellstrikeMinAtk: 0,
+    bellstrikeMaxAtk: 0,
+    stonesplitMinAtk: 0,
+    stonesplitMaxAtk: 0,
+    silkbindMinAtk: 0,
+    silkbindMaxAtk: 0,
+    bamboocutMinAtk: 0,
+    bamboocutMaxAtk: 0,
+    [pathMinKey]: r(baseMinPath, 1),
+    [pathMaxKey]: r(baseMaxPath, 1),
+    precisionRatePct: r(resolved.rawPrecisionPct, 1),
+    critRatePct: r(Math.max(0, resolved.rawCritPct - convCrit), 2),
+    directCritRatePct: r(resolved.directCritPct, 2),
+    affinityRatePct: r(Math.max(0, resolved.rawAffinityPct - convAff), 2),
+    directAffinityRatePct: r(resolved.directAffinityPct, 2),
+    critDmgBonusPct: r(baseCritDmg, 1),
+    affinityDmgBonusPct: r(baseAffDmg, 1),
+    weaponDmgBoostPct: r(resolved.weaponDmgBoostPct, 2),
+    primaryWeaponDmgBoostPct: 0,
+    secondaryWeaponDmgBoostPct: 0,
+    chargedDmgBoostPct: r(resolved.chargedDmgBoostPct, 2),
+    mysticDmgBoostPct: r(baseMysticDmg, 2),
+    bossDmgBoostPct: r(resolved.bossDmgBoostPct, 2),
+    penetration: r(resolved.penetration, 1),
+    bellstrikePenetration: 0,
+    stonesplitPenetration: 0,
+    silkbindPenetration: 0,
+    bamboocutPenetration: 0,
+    [pathPenKey]: r(resolved.penetration, 1),
+    effectivePrecisionBonusPct: r(resolved.effectivePrecisionBonusPct, 1),
+    effectiveCritBonusPct: r(resolved.effectiveCritBonusPct, 1),
+    effectiveAffinityBonusPct: r(resolved.effectiveAffinityBonusPct, 1),
+    abrasionDamageBonusPct: r(resolved.abrasionDamageBonusPct, 1),
+    physicalAttackBonusPct: r(resolved.physicalAttackBonusPct, 2),
+    pathAttackBonusPct: r(resolved.pathAttackBonusPct, 2),
+    physDmgBoostPct: r(resolved.physDmgBoostPct, 2),
+    pathDmgBoostPct: r(basePathDmg, 2),
+    bellstrikeDmgBoostPct: 0,
+    stonesplitDmgBoostPct: 0,
+    silkbindDmgBoostPct: 0,
+    bamboocutDmgBoostPct: 0,
+    [pathDmgKey]: r(basePathDmg, 2),
+    hpDmgBoostPct: r(baseHpDmg, 2),
+    dotDmgBoostPct: r(resolved.dotDmgBoostPct, 2),
+    formlessPenetration: r(resolved.formlessPenetration, 1),
+  }
+}
+
 export function resolveCombatStats(
   cfg: BuildConfig,
   weapon: WeaponDef,
@@ -416,15 +583,27 @@ export function resolveCombatStats(
 
   if (cfg.directOverride.enabled) {
     const ov = cfg.directOverride
+    const pathMinKey = `${weapon.path}MinAtk` as const
+    const pathMaxKey = `${weapon.path}MaxAtk` as const
+    const pathPenKey = `${weapon.path}Penetration` as const
+    const pathDmgKey = `${weapon.path}DmgBoostPct` as const
+
+    const ovPathMin = ov[pathMinKey] ?? 0
+    const ovPathMax = ov[pathMaxKey] ?? 0
+    const ovPathPen = ov[pathPenKey] ?? 0
+    const ovPathDmg = ov[pathDmgKey] ?? 0
+    const flMin = ov.minFormlessAtk ?? ov.formlessAtk
+    const flMax = ov.maxFormlessAtk ?? ov.formlessAtk
+
     acc.agility = ov.agility
     acc.power = ov.power
     acc.momentum = ov.momentum
     acc.minPhysAtk = ov.minPhysAtk
     acc.maxPhysAtk = ov.maxPhysAtk
-    acc.minPathAtk = ov.minPathAtk
-    acc.maxPathAtk = ov.maxPathAtk
+    acc.minPathAtk = ovPathMin > 0 ? ovPathMin : ov.minPathAtk
+    acc.maxPathAtk = ovPathMax > 0 ? ovPathMax : ov.maxPathAtk
     acc.offPathMinAtk = ov.offPathMinAtk
-    acc.formlessAtk = ov.formlessAtk
+    acc.formlessAtk = flMin > 0 || flMax > 0 ? (flMin + flMax) / 2 : ov.formlessAtk
     acc.rawPrecisionPct = ov.precisionRatePct
     acc.effectivePrecisionBonusPct = ov.effectivePrecisionBonusPct
     acc.rawCritPct = ov.critRatePct
@@ -438,14 +617,15 @@ export function resolveCombatStats(
     acc.abrasionDamageBonusPct = ov.abrasionDamageBonusPct
     acc.physAtkPct = ov.physicalAttackBonusPct
     acc.pathAtkPct = ov.pathAttackBonusPct
-    acc.weaponDmgBoostPct = ov.weaponDmgBoostPct
+    acc.weaponDmgBoostPct = ov.weaponDmgBoostPct + (ov.primaryWeaponDmgBoostPct ?? 0)
     acc.chargedDmgBoostPct = ov.chargedDmgBoostPct
     acc.mysticDmgBoostPct = ov.mysticDmgBoostPct + scMysticDmgPct
     acc.bossDmgBoostPct = ov.bossDmgBoostPct
     acc.physDmgBoostPct = ov.physDmgBoostPct
-    acc.pathDmgBoostPct = ov.pathDmgBoostPct + scAttrDmgPct
+    acc.pathDmgBoostPct = (ovPathDmg > 0 ? ovPathDmg : ov.pathDmgBoostPct) + scAttrDmgPct
     acc.hpDmgBoostPct = ov.hpDmgBoostPct + dcHpDmgPct
-    acc.penetration = ov.penetration
+    acc.dotDmgBoostPct = ov.dotDmgBoostPct ?? 0
+    acc.penetration = ovPathPen > 0 ? ovPathPen : ov.penetration
     acc.formlessPenetration = ov.formlessPenetration
 
     if (cfg.conditions.includeAttributeConversions) {

@@ -41,6 +41,14 @@ type PersistedLabState = {
   activeProfileId: string
 }
 
+const LEGACY_PRESET_NAMES: Record<string, string> = {
+  "Bamboocut - Kite · CN T0.5": "Gauntlets + Rope Dart · Burst",
+  "Bamboocut - Dust · S-Tier": "Umbrella + Rope Dart · Ranged",
+  "Bellstrike - Umbra · Raid Bleed": "Sword + Spear · Bleed Build",
+  "Stonesplit - Strength · Hengdao": "Hengdao + Mo Blade · Deflect",
+  "Lv 81 Unoptimized · Retune Demo": "Nameless Sword + Spear · Starter",
+}
+
 function loadInitialState(): PersistedLabState {
   const defaultProfile = cloneConfig(BUILD_PRESETS[2]?.config ?? BUILD_PRESETS[0].config)
   defaultProfile.id = "profile-main"
@@ -49,10 +57,15 @@ function loadInitialState(): PersistedLabState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedLabState>
       if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0 && typeof parsed.activeProfileId === "string") {
-        const hasActive = parsed.profiles.some(p => p.id === parsed.activeProfileId)
+        const normalized = parsed.profiles.map(p => ({
+          ...p,
+          name: LEGACY_PRESET_NAMES[p.name] ?? p.name,
+          directOverride: { ...DEFAULT_DIRECT_OVERRIDE, ...(p.directOverride ?? {}) },
+        }))
+        const hasActive = normalized.some(p => p.id === parsed.activeProfileId)
         return {
-          profiles: parsed.profiles,
-          activeProfileId: hasActive ? parsed.activeProfileId : parsed.profiles[0].id,
+          profiles: normalized,
+          activeProfileId: hasActive ? parsed.activeProfileId : normalized[0].id,
         }
       }
     }
@@ -98,6 +111,7 @@ export type LabStore = {
   selectWeaponPair: (weaponId: string, secondaryWeaponId?: string) => void
   setEnemyBracket: (bracket: EnemyLevelBracket) => void
   updateConditions: (patch: Partial<CombatConditions>) => void
+  setDirectOverride: (next: DirectStatOverrides) => void
   updateDirectOverride: (patch: Partial<DirectStatOverrides>) => void
   resetDirectOverride: () => void
   updateInnerWay: (slotIndex: number, id: string, tier: number) => void
@@ -216,6 +230,10 @@ export const useLabStore = create<LabStore>((set, get) => {
 
     updateConditions: patch => {
       mutateActive(cfg => ({ ...cfg, conditions: { ...cfg.conditions, ...patch } }))
+    },
+
+    setDirectOverride: next => {
+      mutateActive(cfg => ({ ...cfg, directOverride: { ...next } }))
     },
 
     updateDirectOverride: patch => {
