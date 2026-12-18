@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest"
+
+import { BUILD_PRESETS } from "@/data/presets"
+import { detectOcrScreenshotKind, parseCharacterStatsOcr, parseGearTooltipOcr } from "@/engine/ocrParser"
+
+describe("Screenshot OCR Parsers (MIT)", () => {
+  it("parses WWM weapon tooltip OCR with [Turn], Void ATK, Attunement, and Set Bonus", () => {
+    const ocrSample = `
+      Mirage Keening
+      Weapon - Mo Blade
+      Mastery
+      975
+      Gear Tier Tier 96
+      Physical Attack 65~151
+      • Max Physical Attack 👍 55.0
+      • Art of Mo Blade DMG Boost 👍 6.0%
+      • [Turn]Max Physical Attack 👍 77.8
+      • Critical Rate 👍 8.8%
+      • Max Void Attack 👍 40.6
+      ❖ Physical Penetration 👍 10.0
+      Cleftpeak Set4/4
+      • 2 Pieces [Effective from: Lv.94]
+    `
+
+    expect(detectOcrScreenshotKind(ocrSample)).toBe("gear")
+    const res = parseGearTooltipOcr(ocrSample, {
+      fallbackPiece: BUILD_PRESETS[0].config.gearSlots[0],
+    })
+
+    expect(res.pieceName).toBe("Mirage Keening")
+    expect(res.slotId).toBe("weapon1")
+    expect(res.levelTier).toBe(96)
+    expect(res.setId).toBe("cleftpeak")
+    expect(res.lines[0]).toMatchObject({ stat: "maxPhysAtk", value: 55.0, isFixedLine1: true })
+    expect(res.lines[1]).toMatchObject({ stat: "weaponDmgBoostPct", value: 6.0 })
+    expect(res.lines[2]).toMatchObject({ stat: "maxPhysAtk", value: 77.8 })
+    expect(res.lines[3]).toMatchObject({ stat: "critRatePct", value: 8.8 })
+    expect(res.lines[4]).toMatchObject({ stat: "formlessAtk", value: 40.6 })
+    expect(res.hasAttunement).toBe(true)
+    expect(res.attunementStat).toBe("penetration")
+    expect(res.attunementValue).toBe(10.0)
+  })
+
+  it("recovers missing decimals in noisy armor tooltip OCR", () => {
+    const ocrSample = `
+      Eaglerise Iron Helm
+      Helmet
+      Gear Tier Tier 100
+      Max Physical Attack 86.0
+      Critical Rate 88%
+      Precision Rate 8.4%
+      Armor Skill Attunement 6.4%
+      Agility 49.2
+      Formbend Set 4/4
+    `
+
+    const res = parseGearTooltipOcr(ocrSample, { targetSlotId: "helmet" })
+    expect(res.slotId).toBe("helmet")
+    expect(res.levelTier).toBe(100)
+    expect(res.setId).toBe("formbend")
+    expect(res.lines[1]).toMatchObject({ stat: "critRatePct", value: 8.8 })
+    expect(res.warnings.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it("parses Character Detail Stats screenshots including ranges and Direct Crit/Affinity", () => {
+    const statsSample = `
+      Character Details · Attributes
+      Physical Attack 1840~3925
+      Bellstrike Attack 542~1018
+      Precision Rate 96.4%
+      Critical Rate 71.2%
+      Direct Critical Rate 14.5%
+      Critical DMG Bonus 168.0%
+      Affinity Rate 26.8%
+      Direct Affinity Rate 7.5%
+      Affinity DMG Bonus 145.0%
+      Physical Penetration 32.5
+      Agility 312
+      Power 284
+      Momentum 260
+    `
+
+    expect(detectOcrScreenshotKind(statsSample)).toBe("stats")
+    const parsed = parseCharacterStatsOcr(statsSample)
+
+    expect(parsed.patch.minPhysAtk).toBe(1840)
+    expect(parsed.patch.maxPhysAtk).toBe(3925)
+    expect(parsed.patch.minPathAtk).toBe(542)
+    expect(parsed.patch.maxPathAtk).toBe(1018)
+    expect(parsed.patch.precisionRatePct).toBe(96.4)
+    expect(parsed.patch.critRatePct).toBe(71.2)
+    expect(parsed.patch.directCritRatePct).toBe(14.5)
+    expect(parsed.patch.critDmgBonusPct).toBe(168.0)
+    expect(parsed.patch.affinityRatePct).toBe(26.8)
+    expect(parsed.patch.directAffinityRatePct).toBe(7.5)
+    expect(parsed.patch.affinityDmgBonusPct).toBe(145.0)
+    expect(parsed.patch.penetration).toBe(32.5)
+    expect(parsed.patch.agility).toBe(312)
+  })
+
+  it("handles real raw Tesseract punctuation artifacts (*, &, |, Artof)", () => {
+    const noisyRealOcr = `
+      | Mirage Keening
+      Weapon - Mo Blade
+      Mastery
+      Gear Tier Tier 96
+      Physical Attack 65~151
+      * Max Physical Attack & | 55.0
+       Artof Mo Blade DMG Boost I 6.0%
+      * [Turn]Max Physical Attack & | 77.8
+      e Critical Rate I 8.8%
+      * Max Void Attack & | 40.6
+      & Physical Penetration IJ 10.0
+      Cleftpeak Set4/4 Za
+      ® 2 Pieces [Effective from: Lv.94]
+    `
+
+    const res = parseGearTooltipOcr(noisyRealOcr)
+    expect(res.pieceName).toBe("Mirage Keening")
+    expect(res.levelTier).toBe(96)
+    expect(res.setId).toBe("cleftpeak")
+    expect(res.lines[0]).toMatchObject({ stat: "maxPhysAtk", value: 55.0 })
+    expect(res.lines[1]).toMatchObject({ stat: "weaponDmgBoostPct", value: 6.0 })
+    expect(res.lines[2]).toMatchObject({ stat: "maxPhysAtk", value: 77.8 })
+    expect(res.lines[3]).toMatchObject({ stat: "critRatePct", value: 8.8 })
+    expect(res.lines[4]).toMatchObject({ stat: "formlessAtk", value: 40.6 })
+    expect(res.hasAttunement).toBe(true)
+    expect(res.attunementStat).toBe("penetration")
+    expect(res.attunementValue).toBe(10.0)
+    expect(res.matchedLineCount).toBe(6)
+  })
+})

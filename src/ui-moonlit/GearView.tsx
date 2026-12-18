@@ -1,3 +1,4 @@
+import { Camera, Sparkles, Wand2 } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { SLOT_LABELS, TUNING_STAT_BY_KEY, TUNING_STAT_META, tierAffixAnchor } from "@/data/catalog"
@@ -12,7 +13,8 @@ import type {
 } from "@/engine/types"
 
 import { FlexBar } from "./Bars"
-import { setIconUrl, weaponIconUrl } from "./icons"
+import { ConditionGlyph, setIconUrl, SlotIcon, StatIcon, weaponIconUrl } from "./icons"
+import { IconSelect, type IconSelectOption } from "./IconSelect"
 
 function QualityRing({ pct, size = 34 }: { pct: number; size?: 34 | 52 }) {
   const r = size / 2 - 4
@@ -54,12 +56,14 @@ export function GearView({
   onUpdatePiece,
   onRetuneLine,
   onAutoOptimize,
+  onOpenScanner,
 }: {
   config: BuildConfig
   graduation: GraduationSummary
   onUpdatePiece: (slotId: GearSlotId, piece: GearPiece) => void
   onRetuneLine: (slotId: GearSlotId, lineId: string, nextStat: TuningStatKey, nextValue?: number) => void
   onAutoOptimize: () => void
+  onOpenScanner: (slotId: GearSlotId) => void
 }) {
   const [selectedSlot, setSelectedSlot] = useState<GearSlotId>("weapon1")
   const [mode, setMode] = useState<"inspect" | "edit">("inspect")
@@ -78,6 +82,59 @@ export function GearView({
     return GEAR_SETS.filter(s => s.isWeaponAccessory === isWeaponAcc)
   }, [selectedSlot])
 
+  const setSelectOptions: IconSelectOption[] = useMemo(
+    () =>
+      eligibleSets.map(s => {
+        const icon = setIconUrl(s.id)
+        return {
+          value: s.id,
+          label: s.name,
+          subLabel: s.twoPieceEffect,
+          badge: s.isWeaponAccessory ? "4pc Off" : "4pc Def",
+          icon: icon ? <img src={icon} alt="" className="h-5 w-5 object-contain" /> : <Sparkles className="h-4 w-4 text-sand" />,
+        }
+      }),
+    [eligibleSets],
+  )
+
+  const tierSelectOptions: IconSelectOption[] = useMemo(
+    () =>
+      [91, 96, 100, 105, 110, 115].map(lvl => ({
+        value: String(lvl),
+        label: `Lv.${lvl}`,
+        subLabel: `Tier ${lvl} affix cap anchors`,
+        icon: <ConditionGlyph kind="tier" className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  const statSelectOptions: IconSelectOption[] = useMemo(
+    () =>
+      TUNING_STAT_META.map(m => ({
+        value: m.key,
+        label: m.label,
+        badge: m.unit || "Flat",
+        icon: <StatIcon stat={m.key} className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  // Compute active 2pc/4pc sets for visual summary strip
+  const setSummaries = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const g of config.gearSlots) {
+      counts.set(g.setId, (counts.get(g.setId) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .map(([setId, count]) => ({
+        setId,
+        count,
+        set: GEAR_SETS.find(s => s.id === setId),
+        icon: setIconUrl(setId),
+      }))
+      .sort((a, b) => b.count - a.count)
+  }, [config.gearSlots])
+
   if (!selectedPiece) return null
 
   const applySuggestedRetune = () => {
@@ -86,6 +143,9 @@ export function GearView({
     onRetuneLine(selectedPiece.slotId, pieceAudit.bestRetuneLineId, pieceAudit.suggestedTargetStat, cap * 0.9)
   }
 
+  const selectedSprite = slotSprite(selectedPiece, config)
+  const selectedSetSprite = setIconUrl(selectedPiece.setId)
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -93,18 +153,74 @@ export function GearView({
         <div>
           <h1 className="text-[20px] font-semibold tracking-tight text-ink">What should I wear?</h1>
           <p className="text-[12px] text-ink-muted">
-            Inspect roll quality across all 8 gear slots, edit affixes/sets live, or apply retune recommendations
+            Inspect roll quality across all 8 gear slots, scan in-game tooltips, or auto-optimize affixes
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onAutoOptimize}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand transition-opacity hover:opacity-90"
-        >
-          <span className="material-symbols-outlined text-[17px]">auto_fix_high</span>
-          <span>Auto-Optimize Affixes</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenScanner(selectedPiece.slotId)}
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sand/45 bg-sand-container/45 px-3.5 py-2 text-[13px] font-medium text-sand transition-colors hover:border-sand hover:bg-sand-container/70"
+          >
+            <Camera className="h-4 w-4" />
+            <span>Scan Screenshot</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onAutoOptimize}
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand transition-opacity hover:opacity-90"
+          >
+            <Wand2 className="h-4 w-4" />
+            <span>Auto-Optimize Affixes</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Visual Equipment Set Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {config.gearSlots.map(piece => {
+            const spr = slotSprite(piece, config)
+            const active = piece.slotId === selectedPiece.slotId
+            return (
+              <button
+                key={`mini-${piece.slotId}`}
+                type="button"
+                onClick={() => setSelectedSlot(piece.slotId)}
+                title={`${SLOT_LABELS[piece.slotId]}: ${piece.name}`}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-xl border bg-[#1b1f26] p-1.5 transition-all ${
+                  active ? "border-sand ring-1 ring-sand/40" : "border-line hover:border-line-strong"
+                }`}
+              >
+                {spr ? (
+                  <img src={spr} alt={piece.name} className="h-full w-full object-contain" />
+                ) : (
+                  <SlotIcon slotId={piece.slotId} className="h-4 w-4 text-ink-muted" />
+                )}
+                <span className="absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-md border border-line bg-surface text-ink-muted">
+                  <SlotIcon slotId={piece.slotId} className="h-2.5 w-2.5" />
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {setSummaries.map(item => (
+            <div
+              key={item.setId}
+              className="flex items-center gap-1.5 rounded-xl border border-line bg-surface-2/60 px-2.5 py-1"
+            >
+              {item.icon && <img src={item.icon} alt="" className="h-4 w-4 object-contain" />}
+              <span className="text-[11.5px] font-medium text-ink">{item.set?.name ?? item.setId}</span>
+              <span className={`font-data text-[10.5px] font-semibold ${item.count >= 4 ? "text-sand" : "text-sage"}`}>
+                {item.count}/4
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* 2-Pane Split */}
@@ -129,12 +245,18 @@ export function GearView({
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1.5">
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1.5">
                     {sprite ? (
                       <img src={sprite} alt="" className="h-full w-full object-contain" />
                     ) : (
-                      <span className="material-symbols-outlined text-[19px] text-ink-muted">shield</span>
+                      <SlotIcon slotId={piece.slotId} className="h-5 w-5 text-ink-muted" />
                     )}
+                    <span
+                      className="absolute -right-1 -bottom-1 flex h-4.5 w-4.5 items-center justify-center rounded-md border border-line bg-surface text-sand shadow-sm"
+                      title={SLOT_LABELS[piece.slotId]}
+                    >
+                      <SlotIcon slotId={piece.slotId} className="h-2.5 w-2.5" />
+                    </span>
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -158,11 +280,21 @@ export function GearView({
         {/* Right Focused Slot Inspector */}
         <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                {SLOT_LABELS[selectedPiece.slotId]}
-              </span>
-              <h2 className="text-[18px] font-semibold text-ink">{selectedPiece.name}</h2>
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1.5">
+                {selectedSprite ? (
+                  <img src={selectedSprite} alt="" className="h-full w-full object-contain" />
+                ) : (
+                  <SlotIcon slotId={selectedPiece.slotId} className="h-6 w-6 text-sand" />
+                )}
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  <SlotIcon slotId={selectedPiece.slotId} className="h-3.5 w-3.5 text-sand" />
+                  <span>{SLOT_LABELS[selectedPiece.slotId]}</span>
+                </div>
+                <h2 className="text-[18px] font-semibold text-ink">{selectedPiece.name}</h2>
+              </div>
             </div>
 
             <div className="inline-flex rounded-full border border-line bg-surface-2 p-1">
@@ -195,7 +327,8 @@ export function GearView({
                   <QualityRing pct={pieceQuality} size={52} />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-sand/20 px-2 py-0.5 font-data text-[11px] font-semibold text-sand">
+                      <span className="inline-flex items-center gap-1.5 rounded bg-sand/20 px-2 py-0.5 font-data text-[11px] font-semibold text-sand">
+                        {selectedSetSprite && <img src={selectedSetSprite} alt="" className="h-3.5 w-3.5 object-contain" />}
                         {selectedSet?.name ?? selectedPiece.setId} · Lv.{selectedPiece.levelTier}
                       </span>
                       <span className="rounded bg-surface px-2 py-0.5 font-data text-[11px] text-ink-muted">
@@ -207,13 +340,23 @@ export function GearView({
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMode("edit")}
-                  className="rounded-xl border border-line-strong bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink hover:border-sand/50 hover:text-sand"
-                >
-                  Edit Piece
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenScanner(selectedPiece.slotId)}
+                    className="flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-muted hover:border-sand/50 hover:text-sand"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>Scan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("edit")}
+                    className="rounded-xl border border-line-strong bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink hover:border-sand/50 hover:text-sand"
+                  >
+                    Edit Piece
+                  </button>
+                </div>
               </div>
 
               {/* 5 Tuning Lines */}
@@ -226,6 +369,7 @@ export function GearView({
                     <div key={line.id} className="space-y-1.5 rounded-xl border border-line/70 px-3.5 py-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
+                          <StatIcon stat={line.stat} className="h-3.5 w-3.5 shrink-0" />
                           <span className="text-[13px] font-medium text-ink">{meta.label}</span>
                           {line.isFixedLine1 && (
                             <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
@@ -256,12 +400,15 @@ export function GearView({
 
                 {selectedPiece.hasAttunement && (
                   <div className="flex items-center justify-between rounded-xl border border-mist/30 bg-mist-container/30 px-3.5 py-2.5">
-                    <div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-mist">
-                        6th Attunement
-                      </span>
-                      <div className="text-[13px] font-medium text-ink">
-                        {TUNING_STAT_BY_KEY[selectedPiece.attunementStat].label}
+                    <div className="flex items-center gap-2.5">
+                      <StatIcon stat={selectedPiece.attunementStat} className="h-4 w-4 shrink-0" />
+                      <div>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-mist">
+                          6th Attunement
+                        </span>
+                        <div className="text-[13px] font-medium text-ink">
+                          {TUNING_STAT_BY_KEY[selectedPiece.attunementStat].label}
+                        </div>
                       </div>
                     </div>
                     <span className="font-data text-[14px] font-semibold text-mist">
@@ -300,37 +447,28 @@ export function GearView({
             /* Edit & Tune Mode */
             <div className="mt-5 space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1">
+                <div className="space-y-1">
                   <span className="text-[11px] text-ink-muted">Set Bonus</span>
-                  <select
+                  <IconSelect
+                    ariaLabel="Set Bonus"
+                    options={setSelectOptions}
                     value={selectedPiece.setId}
-                    onChange={e => onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, setId: e.target.value })}
-                    className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-                  >
-                    {eligibleSets.map(s => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={nextSetId => onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, setId: nextSetId })}
+                  />
+                </div>
 
-                <label className="space-y-1">
+                <div className="space-y-1">
                   <span className="text-[11px] text-ink-muted">Gear Level Tier</span>
-                  <select
-                    value={selectedPiece.levelTier}
-                    onChange={e =>
-                      onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, levelTier: Number(e.target.value) })
+                  <IconSelect
+                    ariaLabel="Gear Level Tier"
+                    options={tierSelectOptions}
+                    value={String(selectedPiece.levelTier)}
+                    onChange={lvl =>
+                      onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, levelTier: Number(lvl) })
                     }
-                    className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-data text-[13px] text-sand focus:border-sand focus:outline-none"
-                  >
-                    {[91, 96, 100, 105, 110, 115].map(lvl => (
-                      <option key={lvl} value={lvl}>
-                        Lv.{lvl}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    searchable={false}
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -338,18 +476,17 @@ export function GearView({
                   const cap = tierAffixAnchor(selectedPiece.levelTier, line.stat)
                   return (
                     <div key={line.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2/40 p-2.5">
-                      <select
-                        aria-label={`Affix stat ${line.id}`}
-                        value={line.stat}
-                        onChange={e => onRetuneLine(selectedPiece.slotId, line.id, e.target.value as TuningStatKey)}
-                        className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] text-ink focus:border-sand focus:outline-none"
-                      >
-                        {TUNING_STAT_META.map(m => (
-                          <option key={m.key} value={m.key}>
-                            {m.label}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="min-w-[180px] flex-1">
+                        <IconSelect
+                          size="sm"
+                          ariaLabel={`Affix stat ${line.id}`}
+                          options={statSelectOptions}
+                          value={line.stat}
+                          onChange={nextStat =>
+                            onRetuneLine(selectedPiece.slotId, line.id, nextStat as TuningStatKey)
+                          }
+                        />
+                      </div>
 
                       <input
                         aria-label={`Affix value ${line.id}`}
@@ -391,28 +528,25 @@ export function GearView({
                   />
                 </div>
                 {selectedPiece.hasAttunement && (
-                  <div className="flex flex-wrap gap-2">
-                    <select
-                      aria-label="Attunement stat"
-                      value={selectedPiece.attunementStat}
-                      onChange={e => {
-                        const stat = e.target.value as TuningStatKey
-                        const cap = tierAffixAnchor(selectedPiece.levelTier, stat)
-                        onUpdatePiece(selectedPiece.slotId, {
-                          ...selectedPiece,
-                          attunementStat: stat,
-                          attunementValue: cap * 0.9,
-                          attunementMaxAnchor: cap,
-                        })
-                      }}
-                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] text-ink"
-                    >
-                      {TUNING_STAT_META.map(m => (
-                        <option key={m.key} value={m.key}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-[180px] flex-1">
+                      <IconSelect
+                        size="sm"
+                        ariaLabel="Attunement stat"
+                        options={statSelectOptions}
+                        value={selectedPiece.attunementStat}
+                        onChange={nextStat => {
+                          const stat = nextStat as TuningStatKey
+                          const cap = tierAffixAnchor(selectedPiece.levelTier, stat)
+                          onUpdatePiece(selectedPiece.slotId, {
+                            ...selectedPiece,
+                            attunementStat: stat,
+                            attunementValue: cap * 0.9,
+                            attunementMaxAnchor: cap,
+                          })
+                        }}
+                      />
+                    </div>
                     <input
                       aria-label="Attunement value"
                       type="number"

@@ -9,6 +9,7 @@ import { runMonteCarloSimulation } from "@/engine/monteCarlo"
 import type { BuildConfig, EnemyBracketSpec, MonteCarloSummary } from "@/engine/types"
 
 import { FlexBar } from "./Bars"
+import { MetricGlyph } from "./icons"
 import { SlideOverDrawer } from "./SlideOverDrawer"
 
 function fmt(v: number, d = 0) {
@@ -112,7 +113,10 @@ export function SimulateView({ config, enemy }: { config: BuildConfig; enemy: En
 
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-line bg-surface-2/50 p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-rose">P5 · Unlucky Floor</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose">
+              <MetricGlyph metric="abrasion" className="h-3.5 w-3.5" />
+              <span>P5 · Unlucky Floor</span>
+            </div>
             <div className="mt-1 font-data text-[24px] font-semibold text-ink">{fmt(summary.p5Dps, 2)}</div>
             <div className="mt-1 font-data text-[11px] text-ink-muted">
               Abrasion share {summary.outcomeShares.abrasionPct.toFixed(1)}%
@@ -120,7 +124,10 @@ export function SimulateView({ config, enemy }: { config: BuildConfig; enemy: En
           </div>
 
           <div className="rounded-xl border border-sand/40 bg-sand-container/30 p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand">P50 · Median Expected</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sand">
+              <MetricGlyph metric="crit" className="h-3.5 w-3.5" />
+              <span>P50 · Median Expected</span>
+            </div>
             <div className="mt-1 font-data text-[24px] font-semibold text-ink">{fmt(summary.p50Dps, 2)}</div>
             <div className="mt-1 font-data text-[11px] text-ink-muted">
               Crit {summary.outcomeShares.critPct.toFixed(0)}% · Aff {summary.outcomeShares.affinityPct.toFixed(0)}%
@@ -128,7 +135,10 @@ export function SimulateView({ config, enemy }: { config: BuildConfig; enemy: En
           </div>
 
           <div className="rounded-xl border border-line bg-surface-2/50 p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sage">P95 · High-Roll Peak</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sage">
+              <MetricGlyph metric="affinity" className="h-3.5 w-3.5" />
+              <span>P95 · High-Roll Peak</span>
+            </div>
             <div className="mt-1 font-data text-[24px] font-semibold text-ink">{fmt(summary.p95Dps, 2)}</div>
             <div className="mt-1 font-data text-[11px] text-ink-muted">
               Max Observed {fmt(summary.bestDps, 0)} DPS

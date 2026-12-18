@@ -1,3 +1,4 @@
+import { Camera } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import {
@@ -25,7 +26,8 @@ import type {
 } from "@/engine/types"
 
 import { FlexBar } from "./Bars"
-import { setIconUrl, weaponIconUrl } from "./icons"
+import { ConditionGlyph, MetricGlyph, PathBadgeIcon, setIconUrl, weaponIconUrl } from "./icons"
+import { IconSelect, type IconSelectOption } from "./IconSelect"
 import { SlideOverDrawer } from "./SlideOverDrawer"
 
 function formatNum(value: number, digits = 0): string {
@@ -50,6 +52,7 @@ export function NowView({
   onUpdateInnerWay,
   onSelectWeaponPair,
   onJumpToGear,
+  onOpenScanner,
 }: {
   config: BuildConfig
   enemy: EnemyBracketSpec
@@ -66,6 +69,7 @@ export function NowView({
   onUpdateInnerWay: (slotIndex: number, id: string, tier: number) => void
   onSelectWeaponPair: (weapon1Id: string, weapon2Id: string) => void
   onJumpToGear: () => void
+  onOpenScanner: (mode: "auto" | "gear" | "stats") => void
 }) {
   const [drawer, setDrawer] = useState<DrawerKind>(null)
 
@@ -102,6 +106,7 @@ export function NowView({
 
   const statRows = [
     {
+      metric: "precision" as const,
       label: "Precision",
       subtitle: `Raw ${resolved.rawPrecisionPct.toFixed(1)}% · JudgeRes ${enemy.judgementResistancePct}%`,
       display: `${resolved.effectivePrecisionPct.toFixed(1)}%`,
@@ -111,6 +116,7 @@ export function NowView({
       tone: "bg-sage",
     },
     {
+      metric: "crit" as const,
       label: "Critical Hit",
       subtitle: `Direct Crit ${resolved.directCritPct.toFixed(1)}% / 20% cap`,
       display: `${resolved.finalCritPct.toFixed(1)}%`,
@@ -120,6 +126,7 @@ export function NowView({
       tone: "bg-sand",
     },
     {
+      metric: "affinity" as const,
       label: "Affinity",
       subtitle: `Capped ${resolved.cappedAffinityPct.toFixed(1)}% + Direct ${resolved.directAffinityPct.toFixed(1)}%`,
       display: `${resolved.finalAffinityPct.toFixed(1)}%`,
@@ -129,6 +136,7 @@ export function NowView({
       tone: "bg-mist",
     },
     {
+      metric: "attack" as const,
       label: "Attack Power",
       subtitle: `${mainStatAttrLabel} ${formatNum(resolved.minPathAtk)}–${formatNum(resolved.maxPathAtk)} · Pen ${resolved.penetration.toFixed(1)}`,
       display: formatNum(resolved.maxPhysAtk),
@@ -138,6 +146,101 @@ export function NowView({
       tone: "bg-sand/85",
     },
   ]
+
+  const bracketOptions: IconSelectOption[] = useMemo(
+    () =>
+      ENEMY_BRACKETS.map(b => ({
+        value: b.id,
+        label: `${b.id} (Solo Lv.${b.soloLevel})`,
+        subLabel: `Lv.${b.gearTier} Gear · Def ${b.defense} · Judge ${b.judgementResistancePct}%`,
+        icon: <ConditionGlyph kind="bracket" className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  const weaponOptions: IconSelectOption[] = useMemo(
+    () =>
+      WEAPONS.map(w => {
+        const spr = weaponIconUrl(w.id)
+        return {
+          value: w.id,
+          label: w.name,
+          subLabel: `${w.subPathLabel} · ${w.role}`,
+          badge: w.globalTier,
+          icon: spr ? <img src={spr} alt="" className="h-5 w-5 object-contain" /> : <PathBadgeIcon pathId={w.path} />,
+        }
+      }),
+    [],
+  )
+
+  const innerWayOptions: IconSelectOption[] = useMemo(
+    () => [
+      {
+        value: "",
+        label: "None (Empty Slot)",
+        icon: <ConditionGlyph kind="innerWay" className="h-4 w-4 opacity-50" />,
+      },
+      ...INNER_WAYS.map(iw => ({
+        value: iw.id,
+        label: iw.name,
+        subLabel: iw.summary,
+        badge: iw.tierRank,
+        icon: <ConditionGlyph kind="innerWay" className="h-4 w-4" />,
+      })),
+    ],
+    [],
+  )
+
+  const innerWayTierOptions: IconSelectOption[] = useMemo(
+    () =>
+      [0, 1, 2, 3, 4, 5, 6].map(t => ({
+        value: String(t),
+        label: `T${t}`,
+        icon: <ConditionGlyph kind="tier" className="h-3.5 w-3.5" />,
+      })),
+    [],
+  )
+
+  const divinecraftOptions: IconSelectOption[] = useMemo(
+    () =>
+      DIVINECRAFT_OPTIONS.map(opt => ({
+        value: opt.id,
+        label: opt.label,
+        subLabel: opt.note,
+        icon: <ConditionGlyph kind="divinecraft" id={opt.id} className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  const scriptOptions: IconSelectOption[] = useMemo(
+    () =>
+      SCRIPT_OPTIONS.map(opt => ({
+        value: opt.id,
+        label: opt.label,
+        icon: <ConditionGlyph kind="script" className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  const bowRingOptions: IconSelectOption[] = useMemo(
+    () =>
+      BOW_RING_OPTIONS.map(opt => ({
+        value: opt.id,
+        label: opt.label,
+        icon: <ConditionGlyph kind="bowRing" className="h-4 w-4" />,
+      })),
+    [],
+  )
+
+  const foodOptions: IconSelectOption[] = useMemo(
+    () =>
+      FOOD_OPTIONS.map(opt => ({
+        value: opt.id,
+        label: opt.label,
+        icon: <ConditionGlyph kind="food" className="h-4 w-4" />,
+      })),
+    [],
+  )
 
   const ringR = 56
   const ringC = 2 * Math.PI * ringR
@@ -166,20 +269,27 @@ export function NowView({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">Cap</span>
-          <select
-            aria-label="Breakthrough Tier"
-            value={config.conditions.enemyBracket}
-            onChange={event => onSelectBracket(event.target.value as EnemyLevelBracket)}
-            className="bg-transparent pr-1 font-data text-[12px] font-semibold text-sand focus:outline-none"
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenScanner("auto")}
+            className="flex items-center gap-1.5 rounded-full border border-sand/40 bg-sand-container/40 px-3 py-1.5 text-[12px] font-medium text-sand transition-colors hover:border-sand"
+            title="Import stats or gear from screenshot"
           >
-            {ENEMY_BRACKETS.map(b => (
-              <option key={b.id} value={b.id} className="bg-surface text-ink">
-                {b.id} (Solo Lv.{b.soloLevel})
-              </option>
-            ))}
-          </select>
+            <Camera className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Scan Picture</span>
+          </button>
+
+          <div className="w-[190px]">
+            <IconSelect
+              size="sm"
+              ariaLabel="Breakthrough Tier"
+              options={bracketOptions}
+              value={config.conditions.enemyBracket}
+              onChange={val => onSelectBracket(val as EnemyLevelBracket)}
+              searchable={false}
+            />
+          </div>
         </div>
       </div>
 
@@ -346,9 +456,10 @@ export function NowView({
           {statRows.map(row => (
             <div key={row.label} className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-2">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
+                  <MetricGlyph metric={row.metric} className="h-4 w-4 shrink-0" />
                   <span className="text-[14px] font-medium text-ink">{row.label}</span>
-                  <span className="ml-2 hidden text-[12px] text-ink-subtle sm:inline">{row.subtitle}</span>
+                  <span className="ml-1 hidden text-[12px] text-ink-subtle sm:inline">{row.subtitle}</span>
                 </div>
                 <div className="flex shrink-0 items-baseline gap-2 font-data">
                   <span className="text-[15px] font-semibold text-ink">{row.display}</span>
@@ -374,25 +485,37 @@ export function NowView({
 
         <div className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-4 sm:grid-cols-4">
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
-            <div className="text-[11px] text-ink-subtle">Abrasion</div>
+            <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <MetricGlyph metric="abrasion" className="h-3.5 w-3.5" />
+              <span>Abrasion</span>
+            </div>
             <div className="font-data text-[14px] font-medium text-rose">
               {(damage.probabilities.abrasion * 100).toFixed(1)}%
             </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
-            <div className="text-[11px] text-ink-subtle">Normal</div>
+            <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <MetricGlyph metric="normal" className="h-3.5 w-3.5" />
+              <span>Normal</span>
+            </div>
             <div className="font-data text-[14px] font-medium text-ink">
               {(damage.probabilities.normal * 100).toFixed(1)}%
             </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
-            <div className="text-[11px] text-ink-subtle">Critical</div>
+            <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <MetricGlyph metric="crit" className="h-3.5 w-3.5" />
+              <span>Critical</span>
+            </div>
             <div className="font-data text-[14px] font-medium text-sand">
               {(damage.probabilities.crit * 100).toFixed(1)}%
             </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
-            <div className="text-[11px] text-ink-subtle">Affinity</div>
+            <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <MetricGlyph metric="affinity" className="h-3.5 w-3.5" />
+              <span>Affinity</span>
+            </div>
             <div className="font-data text-[14px] font-medium text-mist">
               {(damage.probabilities.affinity * 100).toFixed(1)}%
             </div>
@@ -503,35 +626,25 @@ export function NowView({
           <div className="border-t border-line pt-4">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Custom Weapon Pair</h3>
             <div className="mt-2.5 grid gap-3">
-              <label className="block space-y-1">
+              <div className="space-y-1">
                 <span className="text-[12px] text-ink-muted">Primary Weapon</span>
-                <select
+                <IconSelect
+                  ariaLabel="Primary Weapon"
+                  options={weaponOptions}
                   value={config.weaponId}
-                  onChange={e => onSelectWeaponPair(e.target.value, config.secondaryWeaponId)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-                >
-                  {WEAPONS.map(w => (
-                    <option key={w.id} value={w.id}>
-                      {w.name} ({w.subPathLabel})
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={nextW1 => onSelectWeaponPair(nextW1, config.secondaryWeaponId)}
+                />
+              </div>
 
-              <label className="block space-y-1">
+              <div className="space-y-1">
                 <span className="text-[12px] text-ink-muted">Offhand Weapon</span>
-                <select
+                <IconSelect
+                  ariaLabel="Offhand Weapon"
+                  options={weaponOptions}
                   value={config.secondaryWeaponId}
-                  onChange={e => onSelectWeaponPair(config.weaponId, e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-                >
-                  {WEAPONS.map(w => (
-                    <option key={w.id} value={w.id}>
-                      {w.name} ({w.subPathLabel})
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={nextW2 => onSelectWeaponPair(config.weaponId, nextW2)}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -615,31 +728,25 @@ export function NowView({
                 const slot = config.innerWays[idx] ?? { id: "", tier: 5 }
                 return (
                   <div key={`iw-slot-${idx}`} className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 p-2.5">
-                    <select
-                      aria-label={`Inner Way Slot ${idx + 1}`}
-                      value={slot.id}
-                      onChange={e => onUpdateInnerWay(idx, e.target.value, slot.tier)}
-                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink focus:border-sand focus:outline-none"
-                    >
-                      <option value="">None</option>
-                      {INNER_WAYS.map(iw => (
-                        <option key={iw.id} value={iw.id}>
-                          {iw.name} ({iw.tierRank})
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label={`Inner Way ${idx + 1} Tier`}
-                      value={slot.tier}
-                      onChange={e => onUpdateInnerWay(idx, slot.id, Number(e.target.value))}
-                      className="w-20 rounded-lg border border-line bg-surface px-2 py-1.5 font-data text-[12px] text-sand focus:border-sand focus:outline-none"
-                    >
-                      {[0, 1, 2, 3, 4, 5, 6].map(t => (
-                        <option key={t} value={t}>
-                          T{t}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="min-w-0 flex-1">
+                      <IconSelect
+                        size="sm"
+                        ariaLabel={`Inner Way Slot ${idx + 1}`}
+                        options={innerWayOptions}
+                        value={slot.id}
+                        onChange={nextId => onUpdateInnerWay(idx, nextId, slot.tier)}
+                      />
+                    </div>
+                    <div className="w-24 shrink-0">
+                      <IconSelect
+                        size="sm"
+                        ariaLabel={`Inner Way ${idx + 1} Tier`}
+                        options={innerWayTierOptions}
+                        value={String(slot.tier)}
+                        onChange={nextTier => onUpdateInnerWay(idx, slot.id, Number(nextTier))}
+                        searchable={false}
+                      />
+                    </div>
                   </div>
                 )
               })}
@@ -647,65 +754,48 @@ export function NowView({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="text-[12px] font-medium text-ink-muted">Divinecraft</span>
-              <select
+              <IconSelect
+                ariaLabel="Divinecraft"
+                options={divinecraftOptions}
                 value={config.conditions.divinecraft}
-                onChange={e => onUpdateConditions({ divinecraft: e.target.value as CombatConditions["divinecraft"] })}
-                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-              >
-                {DIVINECRAFT_OPTIONS.map(opt => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label} · {opt.note}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={v => onUpdateConditions({ divinecraft: v as CombatConditions["divinecraft"] })}
+                searchable={false}
+              />
+            </div>
 
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="text-[12px] font-medium text-ink-muted">Tactical Script</span>
-              <select
+              <IconSelect
+                ariaLabel="Tactical Script"
+                options={scriptOptions}
                 value={config.conditions.script}
-                onChange={e => onUpdateConditions({ script: e.target.value as CombatConditions["script"] })}
-                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-              >
-                {SCRIPT_OPTIONS.map(opt => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={v => onUpdateConditions({ script: v as CombatConditions["script"] })}
+              />
+            </div>
 
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="text-[12px] font-medium text-ink-muted">Bow / Ring Set</span>
-              <select
+              <IconSelect
+                ariaLabel="Bow / Ring Set"
+                options={bowRingOptions}
                 value={config.conditions.bowRingSet}
-                onChange={e => onUpdateConditions({ bowRingSet: e.target.value as CombatConditions["bowRingSet"] })}
-                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-              >
-                {BOW_RING_OPTIONS.map(opt => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={v => onUpdateConditions({ bowRingSet: v as CombatConditions["bowRingSet"] })}
+                searchable={false}
+              />
+            </div>
 
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="text-[12px] font-medium text-ink-muted">Combat Food</span>
-              <select
+              <IconSelect
+                ariaLabel="Combat Food"
+                options={foodOptions}
                 value={config.conditions.foodBuff}
-                onChange={e => onUpdateConditions({ foodBuff: e.target.value as CombatConditions["foodBuff"] })}
-                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-              >
-                {FOOD_OPTIONS.map(opt => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={v => onUpdateConditions({ foodBuff: v as CombatConditions["foodBuff"] })}
+                searchable={false}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -742,20 +832,16 @@ export function NowView({
         subtitle="Set Breakthrough bracket and boss conditional triggers"
       >
         <div className="space-y-5">
-          <label className="block space-y-1">
+          <div className="space-y-1">
             <span className="text-[12px] font-medium text-ink-muted">Breakthrough Bracket</span>
-            <select
+            <IconSelect
+              ariaLabel="Condition Breakthrough Bracket"
+              options={bracketOptions}
               value={config.conditions.enemyBracket}
-              onChange={e => onSelectBracket(e.target.value as EnemyLevelBracket)}
-              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
-            >
-              {ENEMY_BRACKETS.map(b => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={v => onSelectBracket(v as EnemyLevelBracket)}
+              searchable={false}
+            />
+          </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             {(
@@ -796,20 +882,30 @@ export function NowView({
         width="lg"
       >
         <div className="space-y-5">
-          <div className="flex items-center justify-between rounded-xl border border-sand/30 bg-sand-container/30 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand/30 bg-sand-container/30 p-3.5">
             <div>
               <div className="text-[13px] font-semibold text-ink">Direct Sheet Override Mode</div>
               <div className="text-[11px] text-ink-muted">
-                Bypass gear aggregation to test raw stats directly from your in-game panel
+                Bypass gear aggregation to test raw stats directly or scan your Character Details screenshot
               </div>
             </div>
-            <input
-              type="checkbox"
-              aria-label="Enable Direct Override"
-              checked={config.directOverride.enabled}
-              onChange={e => onUpdateDirectOverride({ enabled: e.target.checked })}
-              className="h-5 w-5 accent-[#e0c9a0]"
-            />
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenScanner("stats")}
+                className="flex items-center gap-1.5 rounded-lg border border-sand/50 bg-surface px-3 py-1.5 text-[12px] font-medium text-sand hover:bg-sand-container/40"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>Scan Stats Sheet</span>
+              </button>
+              <input
+                type="checkbox"
+                aria-label="Enable Direct Override"
+                checked={config.directOverride.enabled}
+                onChange={e => onUpdateDirectOverride({ enabled: e.target.checked })}
+                className="h-5 w-5 accent-[#e0c9a0]"
+              />
+            </div>
           </div>
 
           {config.directOverride.enabled && (

@@ -15,18 +15,26 @@ import {
   simulateRotation,
 } from "@/engine/formulas"
 import { createBuildShareUrl, readSharedBuildFromHash } from "@/engine/share"
-import type { BuildConfig, EnemyLevelBracket } from "@/engine/types"
+import type { BuildConfig, EnemyLevelBracket, GearSlotId } from "@/engine/types"
 import { useLabStore } from "@/state/useLabStore"
 import { DamageView } from "@/ui-moonlit/DamageView"
 import { GearView } from "@/ui-moonlit/GearView"
+import { ConditionGlyph, weaponIconUrl } from "@/ui-moonlit/icons"
+import { IconSelect } from "@/ui-moonlit/IconSelect"
 import { MoonlitShell, type MoonlitTab } from "@/ui-moonlit/MoonlitShell"
 import { NowView } from "@/ui-moonlit/NowView"
+import { ScreenshotImportDrawer } from "@/ui-moonlit/ScreenshotImportDrawer"
 import { SimulateView } from "@/ui-moonlit/SimulateView"
 import { SlideOverDrawer } from "@/ui-moonlit/SlideOverDrawer"
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<MoonlitTab>("now")
   const [drawer, setDrawer] = useState<null | "profiles" | "settings">(null)
+  const [scannerState, setScannerState] = useState<{
+    open: boolean
+    mode: "auto" | "gear" | "stats"
+    slotId: GearSlotId
+  }>({ open: false, mode: "auto", slotId: "weapon1" })
   const [newProfileName, setNewProfileName] = useState("")
   const [sharedCandidate, setSharedCandidate] = useState<BuildConfig | null>(null)
 
@@ -124,6 +132,7 @@ export default function App() {
             onUpdateInnerWay={store.updateInnerWay}
             onSelectWeaponPair={store.selectWeaponPair}
             onJumpToGear={() => setActiveTab("gear")}
+            onOpenScanner={mode => setScannerState({ open: true, mode, slotId: "weapon1" })}
           />
         )}
 
@@ -134,6 +143,7 @@ export default function App() {
             onUpdatePiece={store.updateGearPiece}
             onRetuneLine={store.retuneGearLine}
             onAutoOptimize={store.runAutoOptimize}
+            onOpenScanner={slotId => setScannerState({ open: true, mode: "gear", slotId })}
           />
         )}
 
@@ -180,6 +190,7 @@ export default function App() {
           <div className="space-y-2">
             {store.profiles.map(p => {
               const active = p.id === activeConfig.id
+              const wIcon = weaponIconUrl(p.weaponId)
               return (
                 <div
                   key={p.id}
@@ -190,11 +201,20 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => store.selectProfile(p.id)}
-                    className="min-w-0 flex-1 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
-                    <div className="truncate text-[13px] font-semibold text-ink">{p.name}</div>
-                    <div className="text-[11px] text-ink-muted">
-                      {p.weaponId} · {p.conditions.enemyBracket}
+                    {wIcon && (
+                      <img
+                        src={wIcon}
+                        alt=""
+                        className="h-8 w-8 shrink-0 rounded-lg border border-line bg-[#1b1f26] object-contain p-1"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[13px] font-semibold text-ink">{p.name}</div>
+                      <div className="text-[11px] text-ink-muted">
+                        {p.weaponId} · {p.conditions.enemyBracket}
+                      </div>
                     </div>
                   </button>
                   {store.profiles.length > 1 && (
@@ -243,20 +263,20 @@ export default function App() {
         subtitle="Global (BT17–BT19) & CN Apex (BT20–BT25) progression"
       >
         <div className="space-y-4">
-          <label className="block space-y-1">
+          <div className="space-y-1">
             <span className="text-[12px] text-ink-muted">Active Enemy Bracket</span>
-            <select
+            <IconSelect
+              ariaLabel="Settings Active Enemy Bracket"
+              options={ENEMY_BRACKETS.map(b => ({
+                value: b.id,
+                label: b.label,
+                icon: <ConditionGlyph kind="bracket" className="h-4 w-4" />,
+              }))}
               value={activeConfig.conditions.enemyBracket}
-              onChange={e => store.setEnemyBracket(e.target.value as EnemyLevelBracket)}
-              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink"
-            >
-              {ENEMY_BRACKETS.map(b => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={v => store.setEnemyBracket(v as EnemyLevelBracket)}
+              searchable={false}
+            />
+          </div>
 
           <button
             type="button"
@@ -301,6 +321,25 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Screenshot OCR Importer Drawer ("Picture -> Numbers") */}
+      <ScreenshotImportDrawer
+        open={scannerState.open}
+        initialMode={scannerState.mode}
+        initialSlotId={scannerState.slotId}
+        config={activeConfig}
+        onClose={() => setScannerState(s => ({ ...s, open: false }))}
+        onApplyGearPiece={(slotId, piece) => {
+          store.updateGearPiece(slotId, piece)
+          store.showNotice(`Applied scanned screenshot to ${piece.name}!`)
+          setActiveTab("gear")
+        }}
+        onApplyDirectOverride={patch => {
+          store.updateDirectOverride(patch)
+          store.showNotice("Applied Character Details screenshot numbers (Direct Override active)!")
+          setActiveTab("now")
+        }}
+      />
 
       {/* Clean Notice Toast */}
       {store.notice && (

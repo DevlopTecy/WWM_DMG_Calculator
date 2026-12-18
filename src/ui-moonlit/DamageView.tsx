@@ -1,3 +1,4 @@
+import { Flame, Sparkles, Wand2 } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { MYSTIC_SKILLS } from "@/data/mystics"
@@ -5,6 +6,7 @@ import { WEAPONS } from "@/data/weapons"
 import type { BuildConfig, DamageResult, RotationEntry, RotationResult, RotationSource } from "@/engine/types"
 
 import { FlexBar } from "./Bars"
+import { weaponIconUrl } from "./icons"
 
 function formatNum(v: number, d = 0) {
   return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -126,15 +128,40 @@ export function DamageView({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {categories.map((cat, idx) => (
-                <div key={cat.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-2/60 px-3 py-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${SAND_RAMPS[idx] ?? "bg-mist"}`} />
-                    <span className="truncate text-[12px] font-medium text-ink">{cat.name}</span>
+              {categories.map((cat, idx) => {
+                const iconUrl =
+                  cat.id === "weapon1"
+                    ? weaponIconUrl(primaryWeapon.id)
+                    : cat.id === "weapon2"
+                      ? weaponIconUrl(secondaryWeapon.id)
+                      : undefined
+                return (
+                  <div key={cat.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-2/60 px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      {iconUrl ? (
+                        <img
+                          src={iconUrl}
+                          alt=""
+                          className="h-6 w-6 shrink-0 rounded-lg border border-line bg-[#1b1f26] object-contain p-0.5"
+                        />
+                      ) : cat.id === "mystic" ? (
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-mist-container text-mist">
+                          <Wand2 className="h-3.5 w-3.5" />
+                        </span>
+                      ) : (
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sand-container text-sand">
+                          <Flame className="h-3.5 w-3.5" />
+                        </span>
+                      )}
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${SAND_RAMPS[idx] ?? "bg-mist"}`} />
+                        <span className="truncate text-[12px] font-medium text-ink">{cat.name}</span>
+                      </div>
+                    </div>
+                    <span className="font-data text-[12px] font-semibold text-ink-muted">{cat.pct.toFixed(1)}%</span>
                   </div>
-                  <span className="font-data text-[12px] font-semibold text-ink-muted">{cat.pct.toFixed(1)}%</span>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </section>
 
@@ -233,23 +260,41 @@ export function DamageView({
 
           {/* Sequence List */}
           <div className="space-y-2">
-            {rotation.skills.map((sr, idx) => (
-              <div
-                key={sr.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/40 px-3.5 py-2.5"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="font-data text-[11px] text-ink-subtle">#{idx + 1}</span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-[13px] font-semibold text-ink">{sr.name}</span>
-                      <span className="rounded bg-surface px-1.5 py-0.5 font-data text-[10px] text-ink-muted">
-                        {sr.durationSec.toFixed(2)}s
+            {rotation.skills.map((sr, idx) => {
+              const wIcon =
+                sr.source === "weapon1"
+                  ? weaponIconUrl(primaryWeapon.id)
+                  : sr.source === "weapon2"
+                    ? weaponIconUrl(secondaryWeapon.id)
+                    : undefined
+              return (
+                <div
+                  key={sr.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/40 px-3.5 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="font-data text-[11px] text-ink-subtle">#{idx + 1}</span>
+                    {wIcon ? (
+                      <img
+                        src={wIcon}
+                        alt=""
+                        className="h-7 w-7 shrink-0 rounded-lg border border-line bg-[#1b1f26] object-contain p-0.5"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-mist-container text-mist">
+                        <Sparkles className="h-3.5 w-3.5" />
                       </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-[13px] font-semibold text-ink">{sr.name}</span>
+                        <span className="rounded bg-surface px-1.5 py-0.5 font-data text-[10px] text-ink-muted">
+                          {sr.durationSec.toFixed(2)}s
+                        </span>
+                      </div>
+                      {sr.notes && <div className="text-[11px] text-ink-subtle">{sr.notes}</div>}
                     </div>
-                    {sr.notes && <div className="text-[11px] text-ink-subtle">{sr.notes}</div>}
                   </div>
-                </div>
 
                 <div className="flex items-center gap-2">
                   <div className="text-right font-data">
@@ -282,7 +327,8 @@ export function DamageView({
                   </button>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       )}
