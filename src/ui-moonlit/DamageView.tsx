@@ -216,9 +216,7 @@ export function DamageView({
                 {casts.map(row => (
                   <tr key={row.id} className="hover:bg-surface-2/40">
                     <td className="py-2.5 pr-3 font-hero font-medium text-ink">
-                      {allSkillDefinitions[row.skillId]
-                        ? gameText(allSkillDefinitions[row.skillId].name)
-                        : skillDisplayName(row.skillId, row.name)}
+                      {skillDisplayName(allSkillDefinitions[row.skillId], row.name, row.skillId)}
                     </td>
                     <td className="px-3 py-2.5 text-right text-ink-muted">{row.casts.toFixed(1)}</td>
                     <td className="px-3 py-2.5 text-right text-ink-muted">{row.averageCastTime.toFixed(2)}s</td>
