@@ -1,9 +1,0 @@
-{
-  "ArtOfResistance": {
-    "effect": {
-      "ArtOfResistanceT6": {
-        "effect": [{ "requirement": [{ "target": "self", "value": "Shield" }], "effect": { "dmgBonus": 0.1 } }]
-      }
-    }
-  }
-}

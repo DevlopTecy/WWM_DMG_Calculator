@@ -1,2 +1,0 @@
-/* Load this before component modules so UI primitives override base normalization. */
-@layer tokens, base, ui, layout, components, utilities;

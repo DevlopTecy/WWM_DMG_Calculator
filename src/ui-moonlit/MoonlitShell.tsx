@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
-import type { PathId } from "@/application/contracts"
-import type { CalculatorSettings } from "@/application/contracts"
-import { pathIcons } from "@/application/gameData/pathIcons"
-import { pathIsSelectable, pathStatusLabel, typedPathDefinitions } from "@/application/gameData/paths"
-import type { CharacterRoster } from "@/application/persistence/characterWorkspaces"
-import { characterDisplayName } from "@/features/character/characterDisplayName"
-import { gameText } from "@/i18n"
+import { PATH_LABELS } from "@/data/catalog"
+import { BUILD_PRESETS } from "@/data/presets"
+import { WEAPONS } from "@/data/weapons"
+import type { BuildConfig } from "@/engine/types"
 
 import { weaponIconUrl } from "./icons"
 
 export type MoonlitTab = "now" | "gear" | "damage" | "simulate"
 
-const navItems: Array<{ id: MoonlitTab; label: string; icon: string }> = [
+const NAV_ITEMS: Array<{ id: MoonlitTab; label: string; icon: string }> = [
   { id: "now", label: "Now", icon: "auto_awesome" },
   { id: "gear", label: "Gear", icon: "hardware" },
   { id: "damage", label: "Damage", icon: "analytics" },
@@ -22,38 +19,28 @@ const navItems: Array<{ id: MoonlitTab; label: string; icon: string }> = [
 export function MoonlitShell({
   activeTab,
   onSelectTab,
-  pathId,
-  settings,
-  devMode,
+  config,
+  profiles,
   isDarkMode,
   onToggleTheme,
-  roster,
-  activeCharacterId,
-  onSelectCharacter,
-  onSelectPath,
-  onOpenCharacters,
-  onOpenSkills,
+  onSelectProfile,
+  onSelectWeapon,
+  onOpenProfiles,
   onOpenSettings,
-  onOpenUidImport,
   onShareBuild,
   dpsDisplay,
   children,
 }: {
   activeTab: MoonlitTab
   onSelectTab: (tab: MoonlitTab) => void
-  pathId: PathId
-  settings: CalculatorSettings
-  devMode: boolean
+  config: BuildConfig
+  profiles: BuildConfig[]
   isDarkMode: boolean
   onToggleTheme: () => void
-  roster: CharacterRoster
-  activeCharacterId: string
-  onSelectCharacter: (id: string) => void
-  onSelectPath: (id: PathId) => void
-  onOpenCharacters: () => void
-  onOpenSkills: () => void
+  onSelectProfile: (id: string) => void
+  onSelectWeapon: (weaponId: string) => void
+  onOpenProfiles: () => void
   onOpenSettings: () => void
-  onOpenUidImport: () => void
   onShareBuild: () => void
   dpsDisplay: string
   children: ReactNode
@@ -64,21 +51,22 @@ export function MoonlitShell({
   const popoverRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const activeCharacter = roster.characters.find(entry => entry.id === activeCharacterId) ?? roster.characters[0]
-  const pathDef = typedPathDefinitions[pathId]
-  const pathLabel = gameText(pathDef.name)
-  const mainWeaponIcon = weaponIconUrl(settings.weapons[0])
-  const offWeaponIcon = weaponIconUrl(settings.weapons[1])
+  const primaryWeapon = WEAPONS.find(w => w.id === config.weaponId) ?? WEAPONS[0]
+  const secondaryWeapon = WEAPONS.find(w => w.id === config.secondaryWeaponId)
+  const mainWeaponIcon = weaponIconUrl(primaryWeapon.id)
+  const offWeaponIcon = weaponIconUrl(secondaryWeapon?.id)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
+        setSearchQuery("")
         setCommandOpen(prev => !prev)
       }
       if (event.key === "Escape") {
         setProfileOpen(false)
         setCommandOpen(false)
+        setSearchQuery("")
       }
     }
     window.addEventListener("keydown", onKeyDown)
@@ -104,33 +92,24 @@ export function MoonlitShell({
     return undefined
   }, [commandOpen])
 
-  const openCommandPalette = () => {
-    setSearchQuery("")
-    setCommandOpen(true)
-  }
-
-  const closeCommandPalette = () => {
-    setCommandOpen(false)
-    setSearchQuery("")
-  }
-
-  const selectablePaths = useMemo(() => {
-    const all = Object.entries(typedPathDefinitions) as Array<[PathId, (typeof typedPathDefinitions)[PathId]]>
-    return all
-      .filter(([, def]) => pathIsSelectable(def, devMode))
-      .filter(([id, def]) => {
-        if (!searchQuery.trim()) return true
-        const q = searchQuery.toLowerCase()
-        return gameText(def.name).toLowerCase().includes(q) || id.toLowerCase().includes(q)
-      })
-  }, [devMode, searchQuery])
+  const filteredWeapons = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return WEAPONS
+    return WEAPONS.filter(
+      w =>
+        w.name.toLowerCase().includes(q) ||
+        w.subPathLabel.toLowerCase().includes(q) ||
+        PATH_LABELS[w.path].toLowerCase().includes(q) ||
+        w.role.toLowerCase().includes(q),
+    )
+  }, [searchQuery])
 
   return (
     <div className="moonlit-shell min-h-screen w-full overflow-x-hidden bg-canvas text-ink">
-      {/* Top Bar (56px sticky) */}
+      {/* 56px Sticky Top Bar */}
       <header className="sticky top-0 z-40 h-14 w-full border-b border-line bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
-          {/* Left: Lantern Emblem + Profile / Path Popover Trigger */}
+          {/* Left: Lantern Emblem + Profile / Weapon Switcher */}
           <div className="relative flex min-w-0 flex-1 items-center gap-2 sm:flex-initial" ref={popoverRef}>
             <button
               type="button"
@@ -149,7 +128,7 @@ export function MoonlitShell({
               onClick={() => setProfileOpen(prev => !prev)}
               className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2 sm:px-2.5"
               aria-expanded={profileOpen}
-              aria-label="Switch profile or path"
+              aria-label="Switch profile or weapon"
             >
               <div className="flex shrink-0 items-center -space-x-1">
                 {mainWeaponIcon ? (
@@ -159,9 +138,7 @@ export function MoonlitShell({
                     className="h-5 w-5 rounded-full border border-line bg-[#1b1f26] object-contain p-0.5"
                   />
                 ) : (
-                  pathIcons[pathId] && (
-                    <img src={pathIcons[pathId]} alt="" className="h-5 w-5 rounded-full object-contain" />
-                  )
+                  <span className="material-symbols-outlined text-[18px] text-sand">swords</span>
                 )}
                 {offWeaponIcon && (
                   <img
@@ -173,46 +150,50 @@ export function MoonlitShell({
               </div>
               <div className="min-w-0 leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[13px] font-semibold text-ink max-w-[115px] sm:max-w-[170px]">
-                    {activeCharacter ? characterDisplayName(activeCharacter) : "Wanderer"}
+                  <span className="max-w-[115px] truncate text-[13px] font-semibold text-ink sm:max-w-[180px]">
+                    {config.name}
                   </span>
                   <span className="hidden rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] font-medium text-sand sm:inline-block">
-                    BT{settings.breakthrough}
+                    {config.conditions.enemyBracket}
                   </span>
                 </div>
-                <div className="truncate text-[11px] text-ink-muted max-w-[125px] sm:max-w-[200px]">{pathLabel}</div>
+                <div className="max-w-[125px] truncate text-[11px] text-ink-muted sm:max-w-[210px]">
+                  {primaryWeapon.subPathLabel}
+                </div>
               </div>
               <span className="material-symbols-outlined shrink-0 text-[18px] text-ink-muted">expand_more</span>
             </button>
 
-            {/* Profile & Tools Popover (360px floating menu) */}
+            {/* Profile Popover */}
             {profileOpen && (
               <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-4 shadow-2xl">
                 <div className="flex items-center justify-between pb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                    Saved Profiles ({roster.characters.length})
+                    Saved Profiles ({profiles.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => {
                       setProfileOpen(false)
-                      openCommandPalette()
+                      setSearchQuery("")
+                      setCommandOpen(true)
                     }}
                     className="text-[12px] font-medium text-sand hover:underline"
                   >
-                    Switch Path →
+                    Switch Weapon →
                   </button>
                 </div>
 
                 <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
-                  {roster.characters.map(entry => {
-                    const selected = entry.id === activeCharacterId
+                  {profiles.map(entry => {
+                    const selected = entry.id === config.id
+                    const entryWep = WEAPONS.find(w => w.id === entry.weaponId)
                     return (
                       <button
                         key={entry.id}
                         type="button"
                         onClick={() => {
-                          onSelectCharacter(entry.id)
+                          onSelectProfile(entry.id)
                           setProfileOpen(false)
                         }}
                         className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors ${
@@ -223,17 +204,15 @@ export function MoonlitShell({
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[13px] font-semibold text-ink">
-                              {characterDisplayName(entry)}
-                            </span>
+                            <span className="truncate text-[13px] font-semibold text-ink">{entry.name}</span>
                             {selected && <span className="h-1.5 w-1.5 rounded-full bg-sand" />}
                           </div>
-                          <div className="text-[11px] text-ink-muted">
-                            {selected ? `${pathLabel} · ${dpsDisplay}` : "Saved character workspace"}
+                          <div className="truncate text-[11px] text-ink-muted">
+                            {selected ? dpsDisplay : (entryWep?.name ?? entry.weaponId)}
                           </div>
                         </div>
                         <span className="rounded-md bg-surface px-2 py-0.5 font-data text-[11px] text-ink-muted">
-                          {selected ? `BT${settings.breakthrough}` : "Load"}
+                          {entry.conditions.enemyBracket}
                         </span>
                       </button>
                     )
@@ -247,23 +226,12 @@ export function MoonlitShell({
                     type="button"
                     onClick={() => {
                       setProfileOpen(false)
-                      onOpenCharacters()
+                      onOpenProfiles()
                     }}
                     className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/80 px-3 py-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong"
                   >
                     <span className="material-symbols-outlined text-[16px] text-sand">group</span>
-                    Characters
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false)
-                      onOpenUidImport()
-                    }}
-                    className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/80 px-3 py-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong"
-                  >
-                    <span className="material-symbols-outlined text-[16px] text-sage">badge</span>
-                    Import UID
+                    Profiles & Presets
                   </button>
                   <button
                     type="button"
@@ -274,33 +242,8 @@ export function MoonlitShell({
                     className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/80 px-3 py-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong"
                   >
                     <span className="material-symbols-outlined text-[16px] text-mist">tune</span>
-                    Settings & BT
+                    Breakthrough Caps
                   </button>
-                  {devMode ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileOpen(false)
-                        onOpenSkills()
-                      }}
-                      className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/80 px-3 py-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong"
-                    >
-                      <span className="material-symbols-outlined text-[16px] text-rose">code</span>
-                      Skill Editor
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileOpen(false)
-                        openCommandPalette()
-                      }}
-                      className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/80 px-3 py-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong"
-                    >
-                      <span className="material-symbols-outlined text-[16px] text-ink-muted">explore</span>
-                      All Paths
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -319,7 +262,7 @@ export function MoonlitShell({
 
           {/* Center: 4 Clean Destination Tabs (Desktop) */}
           <nav className="hidden h-full items-center gap-1 sm:flex" aria-label="Primary sections">
-            {navItems.map(item => {
+            {NAV_ITEMS.map(item => {
               const active = activeTab === item.id
               return (
                 <button
@@ -333,26 +276,26 @@ export function MoonlitShell({
                 >
                   <span>{item.label}</span>
                   {active && (
-                    <span
-                      className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-sand"
-                      aria-hidden="true"
-                    />
+                    <span className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-sand" aria-hidden="true" />
                   )}
                 </button>
               )
             })}
           </nav>
 
-          {/* Right: Path Picker / Search + Share + Settings + Dusk/Dawn Theme Toggle */}
+          {/* Right: Weapon Switcher + Share + Settings + Dusk/Dawn Toggle */}
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={openCommandPalette}
+              onClick={() => {
+                setSearchQuery("")
+                setCommandOpen(true)
+              }}
               className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 text-[12px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink sm:px-2.5"
-              title="Switch martial art path (Ctrl+K)"
+              title="Switch Martial Art Weapon (Ctrl+K)"
             >
               <span className="material-symbols-outlined text-[16px]">search</span>
-              <span className="hidden md:inline">Paths</span>
+              <span className="hidden md:inline">Weapons</span>
               <kbd className="hidden rounded border border-line bg-surface-2 px-1 py-0.5 font-data text-[10px] text-ink-subtle lg:inline">
                 ⌘K
               </kbd>
@@ -372,8 +315,8 @@ export function MoonlitShell({
               type="button"
               onClick={onOpenSettings}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
-              title="Settings, Breakthrough & Server Mode"
-              aria-label="Open Settings"
+              title="Breakthrough & Combat Conditions"
+              aria-label="Open Conditions"
             >
               <span className="material-symbols-outlined text-[17px]">tune</span>
             </button>
@@ -385,40 +328,31 @@ export function MoonlitShell({
               title={isDarkMode ? "Switch to Dawn (Light)" : "Switch to Dusk (Dark)"}
               aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
             >
-              <span className="material-symbols-outlined text-[18px]">{isDarkMode ? "light_mode" : "dark_mode"}</span>
+              <span className="material-symbols-outlined text-[18px]">
+                {isDarkMode ? "light_mode" : "dark_mode"}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Stage (Centered Focus Column max-w-[960px]) */}
+      {/* Main Content Stage */}
       <main className="mx-auto max-w-[960px] px-4 pt-6 pb-24 sm:px-6 sm:pt-8 sm:pb-14">{children}</main>
 
-      {/* Quiet Editorial Footer (Desktop) */}
+      {/* Footer */}
       <footer className="hidden border-t border-line/70 py-5 sm:block">
         <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-between gap-3 px-6 text-[12px] text-ink-subtle">
-          <span>
-            WWM Build Lab · Powered by verified{" "}
-            <a
-              href="https://github.com/greydust/where-builds-meet"
-              target="_blank"
-              rel="noreferrer"
-              className="text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-sand"
-            >
-              Where Builds Meet
-            </a>{" "}
-            (GPL-3.0) math engine
-          </span>
-          <span>BT17–BT25 & Global · Open Source</span>
+          <span>WWM Build Lab · Clean-Room Where Winds Meet DPS Calculator</span>
+          <span>MIT License · BT17–BT25 & Global/CN Meta</span>
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Nav (64px) */}
+      {/* Mobile Fixed Bottom Nav */}
       <nav
         className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-line bg-surface/95 backdrop-blur-md sm:hidden"
         aria-label="Mobile sections"
       >
-        {navItems.map(item => {
+        {NAV_ITEMS.map(item => {
           const active = activeTab === item.id
           return (
             <button
@@ -437,21 +371,21 @@ export function MoonlitShell({
         })}
       </nav>
 
-      {/* Command Palette for Quick Martial Art Path Switching */}
+      {/* Command Palette: All 26 Martial Art Weapons + Meta Presets */}
       {commandOpen && (
         <dialog
           open
           aria-modal="true"
-          aria-label="Switch combat path"
+          aria-label="Switch martial art weapon"
           className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-start justify-center bg-transparent px-4 pt-16 text-ink"
         >
           <button
             type="button"
-            aria-label="Close path selector"
-            onClick={closeCommandPalette}
+            aria-label="Close weapon selector"
+            onClick={() => setCommandOpen(false)}
             className="fixed inset-0 cursor-default border-0 bg-black/60 backdrop-blur-[2px]"
           />
-          <div className="relative z-10 w-full max-w-[540px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+          <div className="relative z-10 w-full max-w-[580px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
             <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
               <span className="material-symbols-outlined text-[19px] text-ink-muted">search</span>
               <input
@@ -459,68 +393,74 @@ export function MoonlitShell({
                 type="text"
                 value={searchQuery}
                 onChange={event => setSearchQuery(event.target.value)}
-                placeholder="Search Martial Art Path (e.g. Bellstrike, Bamboocut, Silkbind, Stonesplit)..."
+                placeholder="Search 26 Weapons or Paths (e.g. Nameless Sword, Heavenwill, Bamboocut)..."
                 className="w-full bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
               />
               <button
                 type="button"
-                onClick={closeCommandPalette}
+                onClick={() => setCommandOpen(false)}
                 className="rounded px-1.5 py-0.5 font-data text-[11px] text-ink-muted hover:bg-surface-2"
               >
                 ESC
               </button>
             </div>
-            <div className="max-h-[60vh] divide-y divide-line/60 overflow-y-auto p-2">
-              {selectablePaths.map(([candidateId, def]) => {
-                const active = candidateId === pathId
-                const weapons = def.lockedWeapons
-                const status = pathStatusLabel(def)
-                const icon0 = weapons ? weaponIconUrl(weapons[0]) : undefined
-                const icon1 = weapons ? weaponIconUrl(weapons[1]) : undefined
+
+            {!searchQuery.trim() && (
+              <div className="border-b border-line bg-surface-2/40 px-3 py-2.5">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Quick Presets ({BUILD_PRESETS.length})
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {BUILD_PRESETS.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectWeapon(p.config.weaponId)
+                        setCommandOpen(false)
+                      }}
+                      className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink hover:border-sand/50 hover:text-sand"
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="max-h-[55vh] divide-y divide-line/60 overflow-y-auto p-2">
+              {filteredWeapons.map(w => {
+                const active = w.id === config.weaponId
+                const icon = weaponIconUrl(w.id)
                 return (
                   <button
-                    key={candidateId}
+                    key={w.id}
                     type="button"
                     onClick={() => {
-                      onSelectPath(candidateId)
-                      closeCommandPalette()
+                      onSelectWeapon(w.id)
+                      setCommandOpen(false)
                     }}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors ${
-                      active ? "bg-sand-container/45 text-ink" : "hover:bg-surface-2/80 text-ink"
+                      active ? "bg-sand-container/45 text-ink" : "text-ink hover:bg-surface-2/80"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex shrink-0 items-center -space-x-1.5">
-                        {icon0 ? (
-                          <img
-                            src={icon0}
-                            alt=""
-                            className="h-7 w-7 rounded-full border border-line bg-[#1b1f26] object-contain p-0.5"
-                          />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                        {icon ? (
+                          <img src={icon} alt="" className="h-full w-full object-contain" />
                         ) : (
-                          pathIcons[candidateId] && (
-                            <img src={pathIcons[candidateId]} alt="" className="h-7 w-7 rounded-full object-contain" />
-                          )
-                        )}
-                        {icon1 && (
-                          <img
-                            src={icon1}
-                            alt=""
-                            className="h-7 w-7 rounded-full border border-line bg-[#1b1f26] object-contain p-0.5"
-                          />
+                          <span className="material-symbols-outlined text-[16px] text-sand">swords</span>
                         )}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-[14px] font-semibold">{gameText(def.name)}</span>
-                          {status && (
-                            <span className="rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] text-ink-muted">
-                              {status}
-                            </span>
-                          )}
+                          <span className="truncate text-[14px] font-semibold">{w.name}</span>
+                          <span className="rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] text-sand">
+                            {w.releasedGlobal ? `Global ${w.globalTier}` : `CN ${w.cnTier}`}
+                          </span>
                         </div>
                         <div className="truncate text-[11px] text-ink-muted">
-                          {weapons ? `${weapons[0]} + ${weapons[1]}` : "Custom Mixed Martial Arts"}
+                          {w.subPathLabel} · {w.role}
                         </div>
                       </div>
                     </div>
@@ -528,8 +468,8 @@ export function MoonlitShell({
                   </button>
                 )
               })}
-              {selectablePaths.length === 0 && (
-                <p className="px-4 py-8 text-center text-[13px] text-ink-muted">No matching paths found.</p>
+              {filteredWeapons.length === 0 && (
+                <p className="px-4 py-8 text-center text-[13px] text-ink-muted">No matching weapons found.</p>
               )}
             </div>
           </div>

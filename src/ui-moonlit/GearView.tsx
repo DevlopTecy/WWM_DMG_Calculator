@@ -1,58 +1,18 @@
 import { useMemo, useState } from "react"
 
-import type { PathId } from "@/application/contracts"
-import { formatNumber, formatThroughputDelta } from "@/application/formatting"
-import { breakthroughProfile } from "@/application/gameData/setup"
-import type { MeasurementContext } from "@/calculations/rotationCalculationBundle"
-import type { RotationRecord } from "@/calculations/rotationTimeline"
-import { useGearComparison } from "@/features/build/useGearComparison"
-import {
-  gearData,
-  gearItemSupportsSlot,
-  gearSlots,
-  maxGearRoll,
-  resolveBuildInventory,
-  type BuildEntry,
-  type GearItem,
-  type GearSlot,
-  attunementData,
-} from "@/gear"
-import { retuneCandidates } from "@/gearRetuning"
-import { dataText, gameText } from "@/i18n"
-import { useGearStore } from "@/stores/gearStore"
-import type { WeaponId } from "@/types"
+import { SLOT_LABELS, TUNING_STAT_BY_KEY, TUNING_STAT_META, tierAffixAnchor } from "@/data/catalog"
+import { GEAR_SETS } from "@/data/sets"
+import { computePieceRollPct } from "@/engine/formulas"
+import type {
+  BuildConfig,
+  GearPiece,
+  GearSlotId,
+  GraduationSummary,
+  TuningStatKey,
+} from "@/engine/types"
 
 import { FlexBar } from "./Bars"
 import { setIconUrl, weaponIconUrl } from "./icons"
-import { SlideOverDrawer } from "./SlideOverDrawer"
-
-function slotLabel(slot: GearSlot) {
-  return dataText(`system.gearSlot.${slot}`, gearData.slots[slot])
-}
-
-function affixLabel(key: string) {
-  const def = gearData.affixes[key]
-  return def ? dataText(`system.stat.${key}`, def.name) : key
-}
-
-function formatAffixVal(key: string, val: number) {
-  const isPct = gearData.affixes[key]?.percentage || attunementData[key]?.percentage
-  return isPct ? `${formatNumber(val * 100)}%` : formatNumber(val)
-}
-
-function computeItemQuality(item: GearItem | undefined): number {
-  if (!item || item.additionalAffixes.length === 0) return 0
-  let sumRatio = 0
-  let counted = 0
-  for (const affix of item.additionalAffixes) {
-    const cap = maxGearRoll(affix.key, "affix", !!item.relayed, item.level)
-    if (cap && cap > 0) {
-      sumRatio += Math.min(1, affix.value / cap)
-      counted += 1
-    }
-  }
-  return counted > 0 ? Math.round((sumRatio / counted) * 100) : 85
-}
 
 function QualityRing({ pct, size = 34 }: { pct: number; size?: 34 | 52 }) {
   const r = size / 2 - 4
@@ -63,15 +23,7 @@ function QualityRing({ pct, size = 34 }: { pct: number; size?: 34 | 52 }) {
   return (
     <div className={`relative flex shrink-0 items-center justify-center ${sizeClass}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          className="text-surface-3"
-        />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth="3" className="text-surface-3" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -85,170 +37,91 @@ function QualityRing({ pct, size = 34 }: { pct: number; size?: 34 | 52 }) {
           className={tone}
         />
       </svg>
-      <span className="absolute font-data text-[10px] font-semibold text-ink">{pct}</span>
+      <span className="absolute font-data text-[10px] font-semibold text-ink">{Math.round(pct)}</span>
     </div>
   )
 }
 
-function itemVisualIcon(
-  item: GearItem | undefined,
-  slot: GearSlot,
-  weapons: [WeaponId, WeaponId],
-  activeWeaponSets?: Record<string, number>,
-): string | undefined {
-  if (slot === "leftWeapon") return weaponIconUrl(weapons[0])
-  if (slot === "rightWeapon") return weaponIconUrl(weapons[1])
-  if ((slot === "disc" || slot === "pendant") && activeWeaponSets) {
-    const primarySet = Object.entries(activeWeaponSets).find(([, tier]) => tier > 0)?.[0]
-    const icon = setIconUrl(primarySet)
-    if (icon) return icon
-  }
-  const def = item ? gearData.gear[item.definitionId] : undefined
-  if (def && "set" in def && typeof (def as { set?: string }).set === "string") {
-    return setIconUrl((def as { set?: string }).set)
-  }
-  return undefined
+function slotSprite(piece: GearPiece, config: BuildConfig): string | undefined {
+  if (piece.slotId === "weapon1") return weaponIconUrl(config.weaponId)
+  if (piece.slotId === "weapon2") return weaponIconUrl(config.secondaryWeaponId)
+  return setIconUrl(piece.setId)
 }
 
 export function GearView({
-  pathId,
-  weapons,
-  breakthrough,
-  activeBuild,
-  activeWeaponSets,
-  availableBuilds,
-  visibleItems,
-  measurement,
-  activeRotation,
-  onSelectBuild,
-  buildTabElement,
+  config,
+  graduation,
+  onUpdatePiece,
+  onRetuneLine,
+  onAutoOptimize,
 }: {
-  pathId: PathId
-  weapons: [WeaponId, WeaponId]
-  breakthrough: string
-  activeBuild: BuildEntry | undefined
-  activeWeaponSets?: Record<string, number>
-  availableBuilds: BuildEntry[]
-  visibleItems: GearItem[]
-  measurement: MeasurementContext
-  activeRotation: RotationRecord | undefined
-  onSelectBuild: (id: string) => void
-  buildTabElement: React.ReactNode
+  config: BuildConfig
+  graduation: GraduationSummary
+  onUpdatePiece: (slotId: GearSlotId, piece: GearPiece) => void
+  onRetuneLine: (slotId: GearSlotId, lineId: string, nextStat: TuningStatKey, nextValue?: number) => void
+  onAutoOptimize: () => void
 }) {
-  const [selectedSlot, setSelectedSlot] = useState<GearSlot>("leftWeapon")
-  const [inspectorMode, setInspectorMode] = useState<"equipped" | "candidates">("equipped")
-  const [labOpen, setLabOpen] = useState(false)
+  const [selectedSlot, setSelectedSlot] = useState<GearSlotId>("weapon1")
+  const [mode, setMode] = useState<"inspect" | "edit">("inspect")
 
-  const tier = breakthroughProfile({ weapons, breakthrough, ping: 40 }).gearTier
-  const inventory = useMemo(
-    () => (activeBuild ? resolveBuildInventory(activeBuild, visibleItems, weapons, tier) : { items: [], equipped: {} }),
-    [activeBuild, visibleItems, weapons, tier],
-  )
+  const selectedPiece = config.gearSlots.find(g => g.slotId === selectedSlot) ?? config.gearSlots[0]
+  const pieceAudit = graduation.pieceAudits.find(a => a.slotId === selectedPiece?.slotId)
+  const pieceQuality = selectedPiece ? computePieceRollPct(selectedPiece) : 0
+  const selectedSet = GEAR_SETS.find(s => s.id === selectedPiece?.setId)
 
-  const equippedId = inventory.equipped[selectedSlot]
-  const equippedItem = inventory.items.find(item => item.id === equippedId)
+  const eligibleSets = useMemo(() => {
+    const isWeaponAcc =
+      selectedSlot === "weapon1" ||
+      selectedSlot === "weapon2" ||
+      selectedSlot === "disc" ||
+      selectedSlot === "pendant"
+    return GEAR_SETS.filter(s => s.isWeaponAccessory === isWeaponAcc)
+  }, [selectedSlot])
 
-  const candidates = useMemo(
-    () => visibleItems.filter(item => gearItemSupportsSlot(item, selectedSlot)),
-    [visibleItems, selectedSlot],
-  )
-  const visibleCandidateIds = useMemo(() => new Set(candidates.map(c => c.id)), [candidates])
+  if (!selectedPiece) return null
 
-  const { reference, readingFor } = useGearComparison({
-    build: activeBuild?.isDefault ? undefined : activeBuild,
-    slot: selectedSlot,
-    candidates,
-    equippedId,
-    visibleItemIds: visibleCandidateIds,
-    gearItems: visibleItems,
-    context: measurement,
-    rotation: activeRotation,
-  })
-
-  const retuneOptions = useMemo(() => {
-    if (!equippedItem) return []
-    return retuneCandidates(equippedItem, pathId).slice(0, 4)
-  }, [equippedItem, pathId])
-
-  const equipItem = (item: GearItem) => {
-    if (!activeBuild || activeBuild.isDefault) {
-      setLabOpen(true)
-      return
-    }
-    useGearStore.getState().updateBuildState(pathId, current => ({
-      ...current,
-      entries: current.entries.map(entry => {
-        if (entry.id !== activeBuild.id) return entry
-        const nextEquipped = {
-          ...Object.fromEntries(Object.entries(entry.equipped ?? {}).filter(([, id]) => id !== item.id)),
-          [selectedSlot]: item.id,
-        }
-        return { ...entry, equipped: nextEquipped }
-      }),
-    }))
+  const applySuggestedRetune = () => {
+    if (!pieceAudit || !pieceAudit.bestRetuneLineId) return
+    const cap = tierAffixAnchor(selectedPiece.levelTier, pieceAudit.suggestedTargetStat)
+    onRetuneLine(selectedPiece.slotId, pieceAudit.bestRetuneLineId, pieceAudit.suggestedTargetStat, cap * 0.9)
   }
-
-  const slotQuality = computeItemQuality(equippedItem)
-  const slotDef = equippedItem ? gearData.gear[equippedItem.definitionId] : undefined
-  const activeBuildName = activeBuild
-    ? activeBuild.isDefault
-      ? gameText(activeBuild.name)
-      : activeBuild.name || "Custom Build"
-    : "Build"
 
   return (
     <div className="space-y-6">
-      {/* Header Row */}
+      {/* Header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-[20px] font-semibold tracking-tight text-ink">What should I wear?</h1>
           <p className="text-[12px] text-ink-muted">
-            Inspect equipped pieces, compare inventory swaps with live DPS deltas, or run OCR/Auto-Optimize
+            Inspect roll quality across all 8 gear slots, edit affixes/sets live, or apply retune recommendations
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Active Build"
-            value={activeBuild?.id ?? ""}
-            onChange={event => onSelectBuild(event.target.value)}
-            className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-medium text-ink focus:border-sand focus:outline-none"
-          >
-            {availableBuilds.map(entry => (
-              <option key={entry.id} value={entry.id} className="bg-surface text-ink">
-                {entry.isDefault ? gameText(entry.name) : entry.name || "Unnamed Build"}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={() => setLabOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-sand px-3.5 py-2 text-[13px] font-semibold text-on-sand transition-opacity hover:opacity-90"
-          >
-            <span className="material-symbols-outlined text-[17px]">auto_fix_high</span>
-            <span>Edit / OCR / Optimize</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onAutoOptimize}
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand transition-opacity hover:opacity-90"
+        >
+          <span className="material-symbols-outlined text-[17px]">auto_fix_high</span>
+          <span>Auto-Optimize Affixes</span>
+        </button>
       </div>
 
-      {/* 2-Pane Split (Left 8-Slot Rail + Right Focused Slot Inspector) */}
+      {/* 2-Pane Split */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left 4 cols: 8-Slot Equipped Stack */}
+        {/* Left 8-Slot Rail */}
         <aside className="space-y-2 lg:col-span-5">
-          {gearSlots.map(slot => {
-            const itemId = inventory.equipped[slot]
-            const item = inventory.items.find(candidate => candidate.id === itemId)
-            const def = item ? gearData.gear[item.definitionId] : undefined
-            const quality = computeItemQuality(item)
-            const selected = slot === selectedSlot
-            const sprite = itemVisualIcon(item, slot, weapons, activeWeaponSets)
+          {config.gearSlots.map(piece => {
+            const q = computePieceRollPct(piece)
+            const selected = piece.slotId === selectedPiece.slotId
+            const sprite = slotSprite(piece, config)
+            const setMeta = GEAR_SETS.find(s => s.id === piece.setId)
 
             return (
               <button
-                key={slot}
+                key={piece.slotId}
                 type="button"
-                onClick={() => setSelectedSlot(slot)}
+                onClick={() => setSelectedSlot(piece.slotId)}
                 className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors ${
                   selected
                     ? "border-sand/55 bg-sand-container/35 shadow-sm"
@@ -266,317 +139,300 @@ export function GearView({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
-                        {slotLabel(slot)}
+                        {SLOT_LABELS[piece.slotId]}
                       </span>
-                      {item && (
-                        <span className="rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] text-sand">
-                          Lv.{item.level}
-                        </span>
-                      )}
+                      <span className="rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] text-sand">
+                        Lv.{piece.levelTier}
+                      </span>
                     </div>
-                    <div className="truncate text-[13px] font-semibold text-ink">
-                      {item?.name || (def ? gameText(def.name) : "Empty Slot")}
-                    </div>
+                    <div className="truncate text-[13px] font-semibold text-ink">{piece.name}</div>
+                    <div className="truncate text-[11px] text-ink-muted">{setMeta?.name ?? piece.setId}</div>
                   </div>
                 </div>
-
-                {item ? (
-                  <QualityRing pct={quality} size={34} />
-                ) : (
-                  <span className="font-data text-[11px] text-ink-subtle">—</span>
-                )}
+                <QualityRing pct={q} size={34} />
               </button>
             )
           })}
         </aside>
 
-        {/* Right 7 cols: Focused Slot Inspector */}
+        {/* Right Focused Slot Inspector */}
         <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:col-span-7">
-          {/* Inspector Top Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                {slotLabel(selectedSlot)}
+                {SLOT_LABELS[selectedPiece.slotId]}
               </span>
-              <h2 className="text-[18px] font-semibold text-ink">
-                {equippedItem?.name || (slotDef ? gameText(slotDef.name) : slotLabel(selectedSlot))}
-              </h2>
+              <h2 className="text-[18px] font-semibold text-ink">{selectedPiece.name}</h2>
             </div>
 
             <div className="inline-flex rounded-full border border-line bg-surface-2 p-1">
               <button
                 type="button"
-                onClick={() => setInspectorMode("equipped")}
+                onClick={() => setMode("inspect")}
                 className={`rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors ${
-                  inspectorMode === "equipped" ? "bg-sand text-on-sand" : "text-ink-muted hover:text-ink"
+                  mode === "inspect" ? "bg-sand text-on-sand" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                Equipped
+                Inspect
               </button>
               <button
                 type="button"
-                onClick={() => setInspectorMode("candidates")}
+                onClick={() => setMode("edit")}
                 className={`rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors ${
-                  inspectorMode === "candidates" ? "bg-sand text-on-sand" : "text-ink-muted hover:text-ink"
+                  mode === "edit" ? "bg-sand text-on-sand" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                Options ({candidates.length})
+                Edit & Tune
               </button>
             </div>
           </div>
 
-          {inspectorMode === "equipped" ? (
-            equippedItem ? (
-              <div className="mt-5 space-y-5">
-                {/* Summary Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-2/60 p-4">
-                  <div className="flex items-center gap-3.5">
-                    <QualityRing pct={slotQuality} size={52} />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded bg-sand/20 px-2 py-0.5 font-data text-[11px] font-semibold text-sand">
-                          {equippedItem.rarity} · Lv.{equippedItem.level}
-                        </span>
-                        {equippedItem.relayed && (
-                          <span className="rounded bg-mist-container px-2 py-0.5 text-[11px] text-mist">Relayed</span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-[12px] text-ink-muted">
-                        Roll quality across 4 sub-affixes against Lv.{equippedItem.level} caps
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setLabOpen(true)}
-                    className="rounded-xl border border-line-strong bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-sand/50 hover:text-sand"
-                  >
-                    {activeBuild?.isDefault ? "Clone to Edit" : "Edit Piece"}
-                  </button>
-                </div>
-
-                {/* Base + Additional Affixes */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-line bg-surface-2/35 px-3.5 py-2.5">
-                    <div>
-                      <span className="text-[11px] uppercase tracking-wider text-ink-subtle">Base Affix</span>
-                      <div className="text-[13px] font-medium text-ink">{affixLabel(equippedItem.baseAffix.key)}</div>
-                    </div>
-                    <span className="font-data text-[14px] font-semibold text-sand">
-                      +{formatAffixVal(equippedItem.baseAffix.key, equippedItem.baseAffix.value)}
-                    </span>
-                  </div>
-
-                  {equippedItem.additionalAffixes.map((affix, idx) => {
-                    const maxCap = maxGearRoll(affix.key, "affix", !!equippedItem.relayed, equippedItem.level)
-                    const pct = maxCap && maxCap > 0 ? Math.min(100, (affix.value / maxCap) * 100) : 85
-                    const isTurned = equippedItem.turnedAffixIndex === idx
-                    return (
-                      <div key={affix.key} className="space-y-1.5 rounded-xl border border-line/70 px-3.5 py-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[13px] font-medium text-ink">{affixLabel(affix.key)}</span>
-                            {isTurned && (
-                              <span className="rounded bg-sage-container px-1.5 py-0.5 text-[10px] font-medium text-sage">
-                                Retuned
-                              </span>
-                            )}
-                          </div>
-                          <div className="font-data text-[13px]">
-                            <span className="font-semibold text-ink">+{formatAffixVal(affix.key, affix.value)}</span>
-                            {maxCap && (
-                              <span className="ml-1.5 text-[11px] text-ink-subtle">
-                                / {formatAffixVal(affix.key, maxCap)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-                          <FlexBar
-                            className={`h-full rounded-full ${pct >= 90 ? "bg-sand" : "bg-sage"}`}
-                            widthPct={Math.max(5, pct)}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  {/* 6th Attunement */}
-                  {equippedItem.attunement && (
-                    <div className="flex items-center justify-between rounded-xl border border-mist/30 bg-mist-container/30 px-3.5 py-2.5">
-                      <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-mist">
-                          6th Attunement
-                        </span>
-                        <div className="text-[13px] font-medium text-ink">
-                          {dataText(
-                            `system.attunement.${equippedItem.attunement.key}`,
-                            attunementData[equippedItem.attunement.key]?.name ?? equippedItem.attunement.key,
-                          )}
-                        </div>
-                      </div>
-                      <span className="font-data text-[14px] font-semibold text-mist">
-                        +{formatAffixVal(equippedItem.attunement.key, equippedItem.attunement.value)}
+          {mode === "inspect" ? (
+            <div className="mt-5 space-y-5">
+              {/* Piece Summary */}
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-2/60 p-4">
+                <div className="flex items-center gap-3.5">
+                  <QualityRing pct={pieceQuality} size={52} />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-sand/20 px-2 py-0.5 font-data text-[11px] font-semibold text-sand">
+                        {selectedSet?.name ?? selectedPiece.setId} · Lv.{selectedPiece.levelTier}
+                      </span>
+                      <span className="rounded bg-surface px-2 py-0.5 font-data text-[11px] text-ink-muted">
+                        Grade {pieceAudit?.grade ?? "S"}
                       </span>
                     </div>
-                  )}
-                </div>
-
-                {/* Retune Advisor */}
-                <div className="rounded-xl border border-sand/25 bg-sand-container/25 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[17px] text-sand">sync_alt</span>
-                      <span className="text-[13px] font-semibold text-ink">Retune Pool Candidates</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setLabOpen(true)}
-                      className="text-[12px] font-medium text-sand hover:underline"
-                    >
-                      Apply in Lab →
-                    </button>
-                  </div>
-                  {retuneOptions.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {retuneOptions.map(opt => (
-                        <span
-                          key={`${opt.index}-${opt.key}`}
-                          className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-muted"
-                        >
-                          Slot {opt.index + 1}: <strong className="text-ink">{affixLabel(opt.key)}</strong>{" "}
-                          <span className="font-data text-sand">(+{formatAffixVal(opt.key, opt.max)})</span>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-1.5 text-[12px] text-ink-muted">
-                      No retune pool transitions available or piece is relayed.
+                    <p className="mt-1 text-[12px] text-ink-muted">
+                      Roll efficiency vs Lv.{selectedPiece.levelTier} cap anchors
                     </p>
-                  )}
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="py-12 text-center">
-                <p className="text-[13px] text-ink-muted">No piece equipped in {slotLabel(selectedSlot)}.</p>
                 <button
                   type="button"
-                  onClick={() => setLabOpen(true)}
-                  className="mt-3 rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand"
+                  onClick={() => setMode("edit")}
+                  className="rounded-xl border border-line-strong bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink hover:border-sand/50 hover:text-sand"
                 >
-                  Add or Equip Gear
+                  Edit Piece
                 </button>
               </div>
-            )
-          ) : (
-            /* CANDIDATES / BETTER OPTIONS LIST */
-            <div className="mt-5 space-y-3">
-              {activeBuild?.isDefault && (
-                <div className="rounded-xl border border-sand/30 bg-sand-container/30 p-3 text-[12px] text-ink-muted">
-                  Viewing preset <strong className="text-ink">{activeBuildName}</strong>. Swapping inventory pieces
-                  creates or edits a custom build in the Gear Lab.
-                </div>
-              )}
 
-              {candidates.length > 0 ? (
-                candidates.map(item => {
-                  const isEquipped = item.id === equippedId
-                  const reading = readingFor(item.id)
-                  const diff = reading && reference ? reading.dps - reference.dps : undefined
-                  const pctDiff =
-                    diff !== undefined && reference && reference.dps > 0 ? (diff / reference.dps) * 100 : undefined
-
+              {/* 5 Tuning Lines */}
+              <div className="space-y-2.5">
+                {selectedPiece.lines.map(line => {
+                  const meta = TUNING_STAT_BY_KEY[line.stat]
+                  const cap = tierAffixAnchor(selectedPiece.levelTier, line.stat)
+                  const pct = cap > 0 ? Math.min(100, (line.value / cap) * 100) : 85
                   return (
-                    <div
-                      key={item.id}
-                      className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center ${
-                        isEquipped ? "border-sand/45 bg-sand-container/25" : "border-line bg-surface-2/40"
-                      }`}
-                    >
-                      <div className="min-w-0">
+                    <div key={line.id} className="space-y-1.5 rounded-xl border border-line/70 px-3.5 py-2.5">
+                      <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-[14px] font-semibold text-ink">
-                            {item.name || `${slotLabel(selectedSlot)} Lv.${item.level}`}
-                          </span>
-                          <span className="rounded bg-surface px-1.5 py-0.5 font-data text-[10px] text-ink-muted">
-                            {item.rarity} Lv.{item.level}
-                          </span>
-                        </div>
-                        <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-ink-muted">
-                          {item.additionalAffixes.map(a => (
-                            <span key={a.key} className="rounded bg-surface px-1.5 py-0.5">
-                              {affixLabel(a.key)} +{formatAffixVal(a.key, a.value)}
+                          <span className="text-[13px] font-medium text-ink">{meta.label}</span>
+                          {line.isFixedLine1 && (
+                            <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                              Base
                             </span>
-                          ))}
+                          )}
+                        </div>
+                        <div className="font-data text-[13px]">
+                          <span className="font-semibold text-ink">
+                            +{line.value.toFixed(1)}
+                            {meta.unit}
+                          </span>
+                          <span className="ml-1.5 text-[11px] text-ink-subtle">
+                            / {cap.toFixed(1)}
+                            {meta.unit}
+                          </span>
                         </div>
                       </div>
-
-                      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                        {isEquipped ? (
-                          <span className="rounded-lg bg-sand/20 px-2.5 py-1 font-data text-[11px] font-semibold text-sand">
-                            EQUIPPED
-                          </span>
-                        ) : (
-                          <>
-                            <div className="text-right font-data">
-                              {diff !== undefined ? (
-                                <>
-                                  <div className={`text-[13px] font-semibold ${diff >= 0 ? "text-sage" : "text-rose"}`}>
-                                    {formatThroughputDelta(diff)} DPS
-                                  </div>
-                                  {pctDiff !== undefined && (
-                                    <div className="text-[11px] text-ink-muted">
-                                      {pctDiff >= 0 ? "+" : ""}
-                                      {pctDiff.toFixed(2)}%
-                                    </div>
-                                  )}
-                                </>
-                              ) : (
-                                <span className="text-[12px] text-ink-subtle">—</span>
-                              )}
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => equipItem(item)}
-                              className="rounded-xl border border-sand/40 bg-sand-container/50 px-3 py-1.5 text-[12px] font-semibold text-sand hover:bg-sand hover:text-on-sand"
-                            >
-                              {activeBuild?.isDefault ? "Lab" : "Equip"}
-                            </button>
-                          </>
-                        )}
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+                        <FlexBar
+                          className={`h-full rounded-full ${pct >= 90 ? "bg-sand" : "bg-sage"}`}
+                          widthPct={Math.max(5, pct)}
+                        />
                       </div>
                     </div>
                   )
-                })
-              ) : (
-                <div className="py-10 text-center">
-                  <p className="text-[13px] text-ink-muted">
-                    No alternate gear saved in your shared inventory for this slot yet.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setLabOpen(true)}
-                    className="mt-3 rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand"
-                  >
-                    Add Gear or Import Screenshot
-                  </button>
+                })}
+
+                {selectedPiece.hasAttunement && (
+                  <div className="flex items-center justify-between rounded-xl border border-mist/30 bg-mist-container/30 px-3.5 py-2.5">
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-mist">
+                        6th Attunement
+                      </span>
+                      <div className="text-[13px] font-medium text-ink">
+                        {TUNING_STAT_BY_KEY[selectedPiece.attunementStat].label}
+                      </div>
+                    </div>
+                    <span className="font-data text-[14px] font-semibold text-mist">
+                      +{selectedPiece.attunementValue.toFixed(1)}
+                      {TUNING_STAT_BY_KEY[selectedPiece.attunementStat].unit}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Retune Advisor */}
+              <div className="rounded-xl border border-sand/25 bg-sand-container/25 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[17px] text-sand">sync_alt</span>
+                    <span className="text-[13px] font-semibold text-ink">Retune Advisor</span>
+                  </div>
+                  {pieceAudit && pieceAudit.estimatedGainPct > 0.05 && (
+                    <button
+                      type="button"
+                      onClick={applySuggestedRetune}
+                      className="rounded-lg bg-sand px-3 py-1 text-[12px] font-semibold text-on-sand hover:opacity-90"
+                    >
+                      Apply (+{pieceAudit.estimatedGainPct.toFixed(2)}% DPS)
+                    </button>
+                  )}
                 </div>
-              )}
+                <p className="mt-2 text-[12px] text-ink-muted">
+                  {pieceAudit && pieceAudit.estimatedGainPct > 0.05
+                    ? `Retune "${pieceAudit.bestRetuneCurrentStat}" to "${TUNING_STAT_BY_KEY[pieceAudit.suggestedTargetStat].label}" for +${pieceAudit.estimatedGainPct.toFixed(2)}% DPS.`
+                    : "Affixes on this piece are already near optimal for your active path and enemy tier."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            /* Edit & Tune Mode */
+            <div className="mt-5 space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1">
+                  <span className="text-[11px] text-ink-muted">Set Bonus</span>
+                  <select
+                    value={selectedPiece.setId}
+                    onChange={e => onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, setId: e.target.value })}
+                    className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+                  >
+                    {eligibleSets.map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-[11px] text-ink-muted">Gear Level Tier</span>
+                  <select
+                    value={selectedPiece.levelTier}
+                    onChange={e =>
+                      onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, levelTier: Number(e.target.value) })
+                    }
+                    className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-data text-[13px] text-sand focus:border-sand focus:outline-none"
+                  >
+                    {[91, 96, 100, 105, 110, 115].map(lvl => (
+                      <option key={lvl} value={lvl}>
+                        Lv.{lvl}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="space-y-2">
+                {selectedPiece.lines.map(line => {
+                  const cap = tierAffixAnchor(selectedPiece.levelTier, line.stat)
+                  return (
+                    <div key={line.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2/40 p-2.5">
+                      <select
+                        aria-label={`Affix stat ${line.id}`}
+                        value={line.stat}
+                        onChange={e => onRetuneLine(selectedPiece.slotId, line.id, e.target.value as TuningStatKey)}
+                        className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] text-ink focus:border-sand focus:outline-none"
+                      >
+                        {TUNING_STAT_META.map(m => (
+                          <option key={m.key} value={m.key}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <input
+                        aria-label={`Affix value ${line.id}`}
+                        type="number"
+                        step="0.1"
+                        value={Number(line.value.toFixed(1))}
+                        onChange={e => {
+                          const val = Number(e.target.value) || 0
+                          onRetuneLine(selectedPiece.slotId, line.id, line.stat, val)
+                        }}
+                        className="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-data text-[12px] text-ink focus:border-sand focus:outline-none"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => onRetuneLine(selectedPiece.slotId, line.id, line.stat, cap)}
+                        className="rounded-lg border border-line bg-surface px-2 py-1.5 font-data text-[11px] text-sand hover:border-sand/50"
+                        title={`Snap to Lv.${selectedPiece.levelTier} cap (${cap})`}
+                      >
+                        Max
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Attunement Editor */}
+              <div className="rounded-xl border border-mist/30 bg-mist-container/25 p-3">
+                <div className="flex items-center justify-between pb-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-mist">6th Attunement</span>
+                  <input
+                    type="checkbox"
+                    aria-label="Enable Attunement"
+                    checked={selectedPiece.hasAttunement}
+                    onChange={e =>
+                      onUpdatePiece(selectedPiece.slotId, { ...selectedPiece, hasAttunement: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-[#9fb3d1]"
+                  />
+                </div>
+                {selectedPiece.hasAttunement && (
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      aria-label="Attunement stat"
+                      value={selectedPiece.attunementStat}
+                      onChange={e => {
+                        const stat = e.target.value as TuningStatKey
+                        const cap = tierAffixAnchor(selectedPiece.levelTier, stat)
+                        onUpdatePiece(selectedPiece.slotId, {
+                          ...selectedPiece,
+                          attunementStat: stat,
+                          attunementValue: cap * 0.9,
+                          attunementMaxAnchor: cap,
+                        })
+                      }}
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] text-ink"
+                    >
+                      {TUNING_STAT_META.map(m => (
+                        <option key={m.key} value={m.key}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      aria-label="Attunement value"
+                      type="number"
+                      step="0.1"
+                      value={Number(selectedPiece.attunementValue.toFixed(1))}
+                      onChange={e =>
+                        onUpdatePiece(selectedPiece.slotId, {
+                          ...selectedPiece,
+                          attunementValue: Number(e.target.value) || 0,
+                        })
+                      }
+                      className="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-data text-[12px] text-ink"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>
       </div>
-
-      {/* Full Gear Lab Drawer (Wraps Complete WBM BuildTab: Add, Edit, OCR, Auto-Optimize, Share, UID) */}
-      <SlideOverDrawer
-        open={labOpen}
-        onClose={() => setLabOpen(false)}
-        title="Full Gear Lab · Inventory, OCR & Auto-Optimizer"
-        subtitle={`Build: ${activeBuildName}`}
-        width="xl"
-      >
-        {buildTabElement}
-      </SlideOverDrawer>
     </div>
   )
 }

@@ -1,267 +1,182 @@
 import { useMemo, useState } from "react"
 
-import type { CalculatorSettings, CharacterState, PathId, SetupSelections } from "@/application/contracts"
-import { formatNumber, formatThroughput } from "@/application/formatting"
-import { martialArtDefinitions } from "@/application/gameData/martialArts"
-import { typedPathDefinitions } from "@/application/gameData/paths"
 import {
-  breakthroughProfile,
-  selectableBreakthroughs,
-  typedArmorSetDefinitions,
-  typedDivinecraftDefinitions,
-  typedWeaponSetDefinitions,
-} from "@/application/gameData/setup"
-import { mainAttributeForWeapons } from "@/calculations/effectiveStats"
-import type { MeasurementContext } from "@/calculations/rotationCalculationBundle"
-import type { RotationMetrics } from "@/calculations/rotationMetrics"
-import type { RotationRecord } from "@/calculations/rotationTimeline"
-import { DIRECT_CRIT_RATE_CAP } from "@/calculations/statCaps"
-import { useBuildSuggestions } from "@/features/build/useBuildSuggestions"
-import { StatsTab } from "@/features/character/StatsTab"
-import { resolveBuildInventory, type BuildEntry, type GearItem } from "@/gear"
-import { gameText } from "@/i18n"
+  BOW_RING_OPTIONS,
+  DIVINECRAFT_OPTIONS,
+  ENEMY_BRACKETS,
+  FOOD_OPTIONS,
+  PATH_LABELS,
+  SCRIPT_OPTIONS,
+} from "@/data/catalog"
+import { INNER_WAYS } from "@/data/innerWays"
+import { BUILD_PRESETS } from "@/data/presets"
+import { WEAPONS } from "@/data/weapons"
+import type {
+  BuildConfig,
+  CombatConditions,
+  DamageResult,
+  DirectStatOverrides,
+  EnemyBracketSpec,
+  EnemyLevelBracket,
+  GraduationSummary,
+  MarginalUpgrade,
+  RotationResult,
+  StatRecommendation,
+} from "@/engine/types"
 
 import { FlexBar } from "./Bars"
 import { setIconUrl, weaponIconUrl } from "./icons"
 import { SlideOverDrawer } from "./SlideOverDrawer"
 
-function pct(value: number) {
-  return `${(value * 100).toFixed(1)}%`
+function formatNum(value: number, digits = 0): string {
+  return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
-function ratingForRatio(ratio: number | undefined): { grade: string; label: string; strokePct: number } {
-  if (ratio === undefined || !Number.isFinite(ratio)) {
-    return { grade: "A", label: "Baseline active", strokePct: 0.78 }
-  }
-  if (ratio >= 0.98) return { grade: "S+", label: "Near-peak graduation", strokePct: Math.min(1, ratio) }
-  if (ratio >= 0.9) return { grade: "S", label: "Strong endgame readiness", strokePct: ratio }
-  if (ratio >= 0.78) return { grade: "A", label: "Solid progression", strokePct: ratio }
-  return { grade: "B", label: "Room to optimize", strokePct: Math.max(0.18, ratio) }
-}
-
-type DrawerKind = null | "advice" | "loadout" | "conditions" | "stats" | "builds"
+type DrawerKind = null | "advice" | "loadout" | "conditions" | "stats" | "presets"
 
 export function NowView({
-  character,
-  metrics,
-  graduationDps,
-  pathId,
-  settings,
-  activeBuild,
-  activeBuildDisplayName,
-  activeRotationDisplayName,
-  availableBuilds,
-  onSelectBuild,
-  activeGear,
-  measurement,
-  activeRotation,
-  setupSelections,
-  onBreakthroughChange,
+  config,
+  enemy,
+  damage,
+  rotation,
+  graduation,
+  marginalUpgrades,
+  recommendations,
+  onSelectPreset,
+  onSelectBracket,
+  onUpdateConditions,
+  onUpdateDirectOverride,
+  onResetDirectOverride,
+  onUpdateInnerWay,
+  onSelectWeaponPair,
   onJumpToGear,
-  statsTabProps,
 }: {
-  character: CharacterState
-  metrics: RotationMetrics | undefined
-  graduationDps: number | undefined
-  pathId: PathId
-  settings: CalculatorSettings
-  activeBuild: BuildEntry | undefined
-  activeBuildDisplayName: string
-  activeRotationDisplayName: string
-  availableBuilds: BuildEntry[]
-  onSelectBuild: (id: string) => void
-  activeGear: GearItem[]
-  measurement: MeasurementContext
-  activeRotation: RotationRecord | undefined
-  setupSelections: SetupSelections
-  onBreakthroughChange: (breakthrough: string) => void
+  config: BuildConfig
+  enemy: EnemyBracketSpec
+  damage: DamageResult
+  rotation: RotationResult
+  graduation: GraduationSummary
+  marginalUpgrades: MarginalUpgrade[]
+  recommendations: StatRecommendation[]
+  onSelectPreset: (presetId: string) => void
+  onSelectBracket: (bracket: EnemyLevelBracket) => void
+  onUpdateConditions: (patch: Partial<CombatConditions>) => void
+  onUpdateDirectOverride: (patch: Partial<DirectStatOverrides>) => void
+  onResetDirectOverride: () => void
+  onUpdateInnerWay: (slotIndex: number, id: string, tier: number) => void
+  onSelectWeaponPair: (weapon1Id: string, weapon2Id: string) => void
   onJumpToGear: () => void
-  statsTabProps: React.ComponentProps<typeof StatsTab>
 }) {
   const [drawer, setDrawer] = useState<DrawerKind>(null)
 
-  const suggestions = useBuildSuggestions(activeBuild, activeGear, measurement, activeRotation)
+  const primaryWeapon = WEAPONS.find(w => w.id === config.weaponId) ?? WEAPONS[0]
+  const secondaryWeapon = WEAPONS.find(w => w.id === config.secondaryWeaponId) ?? WEAPONS[1]
+  const resolved = damage.resolved
 
-  const dps = metrics?.dps ?? 0
-  const hps = metrics?.hps ?? 0
-  const graduationRatio = graduationDps && graduationDps > 0 ? dps / graduationDps : undefined
-  const rating = ratingForRatio(graduationRatio)
+  const mainDps = config.rotation.length > 0 ? rotation.rotationDps : damage.dps
+  const topUpgrade = marginalUpgrades[0]
+  const overcapIssue = recommendations.find(r => r.status === "overcapped")
+  const primaryInsight = overcapIssue
+    ? overcapIssue.advice
+    : topUpgrade && topUpgrade.dpsGain > 0
+      ? `${topUpgrade.deltaLabel} yields +${formatNum(topUpgrade.dpsGain, 1)} DPS (+${topUpgrade.dpsGainPct.toFixed(2)}%).`
+      : `Measured across ${config.rotation.length} rotation steps vs Lv.${enemy.soloLevel} target.`
 
-  const derived = character.derivedStats
-  const precisionRaw = derived.uncappedPrecision ?? derived.effectivePrecision
-  const critRaw = derived.uncappedCrit ?? derived.effectiveCrit
-  const affinityRaw = derived.uncappedAffinity ?? derived.effectiveAffinity
-  const directCritOverflow = Math.max(0, character.stats.directCrit - DIRECT_CRIT_RATE_CAP)
-  const precisionOverflow = Math.max(0, precisionRaw - 1)
+  const activeIwCount = config.innerWays.filter(i => Boolean(i.id)).length
+  const precisionWastePct = Math.max(0, resolved.uncappedPrecisionPct - 100)
+  const critWastePct = damage.probabilities.critSqueezedPct
+  const mainStatAttrLabel = PATH_LABELS[primaryWeapon.path].toUpperCase()
 
-  const mainAttr = mainAttributeForWeapons(settings.weapons) ?? "physical"
-  const mainStatValue =
-    mainAttr === "bellstrike"
-      ? derived.effectiveMaxBellstrike
-      : mainAttr === "stonesplit"
-        ? derived.effectiveMaxStonesplit
-        : mainAttr === "silkbind"
-          ? derived.effectiveMaxSilkbind
-          : derived.effectiveMaxBamboocut
-
-  const topPriority = metrics?.statPriority?.[0]
-  const topSuggestion = suggestions.result?.items?.[0]?.options?.[0]
-
-  const btProfile = breakthroughProfile(settings)
-  const pathDef = typedPathDefinitions[pathId]
-
-  // One-line human insight synthesized from real math outputs
-  const insightLine = useMemo(() => {
-    if (!metrics) return "Preparing your combat calculation…"
-    if (precisionOverflow > 0.015) {
-      return `Your Precision is ${pct(precisionOverflow)} above cap — shifting those points frees DPS cleanly.`
-    }
-    if (directCritOverflow > 0.01) {
-      return `Direct Crit is ${pct(directCritOverflow)} above the 20.0% cap; swap excess Crit for Attribute or Max Attack.`
-    }
-    if (topSuggestion) {
-      return `Swapping or retuning 1 affix yields +${(topSuggestion.gain * 100).toFixed(2)}% DPS (${formatThroughput(dps * topSuggestion.gain)} DPS).`
-    }
-    if (topPriority) {
-      return `${topPriority.label} is your highest value stat (+${formatThroughput(topPriority.dpsDifference)} DPS per roll).`
-    }
-    return `Measured across ${activeRotationDisplayName} against Lv.${btProfile.soloLevel} ${gameText(btProfile.name)}.`
-  }, [
-    metrics,
-    precisionOverflow,
-    directCritOverflow,
-    topSuggestion,
-    topPriority,
-    dps,
-    activeRotationDisplayName,
-    btProfile,
-  ])
-
-  // Tune-up readiness checks from real active state
-  const tuneSteps = useMemo(() => {
-    const resolvedInv = activeBuild
-      ? resolveBuildInventory(activeBuild, activeGear, settings.weapons, btProfile.gearTier)
-      : { items: [], equipped: {} }
-    const equippedCount = Object.keys(resolvedInv.equipped).length
-    const activeInnerWays = character.buildSetup.innerWays.filter(r => r.innerWay && r.innerWay !== "none").length
-    const hasOvercap = precisionOverflow > 0.02 || directCritOverflow > 0.01
-    return [
-      { label: `${martialArtDefinitions[settings.weapons[0]].name} + Offhand`, ok: true, tone: "sand" as const },
-      { label: `${equippedCount}/8 Gear Slots`, ok: equippedCount >= 8, tone: "sage" as const },
-      { label: `${activeInnerWays}/4 Inner Ways`, ok: activeInnerWays >= 4, tone: "mist" as const },
+  const tuneSteps = useMemo(
+    () => [
+      { label: `${primaryWeapon.name} + ${secondaryWeapon.name.split(" ")[0]}`, tone: "sand" as const },
+      { label: `${config.gearSlots.length}/8 Gear Slots`, tone: "sage" as const },
+      { label: `${activeIwCount}/4 Inner Ways`, tone: "mist" as const },
       {
-        label: hasOvercap ? "Overcap Warning" : "Caps Clean",
-        ok: !hasOvercap,
-        tone: hasOvercap ? ("rose" as const) : ("sage" as const),
+        label: overcapIssue ? "Overcap Alert" : "Caps Clean",
+        tone: overcapIssue ? ("rose" as const) : ("sage" as const),
       },
-    ]
-  }, [
-    settings.weapons,
-    activeBuild,
-    activeGear,
-    btProfile.gearTier,
-    character.buildSetup.innerWays,
-    precisionOverflow,
-    directCritOverflow,
-  ])
-
-  // SVG Lantern Ring geometry
-  const ringR = 56
-  const ringC = 2 * Math.PI * ringR
-  const ringOffset = ringC * (1 - Math.max(0.05, Math.min(1, rating.strokePct)))
-
-  // Active setup labels for layer summary
-  const weaponSetSummary = Object.entries(character.buildSetup.weaponSets)
-    .filter(([, tier]) => tier > 0)
-    .map(([id, tier]) => ({ id, tier, name: typedWeaponSetDefinitions[id]?.name ?? id }))
-  const armorSetSummary = Object.entries(character.buildSetup.armorSets)
-    .filter(([, tier]) => tier > 0)
-    .map(([id, tier]) => ({ id, tier, name: typedArmorSetDefinitions[id]?.name ?? id }))
+    ],
+    [primaryWeapon.name, secondaryWeapon.name, config.gearSlots.length, activeIwCount, overcapIssue],
+  )
 
   const statRows = [
     {
       label: "Precision",
-      subtitle: "Accuracy vs deflect/abrasion",
-      effective: derived.effectivePrecision,
-      uncapped: precisionRaw,
-      cap: 1.0,
+      subtitle: `Raw ${resolved.rawPrecisionPct.toFixed(1)}% · JudgeRes ${enemy.judgementResistancePct}%`,
+      display: `${resolved.effectivePrecisionPct.toFixed(1)}%`,
       capLabel: "100.0%",
-      display: pct(derived.effectivePrecision),
-      barPct: Math.min(100, derived.effectivePrecision * 100),
-      wastePct: precisionOverflow > 0.005 ? Math.min(18, precisionOverflow * 100) : 0,
+      barPct: Math.min(100, resolved.effectivePrecisionPct),
+      wastePct: precisionWastePct > 0.5 ? Math.min(18, precisionWastePct) : 0,
       tone: "bg-sage",
     },
     {
       label: "Critical Hit",
-      subtitle: `Direct Crit cap 20% (${pct(character.stats.directCrit)})`,
-      effective: derived.finalCrit,
-      uncapped: critRaw + Math.max(0, character.stats.directCrit),
-      cap: 1.0,
+      subtitle: `Direct Crit ${resolved.directCritPct.toFixed(1)}% / 20% cap`,
+      display: `${resolved.finalCritPct.toFixed(1)}%`,
       capLabel: "80–100%",
-      display: pct(derived.finalCrit),
-      barPct: Math.min(100, derived.finalCrit * 100),
-      wastePct: directCritOverflow > 0.005 ? Math.min(18, directCritOverflow * 100) : 0,
+      barPct: Math.min(100, resolved.finalCritPct),
+      wastePct: critWastePct > 0.5 ? Math.min(18, critWastePct) : 0,
       tone: "bg-sand",
     },
     {
       label: "Affinity",
-      subtitle: "Flat bonus-hit conversion",
-      effective: derived.finalAffinity,
-      uncapped: affinityRaw,
-      cap: 1.0,
+      subtitle: `Capped ${resolved.cappedAffinityPct.toFixed(1)}% + Direct ${resolved.directAffinityPct.toFixed(1)}%`,
+      display: `${resolved.finalAffinityPct.toFixed(1)}%`,
       capLabel: "100.0%",
-      display: pct(derived.finalAffinity),
-      barPct: Math.min(100, derived.finalAffinity * 100),
-      wastePct: Math.max(0, affinityRaw - 1) > 0.005 ? Math.min(16, (affinityRaw - 1) * 100) : 0,
+      barPct: Math.min(100, resolved.finalAffinityPct),
+      wastePct: 0,
       tone: "bg-mist",
     },
     {
       label: "Attack Power",
-      subtitle: `Max Phys ${Math.round(derived.effectiveMaxPhys).toLocaleString()} · ${mainAttr.toUpperCase()} ${Math.round(mainStatValue).toLocaleString()}`,
-      effective: derived.effectiveMaxPhys,
-      uncapped: derived.effectiveMaxPhys,
-      cap: 4000,
-      capLabel: "Scaling",
-      display: Math.round(derived.effectiveMaxPhys).toLocaleString(),
-      barPct: Math.min(100, (derived.effectiveMaxPhys / 3200) * 100),
+      subtitle: `${mainStatAttrLabel} ${formatNum(resolved.minPathAtk)}–${formatNum(resolved.maxPathAtk)} · Pen ${resolved.penetration.toFixed(1)}`,
+      display: formatNum(resolved.maxPhysAtk),
+      capLabel: `Bench ${formatNum(enemy.physAtkBenchmark)}`,
+      barPct: Math.min(100, (resolved.maxPhysAtk / Math.max(1, enemy.physAtkBenchmark)) * 100),
       wastePct: 0,
-      tone: "bg-sand/80",
+      tone: "bg-sand/85",
     },
   ]
 
+  const ringR = 56
+  const ringC = 2 * Math.PI * ringR
+  const ringOffset = ringC * (1 - Math.max(0.05, Math.min(1, graduation.graduationPct / 100)))
+
+  const weaponSetSprite = setIconUrl(config.gearSlots[0]?.setId)
+
   return (
     <div className="space-y-6">
-      {/* Top Status Strip: Build Switcher + Breakthrough Pill + Weapons */}
+      {/* Top Status Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setDrawer("builds")}
+            onClick={() => setDrawer("presets")}
             className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-sand/50"
           >
             <span className="h-2 w-2 rounded-full bg-sand" />
-            <span>{activeBuildDisplayName}</span>
+            <span>{config.name}</span>
             <span className="material-symbols-outlined text-[16px] text-ink-muted">swap_horiz</span>
           </button>
 
           <span className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2/70 px-3 py-1.5 text-[12px] text-ink-muted sm:inline-flex">
             <span className="material-symbols-outlined text-[15px] text-mist">timeline</span>
-            {activeRotationDisplayName}
+            {config.rotation.length} rotation skills · {rotation.totalDurationSec.toFixed(1)}s
           </span>
         </div>
 
-        {/* Breakthrough BT18–BT25 Quick Selector */}
         <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">Cap</span>
           <select
             aria-label="Breakthrough Tier"
-            value={settings.breakthrough}
-            onChange={event => onBreakthroughChange(event.target.value)}
+            value={config.conditions.enemyBracket}
+            onChange={event => onSelectBracket(event.target.value as EnemyLevelBracket)}
             className="bg-transparent pr-1 font-data text-[12px] font-semibold text-sand focus:outline-none"
           >
-            {selectableBreakthroughs.map(bt => (
-              <option key={bt} value={bt} className="bg-surface text-ink">
-                BT{bt} (Solo Lv.{breakthroughProfile({ ...settings, breakthrough: bt }).soloLevel})
+            {ENEMY_BRACKETS.map(b => (
+              <option key={b.id} value={b.id} className="bg-surface text-ink">
+                {b.id} (Solo Lv.{b.soloLevel})
               </option>
             ))}
           </select>
@@ -272,7 +187,6 @@ export function NowView({
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-            {/* Lantern SVG Ring */}
             <div className="relative flex h-[132px] w-[132px] shrink-0 items-center justify-center">
               <svg viewBox="0 0 132 132" className="h-full w-full -rotate-90">
                 <circle
@@ -298,54 +212,48 @@ export function NowView({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-hero text-[28px] font-bold leading-none text-sand">{rating.grade}</span>
+                <span className="font-hero text-[28px] font-bold leading-none text-sand">{graduation.grade}</span>
                 <span className="mt-1 font-data text-[11px] text-ink-muted">
-                  {graduationRatio ? `${Math.round(graduationRatio * 100)}% Cap` : "Active"}
+                  {Math.round(graduation.graduationPct)}% Cap
                 </span>
               </div>
             </div>
 
-            {/* Hero DPS Readout */}
             <div className="text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
                   Expected Rotation Output
                 </span>
-                {hps > 0 && (
-                  <span className="rounded-full bg-sage-container px-2 py-0.5 font-data text-[11px] font-medium text-sage">
-                    +{formatThroughput(hps)} HPS
+                {config.directOverride.enabled && (
+                  <span className="rounded-full bg-mist-container px-2 py-0.5 font-data text-[10px] font-medium text-mist">
+                    Direct Override Active
                   </span>
                 )}
               </div>
 
               <div className="mt-1 flex items-baseline justify-center gap-2.5 sm:justify-start">
                 <h1 className="font-data text-[36px] font-semibold tracking-tight text-ink tabular-nums sm:text-[46px]">
-                  {metrics ? formatThroughput(dps) : "—"}
+                  {formatNum(mainDps, 2)}
                 </h1>
                 <span className="text-[14px] font-medium text-ink-muted">DPS</span>
               </div>
 
-              <p className="mt-2 max-w-[460px] text-[13px] leading-relaxed text-ink-muted">{insightLine}</p>
+              <p className="mt-2 max-w-[460px] text-[13px] leading-relaxed text-ink-muted">{primaryInsight}</p>
             </div>
           </div>
 
-          {/* Weapons Pair Visual + Graduation Reference */}
           <div className="flex w-full shrink-0 flex-row items-center justify-between gap-3 rounded-xl border border-line bg-surface-2/60 p-3.5 sm:w-auto sm:flex-col sm:items-end sm:justify-center">
             <div className="flex items-center gap-2">
-              {settings.weapons.map(wId => {
-                const icon = weaponIconUrl(wId)
+              {[primaryWeapon, secondaryWeapon].map(w => {
+                const icon = weaponIconUrl(w.id)
                 return (
                   <div
-                    key={wId}
+                    key={w.id}
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-[#1b1f26] p-1"
-                    title={gameText(martialArtDefinitions[wId].name)}
+                    title={w.name}
                   >
                     {icon ? (
-                      <img
-                        src={icon}
-                        alt={gameText(martialArtDefinitions[wId].name)}
-                        className="h-full w-full object-contain"
-                      />
+                      <img src={icon} alt={w.name} className="h-full w-full object-contain" />
                     ) : (
                       <span className="material-symbols-outlined text-[18px] text-ink-muted">swords</span>
                     )}
@@ -354,15 +262,14 @@ export function NowView({
               })}
             </div>
             <div className="text-right">
-              <div className="text-[11px] text-ink-subtle">Graduation Ref</div>
+              <div className="text-[11px] text-ink-subtle">BiS Reference</div>
               <div className="font-data text-[13px] font-medium text-ink">
-                {graduationDps ? `${formatThroughput(graduationDps)} DPS` : rating.label}
+                {formatNum(graduation.bisReferenceDps, 0)} DPS
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4-Step Tune-up Strip */}
         <div className="mt-6 grid grid-cols-2 gap-2 border-t border-line pt-4 sm:grid-cols-4">
           {tuneSteps.map(step => (
             <div key={step.label} className="flex items-center gap-2 rounded-lg bg-surface-2/50 px-2.5 py-1.5">
@@ -392,27 +299,18 @@ export function NowView({
               <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sand">Next Best Move</span>
             </div>
             <h2 className="mt-1 text-[16px] font-semibold text-ink">
-              {topSuggestion
-                ? `Retune or replace affix to ${topSuggestion.to}`
-                : topPriority
-                  ? `Prioritize ${gameText(topPriority.label)} on next upgrade`
-                  : "Scan build inventory & priorities"}
+              {topUpgrade ? `Prioritize ${topUpgrade.deltaLabel}` : "Inspect upgrade priorities"}
             </h2>
             <p className="mt-1 text-[13px] text-ink-muted">
-              {topSuggestion
-                ? `Measured upgrade: +${(topSuggestion.gain * 100).toFixed(2)}% DPS across ${activeRotationDisplayName}.`
-                : topPriority
-                  ? `Top max-roll stat gain: +${formatThroughput(topPriority.dpsDifference)} DPS (+${formatNumber(topPriority.increase)}%).`
-                  : "Run WBM's multi-affix advisor to find exact gear & retune wins."}
+              {topUpgrade
+                ? `Estimated +${formatNum(topUpgrade.dpsGain, 1)} DPS (+${topUpgrade.dpsGainPct.toFixed(2)}%) against ${enemy.id}.`
+                : "Click below to view all stat & gear improvements."}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (!suggestions.result && !suggestions.busy) suggestions.run()
-                setDrawer("advice")
-              }}
+              onClick={() => setDrawer("advice")}
               className="rounded-xl bg-sand px-4 py-2 text-[13px] font-semibold text-on-sand transition-opacity hover:opacity-90"
             >
               Show me how
@@ -433,7 +331,7 @@ export function NowView({
         <div className="flex items-center justify-between gap-3 pb-4">
           <div>
             <h2 className="text-[16px] font-semibold text-ink">Your stats, in plain words</h2>
-            <p className="text-[12px] text-ink-muted">Hatched bars highlight stats overflowing above combat caps</p>
+            <p className="text-[12px] text-ink-muted">Hatched bars flag stats exceeding Judgement caps</p>
           </div>
           <button
             type="button"
@@ -466,7 +364,7 @@ export function NowView({
                   <FlexBar
                     className="calm-hatch h-full border-l border-rose/60"
                     widthPct={row.wastePct}
-                    title="Wasted stats above cap"
+                    title="Overcap wasted roll"
                   />
                 )}
               </div>
@@ -474,57 +372,61 @@ export function NowView({
           ))}
         </div>
 
-        {/* Hit Outcome Strip */}
         <div className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-4 sm:grid-cols-4">
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
             <div className="text-[11px] text-ink-subtle">Abrasion</div>
-            <div className="font-data text-[14px] font-medium text-rose">{pct(derived.abrasionRate)}</div>
+            <div className="font-data text-[14px] font-medium text-rose">
+              {(damage.probabilities.abrasion * 100).toFixed(1)}%
+            </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
             <div className="text-[11px] text-ink-subtle">Normal</div>
-            <div className="font-data text-[14px] font-medium text-ink">{pct(derived.normalRate)}</div>
+            <div className="font-data text-[14px] font-medium text-ink">
+              {(damage.probabilities.normal * 100).toFixed(1)}%
+            </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
             <div className="text-[11px] text-ink-subtle">Critical</div>
-            <div className="font-data text-[14px] font-medium text-sand">{pct(derived.critRate)}</div>
+            <div className="font-data text-[14px] font-medium text-sand">
+              {(damage.probabilities.crit * 100).toFixed(1)}%
+            </div>
           </div>
           <div className="rounded-xl bg-surface-2/60 px-3 py-2">
             <div className="text-[11px] text-ink-subtle">Affinity</div>
-            <div className="font-data text-[14px] font-medium text-mist">{pct(derived.affinityRate)}</div>
+            <div className="font-data text-[14px] font-medium text-mist">
+              {(damage.probabilities.affinity * 100).toFixed(1)}%
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3 Calm Layers Drawers */}
+      {/* 3 Layers Drawers */}
       <section className="space-y-2.5">
         <div className="px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Build Layers</div>
 
-        {/* Layer 1: Loadout, Sets & Inner Ways */}
         <button
           type="button"
           onClick={() => setDrawer("loadout")}
           className="flex w-full items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-2/40"
         >
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand-container text-sand">
-              {weaponSetSummary[0] && setIconUrl(weaponSetSummary[0].id) ? (
-                <img src={setIconUrl(weaponSetSummary[0].id)} alt="" className="h-7 w-7 object-contain" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1b1f26] p-1.5 text-sand">
+              {weaponSetSprite ? (
+                <img src={weaponSetSprite} alt="" className="h-full w-full object-contain" />
               ) : (
                 <span className="material-symbols-outlined text-[20px]">auto_stories</span>
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink">Loadout, Sets & Inner Ways</div>
+              <div className="text-[14px] font-semibold text-ink">Loadout, Inner Ways & Consumables</div>
               <div className="truncate text-[12px] text-ink-muted">
-                {[...weaponSetSummary, ...armorSetSummary].map(s => `${gameText(s.name)} ${s.tier}/4`).join(" · ") ||
-                  "4 Inner Ways, Divinecraft, Script & Food"}
+                {resolved.activeWeaponSetName} · {resolved.activeArmorSetName} · {activeIwCount}/4 Inner Ways
               </div>
             </div>
           </div>
           <span className="material-symbols-outlined text-[20px] text-ink-muted">chevron_right</span>
         </button>
 
-        {/* Layer 2: Conditions, Target Enemy & Debuffs */}
         <button
           type="button"
           onClick={() => setDrawer("conditions")}
@@ -535,19 +437,16 @@ export function NowView({
               <span className="material-symbols-outlined text-[20px]">target</span>
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink">Target Enemy, Breakthrough & Buffs</div>
+              <div className="text-[14px] font-semibold text-ink">Target Enemy, Breakthrough & Combat State</div>
               <div className="truncate text-[12px] text-ink-muted">
-                BT{settings.breakthrough} · Lv.{btProfile.soloLevel} Boss · {settings.ping}ms ping · Divinecraft:{" "}
-                {gameText(
-                  typedDivinecraftDefinitions[setupSelections.divinecraft]?.name ?? setupSelections.divinecraft,
-                )}
+                {enemy.id} · Def {enemy.defense} · Res {enemy.resistancePct}%/{enemy.pathResistance}% · Judge{" "}
+                {enemy.judgementResistancePct}%
               </div>
             </div>
           </div>
           <span className="material-symbols-outlined text-[20px] text-ink-muted">chevron_right</span>
         </button>
 
-        {/* Layer 3: Full Stat Sheet & Priorities */}
         <button
           type="button"
           onClick={() => setDrawer("stats")}
@@ -558,9 +457,9 @@ export function NowView({
               <span className="material-symbols-outlined text-[20px]">analytics</span>
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink">Full Character Sheet & Stat Priorities</div>
+              <div className="text-[14px] font-semibold text-ink">Full Character Sheet & Direct Overrides</div>
               <div className="truncate text-[12px] text-ink-muted">
-                Edit raw stats, attunements, inner ways, and view ranked DPS gains per max roll
+                Inspect all combat multipliers or test target stats with Direct Override mode
               </div>
             </div>
           </div>
@@ -568,176 +467,415 @@ export function NowView({
         </button>
       </section>
 
-      {/* DRAWERS */}
+      {/* DRAWER: Presets & Quick Weapon Pair */}
       <SlideOverDrawer
-        open={drawer === "builds"}
+        open={drawer === "presets"}
         onClose={() => setDrawer(null)}
-        title="Switch Build Preset"
-        subtitle={gameText(pathDef.name)}
+        title="Presets & Weapon Pairing"
+        subtitle="Load meta presets or switch primary/offhand weapons"
       >
-        <div className="space-y-2">
-          {availableBuilds.map(entry => {
-            const active = entry.id === activeBuild?.id
-            const label = entry.isDefault ? gameText(entry.name) : entry.name || "Unnamed Build"
-            const isGraduated = pathDef.graduated.includes(entry.presetId ?? "")
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => {
-                  onSelectBuild(entry.id)
-                  setDrawer(null)
-                }}
-                className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-colors ${
-                  active
-                    ? "border-sand/50 bg-sand-container/35"
-                    : "border-line bg-surface-2/50 hover:border-line-strong"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-semibold text-ink">{label}</span>
-                    {isGraduated && (
-                      <span className="rounded bg-sand/20 px-1.5 py-0.5 font-data text-[10px] font-semibold text-sand">
-                        GRADUATED
-                      </span>
-                    )}
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Curated Meta Presets</h3>
+            <div className="mt-2.5 space-y-2">
+              {BUILD_PRESETS.map(p => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectPreset(p.id)
+                    setDrawer(null)
+                  }}
+                  className="w-full rounded-xl border border-line bg-surface-2/60 p-3 text-left transition-colors hover:border-sand/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-ink">{p.name}</span>
+                    <span className="rounded bg-surface px-2 py-0.5 font-data text-[10px] uppercase text-sand">
+                      {p.region}
+                    </span>
                   </div>
-                  <div className="mt-0.5 text-[12px] text-ink-muted">
-                    {entry.isDefault ? "Curated WBM preset" : "Custom saved build"}
-                  </div>
-                </div>
-                {active && <span className="material-symbols-outlined text-[20px] text-sand">check_circle</span>}
-              </button>
-            )
-          })}
+                  <p className="mt-1 text-[11px] text-ink-muted">{p.subtitle}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-line pt-4">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Custom Weapon Pair</h3>
+            <div className="mt-2.5 grid gap-3">
+              <label className="block space-y-1">
+                <span className="text-[12px] text-ink-muted">Primary Weapon</span>
+                <select
+                  value={config.weaponId}
+                  onChange={e => onSelectWeaponPair(e.target.value, config.secondaryWeaponId)}
+                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+                >
+                  {WEAPONS.map(w => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.subPathLabel})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[12px] text-ink-muted">Offhand Weapon</span>
+                <select
+                  value={config.secondaryWeaponId}
+                  onChange={e => onSelectWeaponPair(config.weaponId, e.target.value)}
+                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+                >
+                  {WEAPONS.map(w => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.subPathLabel})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
       </SlideOverDrawer>
 
+      {/* DRAWER: Marginal Upgrades & Stat Recommendations */}
       <SlideOverDrawer
         open={drawer === "advice"}
         onClose={() => setDrawer(null)}
         title="How to Improve DPS"
-        subtitle={`Stat & affix gains measured for ${activeBuildDisplayName}`}
+        subtitle={`Marginal roll value measured against ${enemy.id}`}
         width="lg"
       >
         <div className="space-y-6">
-          {/* Stat Priority */}
           <div>
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">
-              Top Stat Priorities (Per Max Roll)
-            </h3>
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">Cap & Audit Diagnostics</h3>
             <div className="mt-2.5 space-y-2">
-              {(metrics?.statPriority ?? []).slice(0, 8).map(row => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5"
-                >
-                  <div>
-                    <div className="text-[13px] font-medium text-ink">{gameText(row.label)}</div>
-                    {row.maxRoll !== undefined && (
-                      <div className="text-[11px] text-ink-subtle">+{formatNumber(row.maxRoll)} max roll</div>
-                    )}
+              {recommendations.map(rec => (
+                <div key={rec.id} className="rounded-xl border border-line bg-surface-2/60 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-ink">{rec.title}</span>
+                    <span
+                      className={`rounded px-2 py-0.5 font-data text-[10px] font-semibold uppercase ${
+                        rec.status === "optimal"
+                          ? "bg-sage-container text-sage"
+                          : rec.status === "overcapped"
+                            ? "bg-rose-container text-rose"
+                            : "bg-sand-container text-sand"
+                      }`}
+                    >
+                      {rec.status}
+                    </span>
                   </div>
-                  <div className="text-right font-data">
-                    <div className="text-[13px] font-semibold text-sage">
-                      +{formatThroughput(row.dpsDifference)} DPS
-                    </div>
-                    <div className="text-[11px] text-ink-muted">+{formatNumber(row.increase)}%</div>
+                  <div className="mt-1 font-data text-[11px] text-ink-muted">
+                    {rec.currentText} · Target: {rec.targetText}
                   </div>
+                  <p className="mt-1.5 text-[12px] text-ink-muted">{rec.advice}</p>
                 </div>
               ))}
-              {(metrics?.statPriority?.length ?? 0) === 0 && (
-                <p className="text-[13px] text-ink-muted">Priorities are computing…</p>
-              )}
             </div>
           </div>
 
-          {/* Attunement Priority */}
-          {(metrics?.attunementPriority?.length ?? 0) > 0 && (
-            <div>
-              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">Top 6th Attunements</h3>
-              <div className="mt-2.5 space-y-2">
-                {metrics!.attunementPriority.slice(0, 5).map(row => (
-                  <div
-                    key={row.label}
-                    className="flex items-center justify-between rounded-xl border border-line bg-surface-2/50 px-3.5 py-2"
-                  >
-                    <span className="text-[13px] text-ink">{gameText(row.label)}</span>
-                    <span className="font-data text-[13px] font-medium text-sand">+{formatNumber(row.increase)}%</span>
+          <div>
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">
+              DPS Gain Per Max Affix Roll
+            </h3>
+            <div className="mt-2.5 space-y-2">
+              {marginalUpgrades.map(row => (
+                <div
+                  key={row.stat}
+                  className="flex items-center justify-between rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5"
+                >
+                  <div>
+                    <div className="text-[13px] font-medium text-ink">{row.deltaLabel}</div>
+                    <div className="text-[11px] capitalize text-ink-subtle">{row.priority} priority</div>
                   </div>
+                  <div className="text-right font-data">
+                    <div className="text-[13px] font-semibold text-sage">+{formatNum(row.dpsGain, 1)} DPS</div>
+                    <div className="text-[11px] text-ink-muted">+{row.dpsGainPct.toFixed(2)}%</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </SlideOverDrawer>
+
+      {/* DRAWER: Loadout, Inner Ways & Consumables */}
+      <SlideOverDrawer
+        open={drawer === "loadout"}
+        onClose={() => setDrawer(null)}
+        title="Inner Ways & Consumables"
+        subtitle="Cumulative tier scaling (T0–T6) + Divinecraft / Script / Food"
+        width="lg"
+      >
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">Equipped Inner Ways</h3>
+            <div className="mt-2.5 space-y-2.5">
+              {[0, 1, 2, 3].map(idx => {
+                const slot = config.innerWays[idx] ?? { id: "", tier: 5 }
+                return (
+                  <div key={`iw-slot-${idx}`} className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 p-2.5">
+                    <select
+                      aria-label={`Inner Way Slot ${idx + 1}`}
+                      value={slot.id}
+                      onChange={e => onUpdateInnerWay(idx, e.target.value, slot.tier)}
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink focus:border-sand focus:outline-none"
+                    >
+                      <option value="">None</option>
+                      {INNER_WAYS.map(iw => (
+                        <option key={iw.id} value={iw.id}>
+                          {iw.name} ({iw.tierRank})
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={`Inner Way ${idx + 1} Tier`}
+                      value={slot.tier}
+                      onChange={e => onUpdateInnerWay(idx, slot.id, Number(e.target.value))}
+                      className="w-20 rounded-lg border border-line bg-surface px-2 py-1.5 font-data text-[12px] text-sand focus:border-sand focus:outline-none"
+                    >
+                      {[0, 1, 2, 3, 4, 5, 6].map(t => (
+                        <option key={t} value={t}>
+                          T{t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1">
+              <span className="text-[12px] font-medium text-ink-muted">Divinecraft</span>
+              <select
+                value={config.conditions.divinecraft}
+                onChange={e => onUpdateConditions({ divinecraft: e.target.value as CombatConditions["divinecraft"] })}
+                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+              >
+                {DIVINECRAFT_OPTIONS.map(opt => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label} · {opt.note}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[12px] font-medium text-ink-muted">Tactical Script</span>
+              <select
+                value={config.conditions.script}
+                onChange={e => onUpdateConditions({ script: e.target.value as CombatConditions["script"] })}
+                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+              >
+                {SCRIPT_OPTIONS.map(opt => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[12px] font-medium text-ink-muted">Bow / Ring Set</span>
+              <select
+                value={config.conditions.bowRingSet}
+                onChange={e => onUpdateConditions({ bowRingSet: e.target.value as CombatConditions["bowRingSet"] })}
+                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+              >
+                {BOW_RING_OPTIONS.map(opt => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[12px] font-medium text-ink-muted">Combat Food</span>
+              <select
+                value={config.conditions.foodBuff}
+                onChange={e => onUpdateConditions({ foodBuff: e.target.value as CombatConditions["foodBuff"] })}
+                className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+              >
+                {FOOD_OPTIONS.map(opt => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {(
+              [
+                ["includeArsenal", "Include Arsenal"],
+                ["includeOddities", "Include Oddities"],
+                ["includeAttributeConversions", "Attr Conversions"],
+                ["useMedicine", "Medicine Active"],
+              ] as const
+            ).map(([field, label]) => (
+              <label
+                key={field}
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3 py-2.5 text-[13px] text-ink"
+              >
+                <input
+                  type="checkbox"
+                  checked={config.conditions[field]}
+                  onChange={e => onUpdateConditions({ [field]: e.target.checked })}
+                  className="h-4 w-4 accent-[#e0c9a0]"
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </SlideOverDrawer>
+
+      {/* DRAWER: Conditions & BT17-25 */}
+      <SlideOverDrawer
+        open={drawer === "conditions"}
+        onClose={() => setDrawer(null)}
+        title="Enemy & Combat Conditions"
+        subtitle="Set Breakthrough bracket and boss conditional triggers"
+      >
+        <div className="space-y-5">
+          <label className="block space-y-1">
+            <span className="text-[12px] font-medium text-ink-muted">Breakthrough Bracket</span>
+            <select
+              value={config.conditions.enemyBracket}
+              onChange={e => onSelectBracket(e.target.value as EnemyLevelBracket)}
+              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink focus:border-sand focus:outline-none"
+            >
+              {ENEMY_BRACKETS.map(b => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {(
+              [
+                ["isBossTarget", "Boss Target"],
+                ["parryCancelMystic", "Parry-Cancel Mystic"],
+                ["hasHpShield", "Qi Shield Active"],
+                ["isTargetExhausted", "Target Qi Exhausted"],
+                ["isTargetControlled", "Target Controlled"],
+                ["targetBelow40Qi", "Target <40% Qi"],
+                ["targetAbove60Qi", "Target >60% Qi"],
+                ["targetBelow40Hp", "Target <40% HP"],
+              ] as const
+            ).map(([field, label]) => (
+              <label
+                key={field}
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3 py-2.5 text-[13px] text-ink"
+              >
+                <input
+                  type="checkbox"
+                  checked={config.conditions[field]}
+                  onChange={e => onUpdateConditions({ [field]: e.target.checked })}
+                  className="h-4 w-4 accent-[#e0c9a0]"
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </SlideOverDrawer>
+
+      {/* DRAWER: Full Stat Sheet & Direct Overrides */}
+      <SlideOverDrawer
+        open={drawer === "stats"}
+        onClose={() => setDrawer(null)}
+        title="Full Stat Sheet & Direct Overrides"
+        subtitle="Inspect resolved values or override exact sheet numbers"
+        width="lg"
+      >
+        <div className="space-y-5">
+          <div className="flex items-center justify-between rounded-xl border border-sand/30 bg-sand-container/30 p-3.5">
+            <div>
+              <div className="text-[13px] font-semibold text-ink">Direct Sheet Override Mode</div>
+              <div className="text-[11px] text-ink-muted">
+                Bypass gear aggregation to test raw stats directly from your in-game panel
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              aria-label="Enable Direct Override"
+              checked={config.directOverride.enabled}
+              onChange={e => onUpdateDirectOverride({ enabled: e.target.checked })}
+              className="h-5 w-5 accent-[#e0c9a0]"
+            />
+          </div>
+
+          {config.directOverride.enabled && (
+            <div className="space-y-3 rounded-xl border border-line bg-surface-2/40 p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-semibold text-sand">Override Inputs</span>
+                <button
+                  type="button"
+                  onClick={onResetDirectOverride}
+                  className="text-[11px] text-ink-muted hover:text-ink hover:underline"
+                >
+                  Reset defaults
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {(
+                  [
+                    ["minPhysAtk", "Min Phys ATK"],
+                    ["maxPhysAtk", "Max Phys ATK"],
+                    ["maxPathAtk", "Max Path ATK"],
+                    ["precisionRatePct", "Raw Precision %"],
+                    ["critRatePct", "Raw Crit %"],
+                    ["directCritRatePct", "Direct Crit %"],
+                    ["affinityRatePct", "Raw Affinity %"],
+                    ["critDmgBonusPct", "Crit DMG %"],
+                    ["penetration", "Phys Pen"],
+                  ] as const
+                ).map(([field, label]) => (
+                  <label key={field} className="space-y-1">
+                    <span className="text-[11px] text-ink-muted">{label}</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={config.directOverride[field]}
+                      onChange={e => onUpdateDirectOverride({ [field]: Number(e.target.value) || 0 })}
+                      className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 font-data text-[12px] text-ink focus:border-sand focus:outline-none"
+                    />
+                  </label>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Gear Retune & Affix Advisor */}
-          <div>
-            <div className="flex items-center justify-between">
-              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-ink-muted">
-                Smart Affix & Gear Suggestions
-              </h3>
-              <button
-                type="button"
-                disabled={suggestions.busy}
-                onClick={suggestions.run}
-                className="rounded-lg border border-sand/40 bg-sand-container/50 px-3 py-1 text-[12px] font-medium text-sand hover:bg-sand-container disabled:opacity-50"
-              >
-                {suggestions.busy ? "Scanning..." : "Refresh Scan"}
-              </button>
-            </div>
-            {suggestions.result && suggestions.result.items.length > 0 ? (
-              <div className="mt-2.5 space-y-2">
-                {suggestions.result.items.slice(0, 6).map(item => {
-                  const opt = item.options[0]
-                  if (!opt) return null
-                  return (
-                    <div
-                      key={`${item.itemId}-${item.position}`}
-                      className="rounded-xl border border-line bg-surface-2/60 p-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[13px] font-semibold text-ink">
-                          {opt.from} → <span className="text-sage">{opt.to}</span>
-                        </span>
-                        <span className="font-data text-[13px] font-semibold text-sage">
-                          +{(opt.gain * 100).toFixed(2)}% DPS
-                        </span>
-                      </div>
-                      <div className="mt-1 text-[11px] text-ink-muted">
-                        Action: {opt.action === "retune" ? "Retune existing affix" : "New gear roll"} · Open Gear Lab to
-                        edit
-                      </div>
-                    </div>
-                  )
-                })}
+          {/* Resolved Combat Stat Readout */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              ["Min–Max Phys ATK", `${formatNum(resolved.minPhysAtk)}–${formatNum(resolved.maxPhysAtk)}`],
+              ["Min–Max Path ATK", `${formatNum(resolved.minPathAtk)}–${formatNum(resolved.maxPathAtk)}`],
+              ["Formless ATK", formatNum(resolved.formlessAtk)],
+              ["Agility / Power / Mom", `${formatNum(resolved.agility)} / ${formatNum(resolved.power)} / ${formatNum(resolved.momentum)}`],
+              ["Effective Precision", `${resolved.effectivePrecisionPct.toFixed(1)}%`],
+              ["Final Crit / Affinity", `${resolved.finalCritPct.toFixed(1)}% / ${resolved.finalAffinityPct.toFixed(1)}%`],
+              ["Crit DMG Multiplier", `×${damage.critMultiplier.toFixed(2)}`],
+              ["Affinity Multiplier", `×${damage.affinityMultiplier.toFixed(2)}`],
+              ["Physical Penetration", resolved.penetration.toFixed(1)],
+              ["Weapon DMG Boost", `+${resolved.weaponDmgBoostPct.toFixed(1)}%`],
+              ["Charged / Mystic Boost", `+${resolved.chargedDmgBoostPct.toFixed(1)}% / +${resolved.mysticDmgBoostPct.toFixed(1)}%`],
+              ["Hawkwing Exp Stacks", resolved.expectedHawkwingStacks.toFixed(2)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-line bg-surface-2/40 p-3">
+                <div className="text-[11px] text-ink-subtle">{label}</div>
+                <div className="mt-0.5 font-data text-[13px] font-semibold text-ink">{value}</div>
               </div>
-            ) : (
-              <p className="mt-2 text-[13px] text-ink-muted">
-                {suggestions.busy
-                  ? "Scanning optimal affix permutations across your build…"
-                  : "Click Refresh Scan or switch to the Gear tab to inspect piece-by-piece upgrades."}
-              </p>
-            )}
+            ))}
           </div>
         </div>
-      </SlideOverDrawer>
-
-      {/* Full WBM StatsTab Drawer for Complete Control (Loadout / Conditions / All Stats) */}
-      <SlideOverDrawer
-        open={drawer === "loadout" || drawer === "conditions" || drawer === "stats"}
-        onClose={() => setDrawer(null)}
-        title={
-          drawer === "loadout"
-            ? "Loadout, Sets & Inner Ways"
-            : drawer === "conditions"
-              ? "Target Enemy, Breakthrough & Buffs"
-              : "Full Character Sheet & Stat Priorities"
-        }
-        subtitle={`Verified WBM Sheet · ${activeBuildDisplayName}`}
-        width="xl"
-      >
-        <StatsTab {...statsTabProps} />
       </SlideOverDrawer>
     </div>
   )
