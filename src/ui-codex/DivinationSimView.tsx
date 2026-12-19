@@ -31,10 +31,10 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
 
   const svgGeometry = useMemo(() => {
     const W = 800
-    const H = 220
+    const H = 250
     const padX = 24
-    const padTop = 26
-    const padBot = 28
+    const padTop = 32
+    const padBot = 34
     const innerW = W - padX * 2
     const innerH = H - padTop - padBot
     const maxCount = Math.max(1, ...summary.bins.map(b => b.count))
@@ -93,7 +93,7 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
               Imperial Divination
             </h1>
           </div>
-          <p className="mt-1 font-editorial text-[15px] italic text-ink-muted">
+          <p className="mt-1.5 font-ui text-[13.5px] leading-relaxed text-ink-muted">
             Monte Carlo variance across {summary.runCount.toLocaleString()} simulated {summary.durationSec.toFixed(1)}s encounters
           </p>
         </div>
@@ -105,7 +105,7 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
                 key={preset}
                 type="button"
                 onClick={() => setRunCount(preset)}
-                className={`px-3 py-1 font-data text-[11.5px] font-medium transition-colors rounded-[1px] ${
+                className={`px-3 py-1.5 font-data text-[12px] font-medium transition-colors rounded-[1px] ${
                   runCount === preset ? "bg-gold-wash text-gold border border-gold/45" : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -125,18 +125,18 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
       </div>
 
       {/* Interactive Smooth SVG Bell Curve */}
-      <section className="codex-plaque-double p-5 sm:p-6">
+      <section className="codex-plaque-double p-6 sm:p-7">
         <CornerFiligree size={12} />
-        <div className="codex-rule-b flex flex-wrap items-baseline justify-between gap-2 pb-3">
+        <div className="codex-rule-b flex flex-wrap items-baseline justify-between gap-2 pb-3.5">
           <div>
             <h2 className="font-display text-[13px] font-semibold tracking-[0.14em] uppercase text-gold">
               Damage Output Density Curve
             </h2>
-            <p className="font-editorial text-[13.5px] italic text-ink-muted">
+            <p className="mt-0.5 font-ui text-[13.5px] leading-relaxed text-ink-muted">
               Hover across the curve to inspect specific DPS likelihood bands
             </p>
           </div>
-          <div className="font-data text-[12px] text-ink-muted">
+          <div className="font-data text-[12.5px] text-ink-muted">
             {hovered ? (
               <span className="text-gold">
                 ~{fmt(hovered.bin.midpoint, 0)} DPS · {hovered.bin.count} runs ({((hovered.bin.count / summary.runCount) * 100).toFixed(1)}%)
@@ -149,10 +149,10 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
           </div>
         </div>
 
-        <div className="mt-4 w-full overflow-hidden">
+        <div className="mt-5 w-full overflow-hidden">
           <svg
             viewBox={`0 0 ${svgGeometry.W} ${svgGeometry.H}`}
-            className="h-[220px] w-full select-none"
+            className="h-[250px] w-full select-none"
             onMouseLeave={() => setHoverIdx(null)}
           >
             <defs>
@@ -232,13 +232,38 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
             />
 
             {/* Labels */}
-            <text x={svgGeometry.p5X} y={svgGeometry.H - 8} textAnchor="middle" fill="var(--cinnabar)" fontSize="10" fontFamily="JetBrains Mono">
+            <text
+              x={svgGeometry.p5X}
+              y={svgGeometry.H - 10}
+              textAnchor="middle"
+              fill="var(--cinnabar)"
+              fontSize="11.5"
+              fontWeight="600"
+              fontFamily="JetBrains Mono"
+            >
               P5
             </text>
-            <text x={svgGeometry.p50X} y={14} textAnchor="middle" fill="var(--gold)" fontSize="10.5" fontWeight="600" fontFamily="Cinzel">
+            <text
+              x={svgGeometry.p50X}
+              y={16}
+              textAnchor="middle"
+              fill="var(--gold)"
+              fontSize="11.5"
+              fontWeight="600"
+              letterSpacing="0.06em"
+              fontFamily="Manrope"
+            >
               MEDIAN P50
             </text>
-            <text x={svgGeometry.p95X} y={svgGeometry.H - 8} textAnchor="middle" fill="var(--celadon)" fontSize="10" fontFamily="JetBrains Mono">
+            <text
+              x={svgGeometry.p95X}
+              y={svgGeometry.H - 10}
+              textAnchor="middle"
+              fill="var(--celadon)"
+              fontSize="11.5"
+              fontWeight="600"
+              fontFamily="JetBrains Mono"
+            >
               P95
             </text>
 
@@ -277,37 +302,43 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
         </div>
 
         {/* 3 Museum Plaque Readouts */}
-        <div className="codex-rule-t mt-5 grid grid-cols-1 gap-4 pt-5 sm:grid-cols-3">
-          <div className="border border-cinnabar/35 bg-cinnabar-wash p-4 rounded-[2px]">
-            <div className="flex items-center justify-between">
-              <span className="font-display text-[10px] tracking-[0.14em] uppercase text-cinnabar">P5 · Unlucky Floor</span>
+        <div className="codex-rule-t mt-6 grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
+          <div className="border border-cinnabar/35 bg-cinnabar-wash p-5 rounded-[2px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-ui text-[11.5px] font-semibold uppercase tracking-[0.06em] text-cinnabar">
+                P5 · Unlucky Floor
+              </span>
               <ChopSeal text="下" tone="cinnabar" size="xs" />
             </div>
-            <div className="mt-2 font-data text-[24px] font-semibold text-ink">{fmt(summary.p5Dps, 0)}</div>
-            <div className="mt-1 font-data text-[11px] text-ink-muted">
+            <div className="mt-2.5 font-data text-[28px] leading-tight font-semibold text-ink">{fmt(summary.p5Dps, 0)}</div>
+            <div className="mt-1.5 font-data text-[12.5px] text-ink-muted">
               Glancing share {summary.outcomeShares.abrasionPct.toFixed(1)}%
             </div>
           </div>
 
-          <div className="relative border border-gold/55 bg-gold-wash p-4 rounded-[2px]">
+          <div className="relative border border-gold/55 bg-gold-wash p-5 rounded-[2px]">
             <CornerFiligree size={8} />
-            <div className="flex items-center justify-between">
-              <span className="font-display text-[10px] tracking-[0.14em] uppercase text-gold">P50 · Median Expected</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-ui text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gold">
+                P50 · Median Expected
+              </span>
               <ChopSeal text="中" tone="gold" size="xs" />
             </div>
-            <div className="mt-2 font-data text-[24px] font-semibold text-gold">{fmt(summary.p50Dps, 0)}</div>
-            <div className="mt-1 font-data text-[11px] text-ink-muted">
+            <div className="mt-2.5 font-data text-[28px] leading-tight font-semibold text-gold">{fmt(summary.p50Dps, 0)}</div>
+            <div className="mt-1.5 font-data text-[12.5px] text-ink-muted">
               Crit {summary.outcomeShares.critPct.toFixed(0)}% · Aff {summary.outcomeShares.affinityPct.toFixed(0)}%
             </div>
           </div>
 
-          <div className="border border-celadon/35 bg-celadon-wash p-4 rounded-[2px]">
-            <div className="flex items-center justify-between">
-              <span className="font-display text-[10px] tracking-[0.14em] uppercase text-celadon">P95 · High-Roll Peak</span>
+          <div className="border border-celadon/35 bg-celadon-wash p-5 rounded-[2px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-ui text-[11.5px] font-semibold uppercase tracking-[0.06em] text-celadon">
+                P95 · High-Roll Peak
+              </span>
               <ChopSeal text="上" tone="celadon" size="xs" />
             </div>
-            <div className="mt-2 font-data text-[24px] font-semibold text-ink">{fmt(summary.p95Dps, 0)}</div>
-            <div className="mt-1 font-data text-[11px] text-ink-muted">
+            <div className="mt-2.5 font-data text-[28px] leading-tight font-semibold text-ink">{fmt(summary.p95Dps, 0)}</div>
+            <div className="mt-1.5 font-data text-[12.5px] text-ink-muted">
               Peak Observed {fmt(summary.bestDps, 0)} DPS
             </div>
           </div>
@@ -316,48 +347,52 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
 
       <ScrollDivider label="Reference Almanacs" />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button
           type="button"
           onClick={() => setDrawer("percentiles")}
-          className="codex-plaque flex items-center justify-between gap-4 p-4 text-left transition-colors hover:border-gold"
+          className="codex-plaque flex items-center justify-between gap-4 p-5 text-left transition-colors hover:border-gold"
         >
-          <div className="flex items-center gap-3">
-            <span className="codex-sprite-well flex h-10 w-10 items-center justify-center text-gold">
+          <div className="flex items-center gap-4">
+            <span className="codex-sprite-well flex h-10 w-10 shrink-0 items-center justify-center text-gold">
               <TrendingUp className="h-4.5 w-4.5" />
             </span>
             <div>
-              <div className="font-display text-[12.5px] font-semibold tracking-[0.06em] uppercase text-ink">
+              <div className="font-display text-[13px] font-semibold tracking-[0.06em] uppercase text-ink">
                 Full Percentile Ledger
               </div>
-              <div className="font-editorial text-[13.5px] italic text-ink-muted">Best, P99, P95, P90, P75, P50, Mean &amp; Floor</div>
+              <div className="mt-0.5 font-ui text-[13.5px] leading-relaxed text-ink-muted">
+                Best, P99, P95, P90, P75, P50, Mean &amp; Floor
+              </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-gold" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-gold" />
         </button>
 
         <button
           type="button"
           onClick={() => setDrawer("caps")}
-          className="codex-plaque flex items-center justify-between gap-4 p-4 text-left transition-colors hover:border-gold"
+          className="codex-plaque flex items-center justify-between gap-4 p-5 text-left transition-colors hover:border-gold"
         >
-          <div className="flex items-center gap-3">
-            <span className="codex-sprite-well flex h-10 w-10 items-center justify-center text-indigo">
+          <div className="flex items-center gap-4">
+            <span className="codex-sprite-well flex h-10 w-10 shrink-0 items-center justify-center text-indigo">
               <Shield className="h-4.5 w-4.5" />
             </span>
             <div>
-              <div className="font-display text-[12.5px] font-semibold tracking-[0.06em] uppercase text-ink">
+              <div className="font-display text-[13px] font-semibold tracking-[0.06em] uppercase text-ink">
                 Breakthrough Almanac (BT17–BT25)
               </div>
-              <div className="font-editorial text-[13.5px] italic text-ink-muted">Solo levels, defense &amp; resistance scaling</div>
+              <div className="mt-0.5 font-ui text-[13.5px] leading-relaxed text-ink-muted">
+                Solo levels, defense &amp; resistance scaling
+              </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-gold" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-gold" />
         </button>
       </div>
 
       <CodexDrawer open={drawer === "percentiles"} onClose={() => setDrawer(null)} title="Percentile Breakdown" seal="率">
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {[
             ["Peak Roll", summary.bestDps],
             ["P99 (1% Fortune)", summary.p99Dps],
@@ -369,7 +404,7 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
             ["P5 (Floor)", summary.p5Dps],
             ["Lowest Roll", summary.minDps],
           ].map(([label, val]) => (
-            <div key={String(label)} className="flex items-baseline text-[13px]">
+            <div key={String(label)} className="flex items-baseline text-[13.5px]">
               <span className="text-ink">{label}</span>
               <span className="codex-dotted-leader" />
               <span className="font-data font-semibold text-gold">{fmt(Number(val), 1)} DPS</span>
@@ -387,26 +422,26 @@ export function DivinationSimView({ config, enemy }: { config: BuildConfig; enem
         width="lg"
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-[13.5px]">
             <thead>
-              <tr className="codex-rule-b font-display text-[10px] tracking-[0.14em] uppercase text-ink-subtle">
-                <th className="py-2 font-medium">Tier</th>
-                <th className="py-2 text-right font-medium">Gear Lv</th>
-                <th className="py-2 text-right font-medium">Def</th>
-                <th className="py-2 text-right font-medium">Res (Phys/Path)</th>
-                <th className="py-2 text-right font-medium">Judge Res</th>
+              <tr className="codex-rule-b font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">
+                <th className="py-2.5">Tier</th>
+                <th className="py-2.5 text-right">Gear Lv</th>
+                <th className="py-2.5 text-right">Def</th>
+                <th className="py-2.5 text-right">Res (Phys/Path)</th>
+                <th className="py-2.5 text-right">Judge Res</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/60 font-data">
               {ENEMY_BRACKETS.map(b => (
                 <tr key={b.id} className={b.id === enemy.id ? "bg-gold-wash" : ""}>
-                  <td className="py-2.5 font-semibold text-gold">{b.id}</td>
-                  <td className="py-2.5 text-right text-ink">Lv.{b.gearTier}</td>
-                  <td className="py-2.5 text-right text-ink">{b.defense}</td>
-                  <td className="py-2.5 text-right text-ink-muted">
+                  <td className="py-3 font-semibold text-gold">{b.id}</td>
+                  <td className="py-3 text-right text-ink">Lv.{b.gearTier}</td>
+                  <td className="py-3 text-right text-ink">{b.defense}</td>
+                  <td className="py-3 text-right text-ink-muted">
                     {b.resistancePct}% / {b.pathResistance}%
                   </td>
-                  <td className="py-2.5 text-right text-cinnabar">{b.judgementResistancePct}%</td>
+                  <td className="py-3 text-right text-cinnabar">{b.judgementResistancePct}%</td>
                 </tr>
               ))}
             </tbody>

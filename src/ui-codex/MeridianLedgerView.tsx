@@ -61,8 +61,8 @@ function LedgerRow({
   const displayValue = draft !== null ? draft : Number.isFinite(value) ? String(value) : "0"
 
   return (
-    <div className="min-w-0 border-b border-line/45 py-2 last:border-b-0">
-      <div className="flex min-w-0 items-baseline gap-1">
+    <div className="min-w-0 border-b border-line/50 py-3.5 last:border-b-0">
+      <div className="flex min-w-0 items-baseline gap-1.5">
         {icon && (
           <span className="mr-1 shrink-0 self-center" aria-hidden="true">
             {icon}
@@ -70,7 +70,7 @@ function LedgerRow({
         )}
         <label
           title={label}
-          className="min-w-0 shrink truncate text-[12.5px] font-medium text-ink sm:text-[13px]"
+          className="min-w-0 shrink truncate font-ui text-[13.5px] font-medium text-ink"
         >
           {label}
         </label>
@@ -99,12 +99,12 @@ function LedgerRow({
               }
             }}
             onBlur={() => setDraft(null)}
-            className={`codex-input w-[78px] py-0.5 text-right text-[12.5px] font-medium sm:w-[92px] sm:text-[13px] ${
-              unit === "%" ? "pl-1.5 pr-4" : "px-1.5"
+            className={`codex-input w-[90px] py-1 text-right font-data text-[13.5px] font-medium sm:w-[104px] ${
+              unit === "%" ? "pl-2 pr-5" : "px-2"
             }`}
           />
           {unit === "%" && (
-            <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 font-data text-[10.5px] text-ink-subtle">
+            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 font-data text-[11.5px] text-ink-subtle">
               %
             </span>
           )}
@@ -113,11 +113,11 @@ function LedgerRow({
 
       {effValue !== undefined && effLabel && (
         <div
-          className={`mt-0.5 flex min-w-0 items-center justify-between gap-2 font-data text-[10.5px] leading-tight text-celadon ${
+          className={`mt-1.5 flex min-w-0 items-center justify-between gap-2 font-data text-[12px] leading-snug text-celadon ${
             icon ? "pl-5" : ""
           }`}
         >
-          <span className="truncate opacity-85">{effLabel}:</span>
+          <span className="truncate opacity-90">{effLabel}:</span>
           <span className="shrink-0 font-semibold">{effValue}</span>
         </div>
       )}
@@ -211,20 +211,20 @@ export function MeridianLedgerView({
   const primaryArchetypeLabel = ARCHETYPE_LABELS[primaryWeapon.archetype] ?? "Primary Weapon"
 
   return (
-    <div className="codex-reveal min-w-0 space-y-5">
-      {/* Compact Header Plaque */}
-      <header className="codex-plaque-double min-w-0 p-4 sm:p-5">
+    <div className="codex-reveal min-w-0 space-y-6">
+      {/* Header Plaque */}
+      <header className="codex-plaque-double min-w-0 p-5 sm:p-6">
         <CornerFiligree size={10} />
 
-        <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
               <ChopSeal text="脉" tone={isCustomMode ? "gold" : "celadon"} size="sm" />
-              <h1 className="font-display text-[20px] font-semibold tracking-[0.1em] uppercase text-ink sm:text-[24px]">
+              <h1 className="font-display text-[21px] font-semibold tracking-[0.09em] uppercase text-ink sm:text-[24px]">
                 Meridian Ledger
               </h1>
               <span
-                className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 font-display text-[9.5px] font-semibold tracking-[0.12em] uppercase ${
+                className={`inline-flex items-center rounded-[2px] border px-2.5 py-0.5 font-ui text-[11px] font-semibold tracking-[0.06em] uppercase ${
                   isCustomMode
                     ? "border-gold/50 bg-gold-wash text-gold"
                     : "border-celadon/45 bg-celadon-wash text-celadon"
@@ -233,23 +233,23 @@ export function MeridianLedgerView({
                 {isCustomMode ? "Custom Numbers" : "Auto from Gear"}
               </span>
             </div>
-            <p className="mt-1 font-editorial text-[14px] italic text-ink-muted sm:text-[15px]">
-              Inscribe exact Character Details figures, copy equipped gear baselines, or import a stats sheet
+            <p className="mt-2 font-ui text-[14px] leading-relaxed text-ink-muted">
+              Inscribe exact Character Details figures, copy equipped gear baselines, or import a stats sheet.
             </p>
           </div>
 
-          <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-3">
             {/* Segmented Mode Toggle */}
             <div
               role="group"
               aria-label="Stats source mode"
-              className="inline-flex rounded-[2px] border border-line-gold bg-panel-sunken p-0.5"
+              className="inline-flex gap-1 rounded-[2px] border border-line-gold bg-panel-sunken p-1"
             >
               <button
                 type="button"
                 onClick={() => onToggleOverride(false)}
                 aria-pressed={!isCustomMode}
-                className={`whitespace-nowrap rounded-[1px] px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
+                className={`whitespace-nowrap rounded-[1px] px-3 py-1.5 font-ui text-[12px] font-semibold tracking-[0.01em] transition-colors ${
                   !isCustomMode
                     ? "bg-celadon text-on-celadon"
                     : "text-ink-muted hover:text-ink"
@@ -261,7 +261,7 @@ export function MeridianLedgerView({
                 type="button"
                 onClick={() => onToggleOverride(true)}
                 aria-pressed={isCustomMode}
-                className={`whitespace-nowrap rounded-[1px] px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
+                className={`whitespace-nowrap rounded-[1px] px-3 py-1.5 font-ui text-[12px] font-semibold tracking-[0.01em] transition-colors ${
                   isCustomMode
                     ? "bg-gold text-on-gold"
                     : "text-ink-muted hover:text-ink"
@@ -272,11 +272,11 @@ export function MeridianLedgerView({
             </div>
 
             {/* Live DPS Brass Counter */}
-            <div className="inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-[2px] border border-gold/55 bg-gold-wash px-3 py-1">
-              <span className="font-display text-[9px] font-semibold tracking-[0.16em] uppercase text-ink-subtle">
+            <div className="inline-flex items-baseline gap-2 whitespace-nowrap rounded-[2px] border border-gold/55 bg-gold-wash px-3.5 py-1.5">
+              <span className="font-ui text-[10.5px] font-semibold tracking-[0.12em] uppercase text-ink-subtle">
                 DPS
               </span>
-              <span className="font-data text-[13.5px] font-semibold text-gold">
+              <span className="font-data text-[14.5px] font-semibold text-gold">
                 {mainDps.toLocaleString("en-US", { maximumFractionDigits: 1 })}
               </span>
             </div>
@@ -284,11 +284,11 @@ export function MeridianLedgerView({
         </div>
 
         {/* Utility Action Strip */}
-        <div className="codex-rule-t mt-3.5 flex flex-wrap items-center gap-2 pt-3">
+        <div className="codex-rule-t mt-4 flex flex-wrap items-center gap-2.5 pt-4">
           <button
             type="button"
             onClick={() => onCopyGearNumbersWithPatch()}
-            className="codex-btn-ink inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium"
+            className="codex-btn-ink inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-2 font-ui text-[12.5px] font-medium"
           >
             <Copy className="h-3.5 w-3.5 text-gold" />
             <span>Copy Gear Numbers</span>
@@ -297,7 +297,7 @@ export function MeridianLedgerView({
           <button
             type="button"
             onClick={onOpenScanner}
-            className="codex-btn-seal inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium"
+            className="codex-btn-seal inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-2 font-ui text-[12.5px] font-medium"
           >
             <Camera className="h-3.5 w-3.5" />
             <span>Scan Stats Sheet</span>
@@ -306,7 +306,7 @@ export function MeridianLedgerView({
           <button
             type="button"
             onClick={onResetOverride}
-            className="codex-btn-ink inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium text-ink-muted hover:border-cinnabar/70 hover:text-cinnabar"
+            className="codex-btn-ink inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-2 font-ui text-[12.5px] font-medium text-ink-muted hover:border-cinnabar/70 hover:text-cinnabar"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -316,7 +316,7 @@ export function MeridianLedgerView({
             type="button"
             onClick={() => setShowAllPaths(prev => !prev)}
             aria-pressed={showAllPaths}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors sm:ml-auto ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-[2px] border px-3.5 py-2 font-ui text-[12.5px] font-medium transition-colors sm:ml-auto ${
               showAllPaths
                 ? "border-celadon/60 bg-celadon-wash text-celadon"
                 : "border-line-gold bg-panel-raised text-ink-muted hover:border-gold hover:text-gold"
@@ -329,14 +329,14 @@ export function MeridianLedgerView({
       </header>
 
       {/* Scholar's Annotation Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-line/75 bg-panel-sunken/45 px-3 py-1.5 text-[12px] text-ink-muted">
-        <span className="font-editorial text-[13.5px] italic">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line/75 bg-panel-sunken/45 px-4 py-2.5 text-ink-muted">
+        <span className="font-ui text-[13px] leading-relaxed">
           {isCustomMode
             ? "Custom Numbers active — damage calculations read your direct Character Details entries below."
             : "Auto from Gear active — altering any entry below copies your gear baseline into Custom Numbers."}
         </span>
         {config.conditions.includeAttributeConversions && (
-          <span className="font-data text-[10.5px] text-celadon">
+          <span className="font-data text-[12px] text-celadon">
             Attr Conversions ON · Power/Agility/Momentum feed Eff. values
           </span>
         )}
@@ -345,18 +345,18 @@ export function MeridianLedgerView({
       <ScrollDivider label="天机谱 · Meridian Folio" />
 
       {/* 2-Column Ruled Ledger Grid */}
-      <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
         {/* Section I: Core Combat & Attributes */}
-        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+        <section className="codex-plaque min-w-0 p-5 sm:p-6">
           <CornerFiligree size={9} />
-          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Swords className="h-4 w-4 shrink-0 text-gold" />
-              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+              <h2 className="truncate font-display text-[14px] font-semibold tracking-[0.1em] uppercase text-gold">
                 I. Core Combat &amp; Attributes
               </h2>
             </div>
-            <span className="shrink-0 font-data text-[10.5px] text-ink-subtle">
+            <span className="shrink-0 font-data text-[11.5px] text-ink-subtle">
               vs {damage.enemy.id}
             </span>
           </div>
@@ -455,21 +455,21 @@ export function MeridianLedgerView({
         </section>
 
         {/* Section II: Element Paths & Penetration */}
-        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+        <section className="codex-plaque min-w-0 p-5 sm:p-6">
           <CornerFiligree size={9} />
-          <div className="codex-rule-b mb-2.5 flex items-center justify-between gap-2 pb-2.5">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="codex-rule-b mb-3 flex items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <PathBadgeIcon pathId={primaryWeapon.path} className="h-4 w-4 shrink-0" />
-              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+              <h2 className="truncate font-display text-[14px] font-semibold tracking-[0.1em] uppercase text-gold">
                 II. Element Paths &amp; Penetration
               </h2>
             </div>
-            <span className="shrink-0 font-data text-[10.5px] text-celadon">
+            <span className="shrink-0 font-data text-[11.5px] text-celadon">
               {PATH_LABELS[primaryWeapon.path]}
             </span>
           </div>
 
-          <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-4">
             {visiblePaths.map(pathId => {
               const pathLabel = PATH_LABELS[pathId]
               const isPrimary = pathId === primaryWeapon.path
@@ -480,20 +480,20 @@ export function MeridianLedgerView({
               return (
                 <div
                   key={pathId}
-                  className={`min-w-0 py-1.5 pl-3 pr-2 ${
+                  className={`min-w-0 py-2 pl-4 pr-1 ${
                     isPrimary
-                      ? "border-l-2 border-gold/65 bg-panel-sunken/40"
+                      ? "border-l-2 border-gold/65 bg-panel-sunken/30"
                       : "border-l border-line bg-panel-sunken/15"
                   }`}
                 >
-                  <div className="mb-1 flex items-center justify-between gap-2 border-b border-line/50 pb-1">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <PathBadgeIcon pathId={pathId} className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate font-display text-[10.5px] font-semibold tracking-[0.1em] uppercase text-ink">
+                  <div className="mb-1 flex items-center justify-between gap-2 border-b border-line/55 pb-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <PathBadgeIcon pathId={pathId} className="h-4 w-4 shrink-0" />
+                      <span className="truncate font-display text-[12px] font-semibold tracking-[0.08em] uppercase text-ink">
                         {pathLabel}
                       </span>
                     </div>
-                    <span className="shrink-0 font-data text-[9.5px] tracking-[0.1em] uppercase text-ink-subtle">
+                    <span className="shrink-0 font-ui text-[11px] font-medium tracking-[0.06em] uppercase text-ink-subtle">
                       {isPrimary ? "Primary Path" : "Off-Path"}
                     </span>
                   </div>
@@ -595,16 +595,16 @@ export function MeridianLedgerView({
         </section>
 
         {/* Section III: Damage Multipliers */}
-        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+        <section className="codex-plaque min-w-0 p-5 sm:p-6">
           <CornerFiligree size={9} />
-          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Sparkles className="h-4 w-4 shrink-0 text-gold" />
-              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+              <h2 className="truncate font-display text-[14px] font-semibold tracking-[0.1em] uppercase text-gold">
                 III. Damage Multipliers
               </h2>
             </div>
-            <span className="shrink-0 font-data text-[10.5px] text-ink-subtle">
+            <span className="shrink-0 font-data text-[12px] text-ink-subtle">
               Total ×{damage.dmgBonusMultiplier.toFixed(2)}
             </span>
           </div>
@@ -718,16 +718,16 @@ export function MeridianLedgerView({
         </section>
 
         {/* Section IV: Vitality & Defense Almanac */}
-        <section className="codex-plaque min-w-0 self-start p-4 sm:p-5">
+        <section className="codex-plaque min-w-0 self-start p-5 sm:p-6">
           <CornerFiligree size={9} />
-          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Shield className="h-4 w-4 shrink-0 text-celadon" />
-              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+              <h2 className="truncate font-display text-[14px] font-semibold tracking-[0.1em] uppercase text-gold">
                 IV. Vitality &amp; Defense Almanac
               </h2>
             </div>
-            <span className="shrink-0 font-editorial text-[12.5px] italic text-ink-subtle">
+            <span className="shrink-0 font-ui text-[13px] font-medium text-ink-subtle">
               Survivability
             </span>
           </div>

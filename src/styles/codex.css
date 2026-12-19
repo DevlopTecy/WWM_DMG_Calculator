@@ -34,66 +34,66 @@
 
 /* Imperial Silk Scroll · Xuan Paper (Light Mode) */
 :root {
-  --lacquer: #f0e8da;
-  --panel: #faf5ec;
-  --panel-raised: #ede4d4;
-  --panel-sunken: #e5dac6;
-  --line: rgba(138, 97, 30, 0.2);
-  --gold: #8a611e;
-  --gold-bright: #a67828;
-  --gold-dim: rgba(138, 97, 30, 0.28);
-  --on-gold: #faf5ec;
-  --gold-wash: rgba(138, 97, 30, 0.1);
-  --cinnabar: #a63225;
-  --on-cinnabar: #faf5ec;
-  --cinnabar-wash: rgba(166, 50, 37, 0.11);
-  --celadon: #2a6d62;
-  --on-celadon: #faf5ec;
-  --celadon-wash: rgba(42, 109, 98, 0.11);
-  --indigo: #3e5682;
-  --indigo-wash: rgba(62, 86, 130, 0.11);
-  --ink: #1e1a15;
-  --ink-muted: #5b5247;
-  --ink-subtle: #786d5f;
-  --sprite-plate: #221d18;
+  --lacquer: #f3ece0;
+  --panel: #fcf8f2;
+  --panel-raised: #f0e8da;
+  --panel-sunken: #e8dece;
+  --line: rgba(122, 86, 28, 0.16);
+  --gold: #805818;
+  --gold-bright: #9e6e20;
+  --gold-dim: rgba(122, 86, 28, 0.28);
+  --on-gold: #fcf8f2;
+  --gold-wash: rgba(128, 88, 24, 0.09);
+  --cinnabar: #a62f22;
+  --on-cinnabar: #fcf8f2;
+  --cinnabar-wash: rgba(166, 47, 34, 0.1);
+  --celadon: #236358;
+  --on-celadon: #fcf8f2;
+  --celadon-wash: rgba(35, 99, 88, 0.1);
+  --indigo: #334b78;
+  --indigo-wash: rgba(51, 75, 120, 0.1);
+  --ink: #1a1612;
+  --ink-muted: #4a4138;
+  --ink-subtle: #665b4f;
+  --sprite-plate: #1e1a15;
   --sprite-filter: none;
-  --horizon-ink: rgba(74, 62, 48, 0.085);
-  --horizon-ink-far: rgba(74, 62, 48, 0.045);
-  --grain-opacity: 0.04;
-  --ambient-glow: rgba(138, 97, 30, 0.09);
-  --plaque-shadow: 0 12px 32px rgba(45, 32, 16, 0.08), inset 0 1px 0 rgba(255, 252, 245, 0.85);
+  --horizon-ink: rgba(74, 62, 48, 0.075);
+  --horizon-ink-far: rgba(74, 62, 48, 0.04);
+  --grain-opacity: 0.03;
+  --ambient-glow: rgba(128, 88, 24, 0.07);
+  --plaque-shadow: 0 10px 28px rgba(45, 32, 16, 0.07), inset 0 1px 0 rgba(255, 253, 248, 0.9);
 }
 
 /* Song / Ming Black Lacquerware & Gold Filigree (Dark Default) */
 html.dark {
-  --lacquer: #090b0d;
-  --panel: #111418;
-  --panel-raised: #171b21;
-  --panel-sunken: #0d0f13;
-  --line: rgba(212, 175, 106, 0.16);
-  --gold: #d4af6a;
-  --gold-bright: #e8c989;
-  --gold-dim: rgba(212, 175, 106, 0.28);
-  --on-gold: #171209;
-  --gold-wash: rgba(212, 175, 106, 0.1);
-  --cinnabar: #c84b3b;
-  --on-cinnabar: #f6ede0;
-  --cinnabar-wash: rgba(200, 75, 59, 0.14);
-  --celadon: #73b5aa;
+  --lacquer: #0a0c0f;
+  --panel: #13161b;
+  --panel-raised: #1a1f26;
+  --panel-sunken: #0f1216;
+  --line: rgba(212, 175, 106, 0.15);
+  --gold: #ddb972;
+  --gold-bright: #eed193;
+  --gold-dim: rgba(221, 185, 114, 0.28);
+  --on-gold: #181208;
+  --gold-wash: rgba(221, 185, 114, 0.11);
+  --cinnabar: #d45544;
+  --on-cinnabar: #faf2e6;
+  --cinnabar-wash: rgba(212, 85, 68, 0.14);
+  --celadon: #7dc2b6;
   --on-celadon: #0d1c19;
-  --celadon-wash: rgba(115, 181, 170, 0.12);
-  --indigo: #889ec4;
-  --indigo-wash: rgba(136, 158, 196, 0.12);
-  --ink: #eae2d3;
-  --ink-muted: #a29a8c;
-  --ink-subtle: #787064;
+  --celadon-wash: rgba(125, 194, 182, 0.12);
+  --indigo: #94abd4;
+  --indigo-wash: rgba(148, 171, 212, 0.12);
+  --ink: #f3ece0;
+  --ink-muted: #c2b9aa;
+  --ink-subtle: #968d7e;
   --sprite-plate: #0d1014;
-  --sprite-filter: drop-shadow(0 2px 6px rgba(212, 175, 106, 0.14));
-  --horizon-ink: rgba(212, 175, 106, 0.055);
-  --horizon-ink-far: rgba(136, 158, 196, 0.045);
-  --grain-opacity: 0.032;
-  --ambient-glow: rgba(212, 175, 106, 0.08);
-  --plaque-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(232, 201, 137, 0.08);
+  --sprite-filter: drop-shadow(0 2px 6px rgba(221, 185, 114, 0.14));
+  --horizon-ink: rgba(221, 185, 114, 0.048);
+  --horizon-ink-far: rgba(148, 171, 212, 0.038);
+  --grain-opacity: 0.024;
+  --ambient-glow: rgba(221, 185, 114, 0.075);
+  --plaque-shadow: 0 16px 40px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(238, 209, 147, 0.07);
 }
 
 @layer base {
@@ -102,6 +102,8 @@ html.dark {
     background-color: var(--lacquer);
     color: var(--ink);
     font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     max-width: 100%;
@@ -314,12 +316,12 @@ html.dark {
   border-left: 1px solid var(--line);
 }
 
-/* Typography helpers */
+/* Typography helpers — crisp readability across all viewports */
 .font-display {
   font-family: var(--font-display);
 }
 .font-editorial {
-  font-family: var(--font-editorial);
+  font-family: var(--font-ui);
 }
 .font-seal {
   font-family: var(--font-seal);
@@ -327,6 +329,15 @@ html.dark {
 .font-data {
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
+}
+
+/* Engraved double-frame subtle softening so nested sections breathe */
+.codex-plaque-double::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  pointer-events: none;
 }
 
 /* Compositor-only ambient motion */

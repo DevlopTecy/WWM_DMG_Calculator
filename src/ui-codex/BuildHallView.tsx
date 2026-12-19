@@ -378,40 +378,40 @@ export function BuildHallView({
   )
 
   return (
-    <div className="space-y-7 sm:space-y-8">
+    <div className="space-y-8">
       {/* Subtle Top Ledger Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setDrawer("presets")}
-            className="codex-btn-ink flex min-w-0 max-w-full items-center gap-2.5 px-3 py-1.5 text-left"
+            className="codex-btn-ink flex min-w-0 max-w-full items-center gap-2.5 px-3.5 py-2 text-left"
           >
             <ChopSeal text="谱" tone="gold" size="xs" />
-            <span className="truncate font-display text-[11px] font-semibold tracking-[0.08em] uppercase text-ink">
+            <span className="truncate font-ui text-[13px] font-semibold text-ink">
               {config.name}
             </span>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-gold" />
           </button>
 
-          <span className="hidden items-center gap-2 font-editorial text-[14px] italic text-ink-muted sm:inline-flex">
+          <span className="hidden items-center gap-2 font-ui text-[13px] leading-snug text-ink-muted sm:inline-flex">
             <span className="h-1 w-1 rotate-45 bg-gold/60" aria-hidden="true" />
             {config.rotation.length} sequence steps · {rotation.totalDurationSec.toFixed(1)}s cycle
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {config.directOverride.enabled && (
             <button
               type="button"
               onClick={() => setDrawer("stats")}
-              className="inline-flex items-center gap-1.5 rounded-[2px] border border-indigo/55 bg-indigo-wash px-2.5 py-1.5 font-display text-[10px] font-semibold tracking-[0.1em] uppercase text-indigo transition-colors hover:border-indigo"
+              className="inline-flex items-center gap-1.5 rounded-[2px] border border-indigo/55 bg-indigo-wash px-3 py-2 font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-indigo transition-colors hover:border-indigo"
             >
-              <SlidersHorizontal className="h-3 w-3" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Custom Sheet</span>
             </button>
           )}
-          <div className="w-[178px] sm:w-[194px]">
+          <div className="w-[190px] sm:w-[210px]">
             <CodexSelect
               size="sm"
               ariaLabel="Breakthrough Tier"
@@ -429,9 +429,9 @@ export function BuildHallView({
       <section className="codex-plaque-double overflow-hidden">
         <CornerFiligree size={14} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-12 lg:gap-10 lg:p-10">
           {/* Left: Centerpiece Armillary + DPS Readout (7 cols) */}
-          <div className="flex flex-col items-center gap-6 px-5 py-7 sm:flex-row sm:items-center sm:px-8 sm:py-9 lg:col-span-7 lg:gap-7">
+          <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-center lg:col-span-7 lg:gap-10">
             <ArmillaryRing pct={graduation.graduationPct} size={isSmUp ? 236 : 200}>
               <ChopSeal
                 text={graduation.grade}
@@ -439,41 +439,41 @@ export function BuildHallView({
                 size="lg"
                 title={`Build Grade ${graduation.grade} — ${graduation.tierLabel}`}
               />
-              <span className="mt-2.5 font-display text-[9.5px] font-semibold tracking-[0.2em] uppercase text-ink-subtle">
+              <span className="mt-2.5 font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-muted">
                 {graduation.tierLabel}
               </span>
-              <span className="mt-0.5 font-data text-[11px] font-medium text-gold">
+              <span className="mt-1 font-data text-[12px] font-medium text-gold">
                 {Math.round(graduation.graduationPct)}% of BiS
               </span>
             </ArmillaryRing>
 
             <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <span className="font-display text-[10.5px] font-semibold tracking-[0.22em] uppercase text-gold">
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-gold">
                   Expected DPS
                 </span>
                 <span className="h-1 w-1 rotate-45 bg-gold/55" aria-hidden="true" />
-                <span className="font-data text-[10.5px] uppercase text-ink-subtle">{enemy.id}</span>
+                <span className="font-data text-[11.5px] font-medium uppercase text-ink-subtle">{enemy.id}</span>
               </div>
 
-              <div className="mt-1.5 flex items-baseline justify-center sm:justify-start">
-                <h1 className="font-data text-[38px] leading-none font-semibold tracking-tight text-ink sm:text-[50px]">
+              <div className="mt-2 flex items-baseline justify-center sm:justify-start">
+                <h1 className="font-data text-[40px] leading-none font-semibold tracking-tight text-ink sm:text-[52px]">
                   {dpsParts.whole}
                 </h1>
-                <span className="font-data text-[20px] leading-none font-medium text-gold/80 sm:text-[24px]">
+                <span className="font-data text-[22px] leading-none font-medium text-gold/80 sm:text-[26px]">
                   .{dpsParts.frac}
                 </span>
               </div>
 
-              <p className="mt-3 max-w-[420px] font-editorial text-[16px] leading-snug italic text-ink-muted sm:text-[17px]">
+              <p className="mt-3.5 max-w-[440px] font-ui text-[14px] leading-relaxed text-ink-muted">
                 {primaryInsight}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <button
                   type="button"
                   onClick={onJumpToGear}
-                  className="codex-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-[11.5px] font-semibold"
+                  className="codex-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-[12px] font-semibold"
                 >
                   <span>Open Armory</span>
                   <span aria-hidden="true">→</span>
@@ -481,24 +481,24 @@ export function BuildHallView({
                 <button
                   type="button"
                   onClick={() => onOpenScanner("auto")}
-                  className="codex-btn-seal inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[11.5px] font-semibold"
+                  className="codex-btn-seal inline-flex items-center gap-2 px-4 py-2.5 font-ui text-[12.5px] font-semibold"
                 >
                   <Camera className="h-3.5 w-3.5" />
-                  <span className="font-display text-[10.5px] tracking-[0.08em] uppercase">Scan Picture</span>
+                  <span>Scan Picture</span>
                 </button>
               </div>
             </div>
           </div>
 
           {/* Right: Dual-Weapon Exhibition Pedestal + Ruled 3-Step Index (5 cols) */}
-          <div className="codex-rule-t flex flex-col justify-between bg-panel-sunken/55 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-line-gold/60">
+          <div className="flex flex-col justify-between gap-7 border-t border-line pt-7 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-line/70 lg:pt-0 lg:pl-10">
             {/* Dual-Weapon Pedestal */}
-            <div className="px-5 py-6 sm:px-7">
-              <div className="flex items-center justify-between gap-2 pb-3.5">
-                <span className="font-display text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-subtle">
+            <div>
+              <div className="flex items-center justify-between gap-2 pb-4">
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                   Weapon Exhibition
                 </span>
-                <span className="font-data text-[11px] text-gold">
+                <span className="font-data text-[12px] font-medium text-gold">
                   BiS {formatNum(graduation.bisReferenceDps, 0)} DPS
                 </span>
               </div>
@@ -512,7 +512,7 @@ export function BuildHallView({
                     key={`${roleLabel}-${w.id}`}
                     type="button"
                     onClick={() => setDrawer("presets")}
-                    className="group flex flex-col items-center gap-2.5 rounded-[2px] border border-line bg-panel/75 px-3 py-3.5 text-center transition-colors hover:border-gold/60"
+                    className="group flex flex-col items-center gap-3 rounded-[3px] border border-transparent bg-panel-sunken/70 px-4 py-4 text-center transition-colors hover:border-gold/45 hover:bg-panel-raised/70"
                   >
                     <div className="codex-sprite-well flex h-16 w-16 items-center justify-center p-2 transition-transform group-hover:scale-105">
                       {sprite ? (
@@ -522,13 +522,13 @@ export function BuildHallView({
                       )}
                     </div>
                     <div className="min-w-0 w-full">
-                      <div className="font-display text-[9.5px] tracking-[0.16em] uppercase text-gold/85">
+                      <div className="font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-gold">
                         {roleLabel}
                       </div>
-                      <div className="mt-0.5 truncate font-display text-[11.5px] font-semibold tracking-[0.03em] text-ink group-hover:text-gold">
+                      <div className="mt-1 font-ui text-[13.5px] font-semibold leading-snug text-ink group-hover:text-gold">
                         {w.name}
                       </div>
-                      <div className="truncate font-editorial text-[12.5px] italic text-ink-muted">
+                      <div className="mt-0.5 truncate font-ui text-[13px] leading-snug text-ink-muted">
                         {w.subPathLabel}
                       </div>
                     </div>
@@ -538,20 +538,20 @@ export function BuildHallView({
             </div>
 
             {/* Ruled 3-Step Codex Index (No boxy cards!) */}
-            <nav aria-label="Build steps" className="codex-rule-t divide-y divide-line">
+            <nav aria-label="Build steps" className="divide-y divide-line border-t border-line pt-1">
               <button
                 type="button"
                 onClick={() => setDrawer("presets")}
-                className="group flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-gold-wash/60 sm:px-7"
+                className="group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-4 rounded-[2px] px-2.5 py-4 text-left transition-colors hover:bg-gold-wash/45"
               >
-                <span className="w-6 shrink-0 font-display text-[13px] font-semibold tracking-[0.06em] text-gold">
+                <span className="w-7 shrink-0 font-display text-[14px] font-semibold tracking-[0.04em] text-gold">
                   I.
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink group-hover:text-gold">
+                  <div className="font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink group-hover:text-gold">
                     Select Build
                   </div>
-                  <div className="truncate font-editorial text-[13.5px] italic text-ink-muted">
+                  <div className="mt-0.5 truncate font-ui text-[13px] leading-snug text-ink-muted">
                     {config.name} · {activeIwCount}/4 Inner Ways
                   </div>
                 </div>
@@ -561,17 +561,20 @@ export function BuildHallView({
               <button
                 type="button"
                 onClick={onJumpToGear}
-                className="group flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-gold-wash/60 sm:px-7"
+                className="group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-4 rounded-[2px] px-2.5 py-4 text-left transition-colors hover:bg-gold-wash/45"
               >
-                <span className="w-6 shrink-0 font-display text-[13px] font-semibold tracking-[0.06em] text-celadon">
+                <span className="w-7 shrink-0 font-display text-[14px] font-semibold tracking-[0.04em] text-celadon">
                   II.
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink group-hover:text-gold">
+                  <div className="font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink group-hover:text-gold">
                     Forged Weapons &amp; Armor
                   </div>
-                  <div className="truncate font-editorial text-[13.5px] italic text-ink-muted">
-                    {config.gearSlots.length}/8 slots · {resolved.activeWeaponSetName} &amp; {resolved.activeArmorSetName}
+                  <div className="mt-0.5 truncate font-ui text-[13px] leading-snug text-ink-muted">
+                    {config.gearSlots.length}/8 slots ·{" "}
+                    {resolved.activeWeaponSetName === resolved.activeArmorSetName
+                      ? resolved.activeWeaponSetName
+                      : `${resolved.activeWeaponSetName} & ${resolved.activeArmorSetName}`}
                   </div>
                 </div>
                 <div className="hidden shrink-0 items-center -space-x-1 sm:flex">
@@ -592,18 +595,18 @@ export function BuildHallView({
               <button
                 type="button"
                 onClick={onJumpToStats}
-                className="group flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-gold-wash/60 sm:px-7"
+                className="group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-4 rounded-[2px] px-2.5 py-4 text-left transition-colors hover:bg-gold-wash/45"
               >
-                <span className="w-6 shrink-0 font-display text-[13px] font-semibold tracking-[0.06em] text-indigo">
+                <span className="w-7 shrink-0 font-display text-[14px] font-semibold tracking-[0.04em] text-indigo">
                   III.
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink group-hover:text-gold">
+                  <div className="font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink group-hover:text-gold">
                     Character Stats Ledger
                   </div>
-                  <div className="truncate font-editorial text-[13.5px] italic text-ink-muted">
+                  <div className="mt-0.5 truncate font-ui text-[13px] leading-snug text-ink-muted">
                     {config.directOverride.enabled ? "Custom Sheet Active" : "Derived from Gear"} ·{" "}
-                    <span className="not-italic font-data text-[11.5px]">
+                    <span className="font-data text-[12px]">
                       {formatNum(resolved.minPhysAtk)}–{formatNum(resolved.maxPhysAtk)}
                     </span>{" "}
                     ATK
@@ -623,24 +626,22 @@ export function BuildHallView({
       <section className="codex-plaque overflow-hidden">
         <CornerFiligree size={10} />
 
-        <div className="codex-rule-b flex flex-wrap items-center justify-between gap-3 bg-panel-raised/40 px-5 py-4 sm:px-7">
-          <div>
-            <p className="font-editorial text-[14.5px] italic text-ink-muted">
-              Horizontal ink gauges against {enemy.id} benchmarks — cinnabar hatching marks wasted overcap.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="codex-rule-b flex flex-wrap items-center justify-between gap-4 bg-panel-raised/35 px-6 py-5 sm:px-7">
+          <p className="font-ui text-[13.5px] leading-relaxed text-ink-muted">
+            Horizontal ink gauges against {enemy.id} benchmarks — cinnabar hatching marks wasted overcap.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setDrawer("stats")}
-              className="codex-btn-ink px-3 py-1.5 font-display text-[10.5px] tracking-[0.08em] uppercase text-ink-muted"
+              className="codex-btn-ink px-3.5 py-2 font-ui text-[12px] font-semibold text-ink-muted"
             >
               Quick Sheet
             </button>
             <button
               type="button"
               onClick={onJumpToStats}
-              className="codex-btn-ink border-gold/55 px-3.5 py-1.5 font-display text-[10.5px] font-semibold tracking-[0.08em] uppercase text-gold"
+              className="codex-btn-ink border-gold/55 px-4 py-2 font-ui text-[12px] font-semibold text-gold"
             >
               Edit Character Numbers →
             </button>
@@ -648,26 +649,28 @@ export function BuildHallView({
         </div>
 
         {/* 4 Ink-Wash Gauges */}
-        <div className="space-y-5 px-5 py-6 sm:px-7">
+        <div className="space-y-5 p-6 sm:p-7">
           {statRows.map(row => (
-            <div key={row.label} className="space-y-2">
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <MetricGlyph metric={row.metric} className="h-4 w-4 shrink-0" />
-                  <span className="font-display text-[12px] font-semibold tracking-[0.07em] uppercase text-ink">
-                    {row.label}
-                  </span>
-                  <span className="hidden truncate font-editorial text-[13.5px] italic text-ink-subtle md:inline">
-                    {row.subtitle}
-                  </span>
+            <div key={row.label} className="space-y-2.5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex min-w-0 items-start gap-3">
+                  <MetricGlyph metric={row.metric} className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink">
+                      {row.label}
+                    </div>
+                    <div className="mt-0.5 font-ui text-[13px] leading-relaxed text-ink-muted">
+                      {row.subtitle}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-baseline gap-2 font-data">
-                  <span className={`text-[15px] font-semibold ${row.valueClass}`}>{row.display}</span>
-                  <span className="text-[11px] text-ink-subtle">/ {row.capLabel}</span>
+                <div className="flex shrink-0 items-baseline gap-2 pt-0.5 font-data">
+                  <span className={`text-[16px] font-semibold ${row.valueClass}`}>{row.display}</span>
+                  <span className="text-[12px] text-ink-subtle">/ {row.capLabel}</span>
                 </div>
               </div>
 
-              <div className="relative flex h-[7px] w-full overflow-hidden rounded-[1px] border border-line bg-panel-sunken">
+              <div className="relative flex h-[5px] w-full overflow-hidden rounded-full bg-panel-sunken">
                 <FlexBar
                   className={`h-full transition-all duration-500 ${row.fillClass}`}
                   widthPct={Math.max(3, row.barPct - row.wastePct)}
@@ -685,16 +688,16 @@ export function BuildHallView({
         </div>
 
         {/* 4 Engraved Hit Outcome Seals */}
-        <div className="codex-rule-t grid grid-cols-2 divide-y divide-line bg-panel-sunken/45 sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+        <div className="codex-rule-t grid grid-cols-2 divide-y divide-line bg-panel-sunken/35 sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
           {outcomeSeals.map(seal => (
-            <div key={seal.id} className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
-              <div className="flex min-w-0 items-center gap-2.5">
+            <div key={seal.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex min-w-0 items-center gap-3">
                 <ChopSeal text={seal.seal} tone={seal.sealTone} size="sm" />
                 <div className="min-w-0">
-                  <div className="font-display text-[10.5px] font-semibold tracking-[0.1em] uppercase text-ink-muted">
+                  <div className="font-ui text-[12px] font-semibold tracking-[0.04em] text-ink-muted">
                     {seal.label}
                   </div>
-                  <div className={`font-data text-[16px] font-semibold leading-tight ${seal.valueClass}`}>
+                  <div className={`mt-0.5 font-data text-[15px] font-semibold leading-tight ${seal.valueClass}`}>
                     {seal.pct.toFixed(1)}%
                   </div>
                 </div>
@@ -706,10 +709,10 @@ export function BuildHallView({
       </section>
 
       {/* 4. NEXT BEST MOVE PLAQUE */}
-      <section className="codex-plaque-elevated overflow-hidden px-5 py-5 sm:px-7 sm:py-6">
+      <section className="codex-plaque-elevated overflow-hidden p-6 sm:p-7">
         <CornerFiligree size={12} tone={overcapIssue ? "cinnabar" : "gold"} />
 
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex min-w-0 items-start gap-4">
             <ChopSeal
               text="策"
@@ -718,25 +721,25 @@ export function BuildHallView({
               title="Strategic Counsel"
             />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-display text-[10px] font-semibold tracking-[0.2em] uppercase text-gold">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-gold">
                   Next Best Move
                 </span>
                 {overcapIssue && (
-                  <span className="inline-flex items-center gap-1 rounded-[2px] border border-cinnabar/50 bg-cinnabar-wash px-1.5 py-0.5 font-data text-[9.5px] uppercase text-cinnabar">
+                  <span className="inline-flex items-center gap-1 rounded-[2px] bg-cinnabar-wash px-2 py-0.5 font-ui text-[11px] font-semibold tracking-[0.04em] uppercase text-cinnabar">
                     <ShieldAlert className="h-3 w-3" />
                     Overcap
                   </span>
                 )}
               </div>
-              <h2 className="mt-1 font-display text-[16px] font-semibold tracking-[0.04em] text-ink sm:text-[18px]">
+              <h2 className="mt-1.5 font-display text-[17px] font-semibold leading-snug tracking-[0.02em] text-ink sm:text-[19px]">
                 {overcapIssue
                   ? overcapIssue.title
                   : topUpgrade
                     ? `Prioritize ${topUpgrade.deltaLabel}`
                     : "Review upgrade priorities"}
               </h2>
-              <p className="mt-1 max-w-[600px] font-editorial text-[15px] leading-snug italic text-ink-muted">
+              <p className="mt-1.5 max-w-[620px] font-ui text-[14px] leading-relaxed text-ink-muted">
                 {overcapIssue
                   ? overcapIssue.advice
                   : topUpgrade
@@ -746,11 +749,11 @@ export function BuildHallView({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setDrawer("advice")}
-              className="codex-btn-gold inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] font-semibold"
+              className="codex-btn-gold inline-flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-semibold"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>View Advice</span>
@@ -758,14 +761,14 @@ export function BuildHallView({
             <button
               type="button"
               onClick={() => setDrawer("loadout")}
-              className="codex-btn-ink px-3.5 py-2.5 font-display text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink"
+              className="codex-btn-ink px-4 py-2.5 font-ui text-[12.5px] font-semibold text-ink"
             >
               Open Loadout &amp; Buffs
             </button>
             <button
               type="button"
               onClick={() => setDrawer("conditions")}
-              className="codex-btn-ink px-3.5 py-2.5 font-display text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink-muted"
+              className="codex-btn-ink px-4 py-2.5 font-ui text-[12.5px] font-semibold text-ink-muted"
             >
               Enemy Rules
             </button>
@@ -782,16 +785,16 @@ export function BuildHallView({
         seal="谱"
         width="lg"
       >
-        <div className="space-y-7">
+        <div className="space-y-8">
           <div>
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-[10.5px] font-semibold tracking-[0.18em] uppercase text-ink-subtle">
+            <div className="mb-3.5 flex items-center justify-between gap-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                 Curated Presets ({BUILD_PRESETS.length})
               </span>
-              <span className="font-editorial text-[13px] italic text-ink-muted">Click any scroll to equip</span>
+              <span className="font-ui text-[13px] text-ink-muted">Click any scroll to equip</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {BUILD_PRESETS.map(p => {
                 const w1 = WEAPONS.find(w => w.id === p.config.weaponId)
                 const w2 = WEAPONS.find(w => w.id === p.config.secondaryWeaponId)
@@ -835,10 +838,10 @@ export function BuildHallView({
                       <div className="flex items-center gap-1.5">
                         {isActive && <ChopSeal text="用" tone="cinnabar" size="xs" />}
                         <span
-                          className={`rounded-[1px] border px-1.5 py-0.5 font-data text-[9.5px] font-semibold uppercase ${
+                          className={`rounded-[2px] px-2 py-0.5 font-ui text-[11px] font-semibold uppercase ${
                             p.region === "global"
-                              ? "border-celadon/55 bg-celadon-wash text-celadon"
-                              : "border-gold/55 bg-gold-wash text-gold"
+                              ? "bg-celadon-wash text-celadon"
+                              : "bg-gold-wash text-gold"
                           }`}
                         >
                           {p.region === "global" ? "Global" : "CN"}
@@ -847,10 +850,10 @@ export function BuildHallView({
                     </div>
 
                     <div className="min-w-0">
-                      <div className="truncate font-display text-[12.5px] font-semibold tracking-[0.04em] text-ink">
+                      <div className="truncate font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink">
                         {p.name}
                       </div>
-                      <p className="mt-0.5 line-clamp-2 font-editorial text-[13px] leading-snug italic text-ink-muted">
+                      <p className="mt-1 line-clamp-2 font-ui text-[13px] leading-relaxed text-ink-muted">
                         {p.subtitle}
                       </p>
                     </div>
@@ -862,9 +865,9 @@ export function BuildHallView({
 
           <ScrollDivider label="Quick Weapon Pair" />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                 Primary Weapon
               </span>
               <CodexSelect
@@ -874,8 +877,8 @@ export function BuildHallView({
                 onChange={nextW1 => onSelectWeaponPair(nextW1, config.secondaryWeaponId)}
               />
             </div>
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                 Secondary Weapon
               </span>
               <CodexSelect
@@ -888,10 +891,10 @@ export function BuildHallView({
           </div>
 
           <div>
-            <div className="mb-2.5 font-display text-[10.5px] font-semibold tracking-[0.18em] uppercase text-ink-subtle">
+            <div className="mb-3 font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
               Popular Weapon Combos
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {popularCombos.map(combo => {
                 const icon1 = weaponIconUrl(combo.primary.id)
                 const icon2 = weaponIconUrl(combo.secondary.id)
@@ -905,7 +908,7 @@ export function BuildHallView({
                       onSelectWeaponPair(combo.primary.id, combo.secondary.id)
                       setDrawer(null)
                     }}
-                    className={`codex-plaque flex items-center gap-2.5 p-2.5 text-left transition-colors ${
+                    className={`codex-plaque flex items-center gap-3 p-3.5 text-left transition-colors ${
                       isPairActive ? "border-gold bg-gold-wash/60" : "hover:border-gold/55"
                     }`}
                   >
@@ -926,11 +929,11 @@ export function BuildHallView({
                       </span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-display text-[11px] font-semibold tracking-[0.03em] text-ink">
+                      <div className="truncate font-ui text-[13.5px] font-semibold leading-snug text-ink">
                         {combo.primary.name} + {combo.secondary.name}
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10.5px] text-ink-muted">
-                        <span className="font-data text-gold">{combo.tierLabel}</span>
+                      <div className="mt-0.5 flex items-center gap-1.5 font-ui text-[13px] text-ink-muted">
+                        <span className="font-data text-[12px] text-gold">{combo.tierLabel}</span>
                         <span>·</span>
                         <span className="truncate">{PATH_LABELS[combo.primary.path]}</span>
                       </div>
@@ -952,12 +955,12 @@ export function BuildHallView({
         seal="策"
         width="lg"
       >
-        <div className="space-y-7">
+        <div className="space-y-8">
           <div>
-            <div className="mb-3 font-display text-[10.5px] font-semibold tracking-[0.18em] uppercase text-ink-subtle">
+            <div className="mb-3 font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
               Cap Diagnostics
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {recommendations.map(rec => {
                 const badgeSeal = rec.status === "optimal" ? "优" : rec.status === "overcapped" ? "溢" : "调"
                 const sealTone =
@@ -965,16 +968,16 @@ export function BuildHallView({
                 const statusLabel =
                   rec.status === "optimal" ? "Optimal" : rec.status === "overcapped" ? "Overcapped" : "Needs Work"
                 return (
-                  <div key={rec.id} className="codex-plaque p-3.5">
-                    <div className="flex items-center justify-between gap-2">
+                  <div key={rec.id} className="codex-plaque p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2.5">
                       <div className="flex min-w-0 items-center gap-2.5">
                         <ChopSeal text={badgeSeal} tone={sealTone} size="xs" />
-                        <span className="truncate font-display text-[12px] font-semibold tracking-[0.04em] text-ink">
+                        <span className="truncate font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink">
                           {rec.title}
                         </span>
                       </div>
                       <span
-                        className={`shrink-0 font-data text-[10px] font-semibold uppercase ${
+                        className={`shrink-0 font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase ${
                           rec.status === "optimal"
                             ? "text-celadon"
                             : rec.status === "overcapped"
@@ -985,10 +988,10 @@ export function BuildHallView({
                         {statusLabel}
                       </span>
                     </div>
-                    <div className="mt-2 font-data text-[11px] text-ink-subtle">
+                    <div className="mt-2 font-data text-[12px] text-ink-subtle">
                       {rec.currentText} <span className="mx-1 text-gold/60">·</span> Target {rec.targetText}
                     </div>
-                    <p className="mt-1.5 font-editorial text-[14.5px] leading-snug italic text-ink-muted">
+                    <p className="mt-2 font-ui text-[13.5px] leading-relaxed text-ink-muted">
                       {rec.advice}
                     </p>
                   </div>
@@ -998,18 +1001,18 @@ export function BuildHallView({
           </div>
 
           <div>
-            <div className="mb-3 font-display text-[10.5px] font-semibold tracking-[0.18em] uppercase text-ink-subtle">
+            <div className="mb-3 font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
               DPS Gain Per Max Roll
             </div>
             <div className="codex-plaque divide-y divide-line">
               {marginalUpgrades.map(row => (
-                <div key={row.stat} className="flex items-baseline justify-between gap-2 px-4 py-3">
+                <div key={row.stat} className="flex items-baseline justify-between gap-3 px-4 py-3.5">
                   <div className="min-w-0">
-                    <span className="font-display text-[11.5px] font-semibold tracking-[0.04em] text-ink">
+                    <span className="font-ui text-[13.5px] font-semibold text-ink">
                       {row.deltaLabel}
                     </span>
                     <span
-                      className={`ml-2 font-data text-[9.5px] uppercase ${
+                      className={`ml-2 font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase ${
                         row.priority === "high"
                           ? "text-cinnabar"
                           : row.priority === "medium"
@@ -1022,8 +1025,8 @@ export function BuildHallView({
                   </div>
                   <span className="codex-dotted-leader hidden sm:block" aria-hidden="true" />
                   <div className="shrink-0 text-right font-data">
-                    <span className="text-[13px] font-semibold text-celadon">+{formatNum(row.dpsGain, 1)}</span>
-                    <span className="ml-1.5 text-[11px] text-ink-subtle">(+{row.dpsGainPct.toFixed(2)}%)</span>
+                    <span className="text-[14px] font-semibold text-celadon">+{formatNum(row.dpsGain, 1)}</span>
+                    <span className="ml-1.5 text-[12px] text-ink-subtle">(+{row.dpsGainPct.toFixed(2)}%)</span>
                   </div>
                 </div>
               ))}
@@ -1041,18 +1044,18 @@ export function BuildHallView({
         seal="法"
         width="lg"
       >
-        <div className="space-y-6">
+        <div className="space-y-7">
           <div>
-            <div className="mb-2.5 font-display text-[10.5px] font-semibold tracking-[0.18em] uppercase text-ink-subtle">
+            <div className="mb-3 font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
               Equipped Inner Ways ({activeIwCount}/4)
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {[0, 1, 2, 3].map(idx => {
                 const slot = config.innerWays[idx] ?? { id: "", tier: 5 }
                 return (
                   <div
                     key={`iw-slot-${idx}`}
-                    className="codex-plaque flex flex-col gap-2 p-2.5 sm:flex-row sm:items-center"
+                    className="codex-plaque flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0 flex-1">
                       <CodexSelect
@@ -1081,9 +1084,11 @@ export function BuildHallView({
 
           <ScrollDivider label="Infusions & Provisions" />
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">Divinecraft</span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
+                Divinecraft
+              </span>
               <CodexSelect
                 ariaLabel="Divinecraft"
                 options={divinecraftOptions}
@@ -1093,8 +1098,8 @@ export function BuildHallView({
               />
             </div>
 
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                 Tactical Script
               </span>
               <CodexSelect
@@ -1105,8 +1110,8 @@ export function BuildHallView({
               />
             </div>
 
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
                 Bow &amp; Ring Set
               </span>
               <CodexSelect
@@ -1118,8 +1123,10 @@ export function BuildHallView({
               />
             </div>
 
-            <div className="space-y-1.5">
-              <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">Combat Food</span>
+            <div className="space-y-2">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
+                Combat Food
+              </span>
               <CodexSelect
                 ariaLabel="Combat Food"
                 options={foodOptions}
@@ -1130,7 +1137,7 @@ export function BuildHallView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(
               [
                 ["includeArsenal", "Include Arsenal"],
@@ -1141,7 +1148,7 @@ export function BuildHallView({
             ).map(([field, label]) => (
               <label
                 key={field}
-                className={`codex-plaque flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-[13px] transition-colors ${
+                className={`codex-plaque flex cursor-pointer items-center gap-3 px-3.5 py-3 font-ui text-[13.5px] transition-colors ${
                   config.conditions[field] ? "border-gold/60 bg-gold-wash/40 text-ink" : "text-ink-muted"
                 }`}
               >
@@ -1167,9 +1174,9 @@ export function BuildHallView({
         seal="律"
         width="md"
       >
-        <div className="space-y-5">
-          <div className="space-y-1.5">
-            <span className="font-display text-[10px] tracking-[0.16em] uppercase text-ink-subtle">
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
               Breakthrough Tier
             </span>
             <CodexSelect
@@ -1181,26 +1188,32 @@ export function BuildHallView({
             />
           </div>
 
-          <div className="codex-plaque grid grid-cols-3 divide-x divide-line bg-panel-sunken/50 py-3 text-center">
+          <div className="codex-plaque grid grid-cols-3 divide-x divide-line bg-panel-sunken/50 py-3.5 text-center">
             <div>
-              <div className="font-display text-[9px] tracking-[0.16em] uppercase text-ink-subtle">Defense</div>
-              <div className="mt-0.5 font-data text-[13px] font-semibold text-ink">{enemy.defense}</div>
+              <div className="font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
+                Defense
+              </div>
+              <div className="mt-1 font-data text-[14px] font-semibold text-ink">{enemy.defense}</div>
             </div>
             <div>
-              <div className="font-display text-[9px] tracking-[0.16em] uppercase text-ink-subtle">Resistance</div>
-              <div className="mt-0.5 font-data text-[13px] font-semibold text-ink">
+              <div className="font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
+                Resistance
+              </div>
+              <div className="mt-1 font-data text-[14px] font-semibold text-ink">
                 {enemy.resistancePct}% / {enemy.pathResistance}
               </div>
             </div>
             <div>
-              <div className="font-display text-[9px] tracking-[0.16em] uppercase text-ink-subtle">Judgement</div>
-              <div className="mt-0.5 font-data text-[13px] font-semibold text-gold">
+              <div className="font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-subtle">
+                Judgement
+              </div>
+              <div className="mt-1 font-data text-[14px] font-semibold text-gold">
                 {enemy.judgementResistancePct}%
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(
               [
                 ["isBossTarget", "Boss Target"],
@@ -1215,7 +1228,7 @@ export function BuildHallView({
             ).map(([field, label]) => (
               <label
                 key={field}
-                className={`codex-plaque flex cursor-pointer items-center gap-2.5 px-3 py-2.5 text-[12.5px] transition-colors ${
+                className={`codex-plaque flex cursor-pointer items-center gap-3 px-3.5 py-3 font-ui text-[13.5px] transition-colors ${
                   config.conditions[field] ? "border-gold/60 bg-gold-wash/40 text-ink" : "text-ink-muted"
                 }`}
               >
@@ -1241,26 +1254,26 @@ export function BuildHallView({
         seal="脉"
         width="lg"
       >
-        <div className="space-y-6">
-          <div className="codex-plaque-elevated flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="space-y-7">
+          <div className="codex-plaque-elevated flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <div className="min-w-0">
-              <div className="font-display text-[12px] font-semibold tracking-[0.06em] uppercase text-ink">
+              <div className="font-display text-[14px] font-semibold leading-snug tracking-[0.02em] text-ink">
                 Direct Sheet Override
               </div>
-              <p className="mt-0.5 font-editorial text-[13.5px] italic text-ink-muted">
+              <p className="mt-1 font-ui text-[13px] leading-relaxed text-ink-muted">
                 Test custom character sheet values directly or import from a screenshot.
               </p>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => onOpenScanner("stats")}
-                className="codex-btn-seal inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold"
+                className="codex-btn-seal inline-flex items-center gap-1.5 px-3.5 py-2 font-ui text-[12px] font-semibold"
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>Scan Stats</span>
               </button>
-              <label className="flex cursor-pointer items-center gap-2 font-data text-[11px] text-ink">
+              <label className="flex cursor-pointer items-center gap-2 font-data text-[12px] font-medium text-ink">
                 <input
                   type="checkbox"
                   aria-label="Enable Direct Override"
@@ -1274,21 +1287,21 @@ export function BuildHallView({
           </div>
 
           {config.directOverride.enabled && (
-            <div className="codex-plaque space-y-3 p-4">
+            <div className="codex-plaque space-y-4 p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="font-display text-[10.5px] font-semibold tracking-[0.16em] uppercase text-gold">
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.08em] uppercase text-gold">
                   Override Values
                 </span>
                 <button
                   type="button"
                   onClick={onResetDirectOverride}
-                  className="codex-btn-ink inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] text-ink-muted"
+                  className="codex-btn-ink inline-flex items-center gap-1.5 px-3 py-1.5 font-ui text-[12px] font-medium text-ink-muted"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset</span>
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
                 {(
                   [
                     ["minPhysAtk", "Min Phys ATK"],
@@ -1302,8 +1315,8 @@ export function BuildHallView({
                     ["penetration", "Phys Pen"],
                   ] as const
                 ).map(([field, label]) => (
-                  <label key={field} className="space-y-1">
-                    <span className="block font-display text-[9.5px] tracking-[0.12em] uppercase text-ink-subtle">
+                  <label key={field} className="space-y-1.5">
+                    <span className="block font-ui text-[11px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">
                       {label}
                     </span>
                     <input
@@ -1311,7 +1324,7 @@ export function BuildHallView({
                       step="0.5"
                       value={config.directOverride[field]}
                       onChange={e => onUpdateDirectOverride({ [field]: Number(e.target.value) || 0 })}
-                      className="codex-input w-full px-2 py-1.5 text-[12.5px]"
+                      className="codex-input w-full px-2.5 py-2 text-[13.5px]"
                     />
                   </label>
                 ))}
@@ -1343,10 +1356,10 @@ export function BuildHallView({
               ],
               ["Hawkwing Exp Stacks", resolved.expectedHawkwingStacks.toFixed(2)],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-baseline justify-between gap-2 px-4 py-2.5">
-                <span className="font-editorial text-[14.5px] italic text-ink-muted">{label}</span>
+              <div key={label} className="flex items-baseline justify-between gap-3 px-4 py-3">
+                <span className="font-ui text-[13.5px] text-ink-muted">{label}</span>
                 <span className="codex-dotted-leader hidden sm:block" aria-hidden="true" />
-                <span className="font-data text-[12.5px] font-semibold text-ink">{value}</span>
+                <span className="font-data text-[13.5px] font-semibold text-ink">{value}</span>
               </div>
             ))}
           </div>
@@ -1358,7 +1371,7 @@ export function BuildHallView({
                 setDrawer(null)
                 onJumpToStats()
               }}
-              className="codex-btn-gold px-4 py-2 text-[11px] font-semibold"
+              className="codex-btn-gold px-5 py-2.5 text-[12px] font-semibold"
             >
               Open Full Stats Ledger →
             </button>

@@ -178,13 +178,13 @@ export function CodexShell({
                     />
                   )}
                   <span
-                    className={`font-seal text-[17px] font-semibold leading-none transition-transform group-hover:-translate-y-0.5 ${
+                    className={`font-seal text-[18px] font-semibold leading-none transition-transform group-hover:-translate-y-0.5 ${
                       active ? "text-gold" : "text-ink-muted group-hover:text-ink"
                     }`}
                   >
                     {item.seal}
                   </span>
-                  <span className="font-display text-[9px] tracking-[0.14em] uppercase">{item.label}</span>
+                  <span className="font-ui text-[10.5px] font-semibold tracking-[0.06em]">{item.label}</span>
                 </button>
               )
             })}
@@ -276,11 +276,11 @@ export function CodexShell({
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1 leading-tight">
-                  <div className="truncate font-display text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink sm:text-[12px]">
+                <div className="min-w-0 flex-1 leading-snug">
+                  <div className="truncate font-ui text-[13px] font-semibold text-ink">
                     {config.name}
                   </div>
-                  <div className="truncate font-editorial text-[12.5px] italic text-ink-muted">
+                  <div className="truncate font-ui text-[11.5px] text-ink-muted">
                     {secondaryWeapon ? `${primaryWeapon.name} · ${secondaryWeapon.name}` : primaryWeapon.name}
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export function CodexShell({
                 <div className="codex-plaque-elevated absolute top-[calc(100%+8px)] left-0 z-50 w-[min(390px,calc(100vw-24px))] p-4">
                   <CornerFiligree size={10} />
                   <div className="codex-rule-b flex items-center justify-between pb-2.5">
-                    <span className="font-display text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted">
+                    <span className="font-ui text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-muted">
                       Saved Folios ({profiles.length})
                     </span>
                     <button
@@ -306,7 +306,7 @@ export function CodexShell({
                         setSearchQuery("")
                         setCommandOpen(true)
                       }}
-                      className="font-display text-[10.5px] tracking-[0.1em] uppercase text-gold hover:underline"
+                      className="font-ui text-[12px] font-semibold text-gold hover:underline"
                     >
                       Armory Index →
                     </button>
@@ -348,12 +348,12 @@ export function CodexShell({
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5">
-                                <span className="truncate font-display text-[11.5px] font-semibold tracking-[0.04em] text-ink">
+                                <span className="truncate font-ui text-[13px] font-semibold text-ink">
                                   {entry.name}
                                 </span>
                                 {selected && <span className="h-1.5 w-1.5 rotate-45 bg-cinnabar" />}
                               </div>
-                              <div className="truncate text-[11px] text-ink-muted">
+                              <div className="truncate font-ui text-[11.5px] text-ink-muted">
                                 {selected ? dpsDisplay : `${w1?.name ?? entry.weaponId}${w2 ? ` + ${w2.name}` : ""}`}
                               </div>
                             </div>
@@ -459,17 +459,17 @@ export function CodexShell({
         </header>
 
         {/* Stage */}
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-10 lg:pb-16">
+        <main className="mx-auto w-full max-w-[1220px] flex-1 px-4 pt-7 pb-28 sm:px-7 sm:pt-9 lg:px-12 lg:pb-18">
           <div key={activeTab} className="codex-reveal">
             {children}
           </div>
         </main>
 
         {/* Refined Footer */}
-        <footer className="codex-rule-t hidden py-4 lg:block">
-          <div className="mx-auto flex max-w-[1280px] items-center justify-between px-10 text-[11px] text-ink-subtle">
-            <span className="font-display tracking-[0.14em] uppercase">Tianji Codex · 天机谱</span>
-            <span className="font-editorial text-[13.5px] italic">
+        <footer className="codex-rule-t hidden py-5 lg:block">
+          <div className="mx-auto flex max-w-[1220px] items-center justify-between px-12 text-[12px] text-ink-subtle">
+            <span className="font-display tracking-[0.12em] uppercase">Tianji Codex · 天机谱</span>
+            <span className="font-ui text-[12.5px]">
               Clean-Room MIT License · Breakthroughs BT17–BT25 · Local Offline OCR
             </span>
           </div>
@@ -495,7 +495,7 @@ export function CodexShell({
             >
               {active && <span aria-hidden="true" className="absolute top-0 inset-x-3 h-[2px] bg-gold" />}
               <span className="font-seal text-[18px] leading-none font-semibold">{item.seal}</span>
-              <span className="max-w-full truncate pb-0.5 font-display text-[9px] tracking-[0.1em] uppercase leading-tight">
+              <span className="max-w-full truncate pb-0.5 font-ui text-[11px] font-medium leading-tight">
                 {item.label}
               </span>
             </button>
@@ -587,14 +587,14 @@ export function CodexShell({
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate font-display text-[13px] font-semibold tracking-[0.04em]">
+                          <span className="truncate font-ui text-[13.5px] font-semibold">
                             {w.name}
                           </span>
-                          <span className="rounded-[1px] border border-line-gold bg-panel px-1.5 py-0.5 font-data text-[9.5px] uppercase text-gold">
+                          <span className="rounded-[1px] border border-line-gold bg-panel px-1.5 py-0.5 font-data text-[10.5px] uppercase text-gold">
                             {w.releasedGlobal ? `GL ${w.globalTier}` : `CN ${w.cnTier}`}
                           </span>
                         </div>
-                        <div className="truncate font-editorial text-[13px] italic text-ink-muted">
+                        <div className="truncate font-ui text-[12px] text-ink-muted">
                           {w.subPathLabel} — {w.role}
                         </div>
                       </div>

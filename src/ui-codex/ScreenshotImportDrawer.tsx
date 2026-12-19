@@ -354,7 +354,7 @@ export function ScreenshotImportDrawer({
             const f = e.dataTransfer.files?.[0]
             if (f) handleFile(f, activeKind === "stats" && statsScanCount > 0)
           }}
-          className="relative border border-dashed border-gold/50 bg-panel-sunken p-4 sm:p-5 rounded-[2px]"
+          className="relative border border-dashed border-gold/50 bg-panel-sunken p-5 rounded-[2px]"
         >
           <CornerFiligree size={8} />
           <input
@@ -378,7 +378,7 @@ export function ScreenshotImportDrawer({
                 <div className="font-display text-[13px] font-semibold tracking-[0.06em] uppercase text-ink">
                   Drop, Upload, or Paste (Ctrl+V)
                 </div>
-                <p className="mt-0.5 font-editorial text-[14px] italic text-ink-muted">
+                <p className="mt-1 font-ui text-[13px] leading-relaxed text-ink-muted">
                   Local offline LSTM OCR — no server uploads, no API keys required.
                 </p>
               </div>
@@ -389,7 +389,7 @@ export function ScreenshotImportDrawer({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={scanning}
-                className="codex-btn-gold flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-semibold disabled:opacity-60"
+                className="codex-btn-gold flex items-center gap-1.5 px-3.5 py-2 text-[12px] font-semibold disabled:opacity-60"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>{sourceBlob ? "New Image" : "Upload Image"}</span>
@@ -419,9 +419,9 @@ export function ScreenshotImportDrawer({
             </div>
           </div>
 
-          <div className="codex-rule-t mt-3.5 flex flex-wrap items-center justify-between gap-2 pt-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 font-display text-[9.5px] tracking-[0.14em] uppercase text-ink-subtle">Mode:</span>
+          <div className="codex-rule-t mt-4 flex flex-wrap items-center justify-between gap-3 pt-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-0.5 font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Mode:</span>
               {(
                 [
                   { id: "auto", label: "Auto" },
@@ -433,7 +433,7 @@ export function ScreenshotImportDrawer({
                   key={m.id}
                   type="button"
                   onClick={() => setModePreference(m.id)}
-                  className={`rounded-[1px] border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  className={`rounded-[1px] border px-3 py-1 text-[12px] font-medium transition-colors ${
                     modePreference === m.id
                       ? "border-gold bg-gold-wash text-gold"
                       : "border-line bg-panel text-ink-muted hover:text-ink"
@@ -445,8 +445,8 @@ export function ScreenshotImportDrawer({
             </div>
 
             {sourceBlob && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-display text-[9.5px] tracking-[0.14em] uppercase text-ink-subtle">Crop:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Crop:</span>
                 {CROP_PRESETS.map(p => (
                   <button
                     key={p.id}
@@ -456,7 +456,7 @@ export function ScreenshotImportDrawer({
                       setCropId(p.id)
                       void runOcrPipeline(sourceBlob, p.id, false)
                     }}
-                    className={`rounded-[1px] border px-2 py-1 text-[10.5px] transition-colors ${
+                    className={`rounded-[1px] border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                       cropId === p.id
                         ? "border-gold bg-gold-wash text-gold"
                         : "border-line bg-panel text-ink-muted hover:text-ink"
@@ -488,23 +488,23 @@ export function ScreenshotImportDrawer({
         )}
 
         {!sourceBlob && !scanning && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="codex-plaque p-4">
-              <div className="flex items-center gap-2 font-display text-[11.5px] font-semibold tracking-[0.08em] uppercase text-gold">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="codex-plaque p-5">
+              <div className="flex items-center gap-2 font-ui text-[12px] font-semibold tracking-[0.06em] uppercase text-gold">
                 <Layers className="h-4 w-4" />
                 <span>Weapon &amp; Armor Tooltips</span>
               </div>
-              <p className="mt-1.5 font-editorial text-[14px] italic text-ink-muted">
+              <p className="mt-2 font-ui text-[13px] leading-relaxed text-ink-muted">
                 Reads Set Bonus, Tier, Base Line, 4 tuned affixes, and 6th Attunement directly into any slot.
               </p>
             </div>
-            <div className="codex-plaque p-4">
-              <div className="flex items-center gap-2 font-display text-[11.5px] font-semibold tracking-[0.08em] uppercase text-celadon">
+            <div className="codex-plaque p-5">
+              <div className="flex items-center gap-2 font-ui text-[12px] font-semibold tracking-[0.06em] uppercase text-celadon">
                 <ClipboardPaste className="h-4 w-4" />
                 <span>Character Details Menus</span>
               </div>
-              <p className="mt-1.5 font-editorial text-[14px] italic text-ink-muted">
-                Paste multiple scrolled screenshots via <strong>+ Merge Scroll</strong> to fill your Meridian Ledger.
+              <p className="mt-2 font-ui text-[13px] leading-relaxed text-ink-muted">
+                Paste multiple scrolled screenshots via <strong className="font-semibold text-ink">+ Merge Scroll</strong> to fill your Meridian Ledger.
               </p>
             </div>
           </div>
@@ -514,13 +514,13 @@ export function ScreenshotImportDrawer({
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <span className="font-display text-[10px] tracking-[0.14em] uppercase text-ink-subtle">Source Scroll</span>
+                <span className="font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Source Scroll</span>
                 <div className="flex items-center gap-1.5">
                   {processedUrl && (
                     <button
                       type="button"
                       onClick={() => setShowProcessed(p => !p)}
-                      className={`border px-2 py-0.5 text-[10.5px] rounded-[1px] ${
+                      className={`border px-2.5 py-1 text-[11.5px] font-medium rounded-[1px] ${
                         showProcessed ? "border-gold bg-gold-wash text-gold" : "border-line text-ink-muted"
                       }`}
                     >
@@ -530,7 +530,7 @@ export function ScreenshotImportDrawer({
                   <button
                     type="button"
                     onClick={() => setShowRawText(r => !r)}
-                    className="flex items-center gap-1 border border-line px-2 py-0.5 text-[10.5px] text-ink-muted hover:text-ink rounded-[1px]"
+                    className="flex items-center gap-1 border border-line px-2.5 py-1 text-[11.5px] font-medium text-ink-muted hover:text-ink rounded-[1px]"
                   >
                     <FileText className="h-3 w-3" />
                     <span>Raw</span>
@@ -555,33 +555,33 @@ export function ScreenshotImportDrawer({
                     applyParsedResults(e.target.value, false)
                   }}
                   rows={7}
-                  className="codex-input w-full p-2.5 text-[11px] text-ink-muted"
+                  className="codex-input w-full p-3 text-[12px] leading-relaxed text-ink-muted"
                 />
               )}
             </div>
 
             {hasScanResult && (
-              <div className="codex-plaque space-y-4 p-4 lg:col-span-7">
+              <div className="codex-plaque space-y-5 p-5 lg:col-span-7">
                 {activeKind === "gear" ? (
                   <>
-                    <div className="codex-rule-b flex flex-wrap items-center justify-between gap-2 pb-3">
+                    <div className="codex-rule-b flex flex-wrap items-center justify-between gap-2 pb-3.5">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-celadon" />
-                        <span className="font-display text-[12px] font-semibold tracking-[0.08em] uppercase text-ink">
+                        <span className="font-display text-[12.5px] font-semibold tracking-[0.08em] uppercase text-ink">
                           Verified Piece Extraction
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={applyGearToBuild}
-                        className="codex-btn-gold px-4 py-1.5 text-[11px] font-semibold"
+                        className="codex-btn-gold px-4 py-1.5 text-[12px] font-semibold"
                       >
                         Apply to {SLOT_LABELS[stagedSlotId]}
                       </button>
                     </div>
 
                     {gearWarnings.length > 0 && (
-                      <div className="space-y-1 border border-gold/45 bg-gold-wash px-3 py-2 text-[11.5px] text-gold rounded-[2px]">
+                      <div className="space-y-1.5 border border-gold/45 bg-gold-wash px-3.5 py-2.5 text-[12.5px] leading-relaxed text-gold rounded-[2px]">
                         {gearWarnings.map((w, idx) => (
                           <div key={`${w.lineIndex}-${idx}`} className="flex items-center gap-1.5">
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -591,18 +591,18 @@ export function ScreenshotImportDrawer({
                       </div>
                     )}
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <label className="space-y-1 sm:col-span-2">
-                        <span className="font-display text-[10px] tracking-[0.12em] uppercase text-ink-subtle">Piece Name</span>
+                    <div className="grid gap-3.5 sm:grid-cols-3">
+                      <label className="space-y-1.5 sm:col-span-2">
+                        <span className="block font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Piece Name</span>
                         <input
                           type="text"
                           value={stagedName}
                           onChange={e => setStagedName(e.target.value)}
-                          className="codex-input w-full px-2.5 py-2 text-[13px]"
+                          className="codex-input w-full px-3 py-2 text-[13px]"
                         />
                       </label>
-                      <div className="space-y-1">
-                        <span className="font-display text-[10px] tracking-[0.12em] uppercase text-ink-subtle">Target Slot</span>
+                      <div className="space-y-1.5">
+                        <span className="block font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Target Slot</span>
                         <CodexSelect
                           ariaLabel="Target Gear Slot"
                           options={slotOptions}
@@ -613,13 +613,13 @@ export function ScreenshotImportDrawer({
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="space-y-1">
-                        <span className="font-display text-[10px] tracking-[0.12em] uppercase text-ink-subtle">Set Bonus</span>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <span className="block font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Set Bonus</span>
                         <CodexSelect ariaLabel="Extracted Set Bonus" options={setOptions} value={stagedSetId} onChange={setStagedSetId} />
                       </div>
-                      <div className="space-y-1">
-                        <span className="font-display text-[10px] tracking-[0.12em] uppercase text-ink-subtle">Gear Tier</span>
+                      <div className="space-y-1.5">
+                        <span className="block font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">Gear Tier</span>
                         <CodexSelect
                           ariaLabel="Extracted Gear Tier"
                           options={tierOptions}
@@ -630,13 +630,13 @@ export function ScreenshotImportDrawer({
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {stagedLines.map((line, idx) => {
                         const cap = tierAffixAnchor(stagedTier, line.stat)
                         const meta = TUNING_STAT_BY_KEY[line.stat]
                         return (
-                          <div key={line.id} className="flex flex-wrap items-center gap-2 border border-line bg-panel-sunken p-2 rounded-[2px]">
-                            <span className="w-10 shrink-0 font-data text-[10px] uppercase text-ink-subtle">
+                          <div key={line.id} className="flex flex-wrap items-center gap-2.5 border border-line bg-panel-sunken p-2.5 rounded-[2px]">
+                            <span className="w-11 shrink-0 font-data text-[11.5px] font-medium uppercase text-ink-subtle">
                               {idx === 0 ? "Base" : `L${idx + 1}`}
                             </span>
                             <div className="min-w-[170px] flex-1">
@@ -659,9 +659,9 @@ export function ScreenshotImportDrawer({
                                 const nextVal = Number(e.target.value) || 0
                                 setStagedLines(prev => prev.map((p, i) => (i === idx ? { ...p, value: nextVal } : p)))
                               }}
-                              className="codex-input w-20 px-2 py-1 text-right text-[12px]"
+                              className="codex-input w-20 px-2.5 py-1.5 text-right text-[13px]"
                             />
-                            <span className="w-14 text-right font-data text-[10.5px] text-ink-subtle">
+                            <span className="w-16 text-right font-data text-[11.5px] text-ink-subtle">
                               /{cap}
                               {meta.unit}
                             </span>
@@ -669,8 +669,8 @@ export function ScreenshotImportDrawer({
                         )
                       })}
 
-                      <div className="flex flex-wrap items-center gap-2 border border-indigo/40 bg-indigo-wash p-2 rounded-[2px]">
-                        <label className="flex w-10 shrink-0 items-center gap-1 font-data text-[10px] font-semibold uppercase text-indigo">
+                      <div className="flex flex-wrap items-center gap-2.5 border border-indigo/40 bg-indigo-wash p-2.5 rounded-[2px]">
+                        <label className="flex w-11 shrink-0 items-center gap-1 font-data text-[11.5px] font-semibold uppercase text-indigo">
                           <input
                             type="checkbox"
                             checked={stagedAttuneOn}
@@ -694,22 +694,22 @@ export function ScreenshotImportDrawer({
                           aria-label="Extracted Attunement Value"
                           value={stagedAttuneValue}
                           onChange={e => setStagedAttuneValue(Number(e.target.value) || 0)}
-                          className="codex-input w-20 px-2 py-1 text-right text-[12px] text-indigo"
+                          className="codex-input w-20 px-2.5 py-1.5 text-right text-[13px] text-indigo"
                         />
                       </div>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="codex-rule-b flex flex-wrap items-center justify-between gap-2 pb-3">
+                    <div className="codex-rule-b flex flex-wrap items-center justify-between gap-2 pb-3.5">
                       <div>
                         <div className="flex items-center gap-2">
                           <MetricGlyph metric="gauge" className="h-4 w-4" />
-                          <span className="font-display text-[12px] font-semibold tracking-[0.08em] uppercase text-ink">
+                          <span className="font-display text-[12.5px] font-semibold tracking-[0.08em] uppercase text-ink">
                             Character Stats ({statEntries.length} detected)
                           </span>
                         </div>
-                        <p className="font-editorial text-[13px] italic text-ink-muted">Applies to Meridian Ledger</p>
+                        <p className="mt-0.5 font-ui text-[13px] leading-relaxed text-ink-muted">Applies to Meridian Ledger</p>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -720,9 +720,9 @@ export function ScreenshotImportDrawer({
                               setStagedStats({})
                               setStatsScanCount(0)
                             }}
-                            className="codex-btn-ink flex items-center gap-1 px-2.5 py-1.5 text-[11px]"
+                            className="codex-btn-ink flex items-center gap-1 px-3 py-1.5 text-[12px]"
                           >
-                            <RotateCcw className="h-3 w-3" />
+                            <RotateCcw className="h-3.5 w-3.5" />
                             <span>Clear</span>
                           </button>
                         )}
@@ -730,7 +730,7 @@ export function ScreenshotImportDrawer({
                           type="button"
                           disabled={statEntries.length === 0}
                           onClick={applyStatsToBuild}
-                          className="codex-btn-gold px-4 py-1.5 text-[11px] font-semibold disabled:opacity-50"
+                          className="codex-btn-gold px-4 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                         >
                           Apply Stats
                         </button>
@@ -738,17 +738,17 @@ export function ScreenshotImportDrawer({
                     </div>
 
                     {statEntries.length === 0 ? (
-                      <div className="border border-line bg-panel-sunken p-4 text-center font-editorial text-[14px] italic text-ink-muted">
+                      <div className="border border-line bg-panel-sunken p-5 text-center font-ui text-[13px] leading-relaxed text-ink-muted">
                         No character attribute rows matched in this crop. Try switching to Full Image above.
                       </div>
                     ) : (
-                      <div className="grid max-h-[360px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                      <div className="grid max-h-[360px] gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
                         {statEntries.map(([key, row]) => (
                           <div
                             key={key}
-                            className="flex items-center justify-between gap-2 border border-line bg-panel-sunken px-3 py-2 rounded-[2px]"
+                            className="flex items-center justify-between gap-2.5 border border-line bg-panel-sunken px-3.5 py-2.5 rounded-[2px]"
                           >
-                            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
                               <input
                                 type="checkbox"
                                 checked={row.enabled}
@@ -760,7 +760,7 @@ export function ScreenshotImportDrawer({
                                 }
                                 className="h-3.5 w-3.5 accent-gold"
                               />
-                              <span className="truncate text-[12px] font-medium text-ink">{row.label}</span>
+                              <span className="truncate text-[13px] font-medium text-ink">{row.label}</span>
                             </label>
                             <div className="flex items-center gap-1">
                               <input
@@ -774,9 +774,9 @@ export function ScreenshotImportDrawer({
                                     [key]: { ...prev[key], value: val },
                                   }))
                                 }}
-                                className="codex-input w-20 px-2 py-1 text-right text-[12px] text-gold"
+                                className="codex-input w-20 px-2.5 py-1.5 text-right text-[13px] text-gold"
                               />
-                              <span className="w-3 font-data text-[10.5px] text-ink-subtle">{row.unit}</span>
+                              <span className="w-3.5 font-data text-[11.5px] text-ink-subtle">{row.unit}</span>
                             </div>
                           </div>
                         ))}

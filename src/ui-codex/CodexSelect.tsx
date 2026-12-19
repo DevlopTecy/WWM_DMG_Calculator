@@ -199,7 +199,7 @@ export function CodexSelect({
 
             <div className="max-h-72 divide-y divide-line/60 overflow-y-auto p-1">
               {filtered.length === 0 ? (
-                <div className="px-3 py-4 text-center font-editorial text-[14px] italic text-ink-muted">
+                <div className="px-3 py-4 text-center font-ui text-[13px] text-ink-muted">
                   No matching entry
                 </div>
               ) : (
@@ -214,7 +214,7 @@ export function CodexSelect({
                       aria-selected={isSelected}
                       onMouseEnter={() => setHighlightIdx(idx)}
                       onClick={() => handleSelect(opt.value)}
-                      className={`flex w-full items-center justify-between gap-2.5 px-2.5 py-2 text-left transition-colors ${
+                      className={`flex w-full items-center justify-between gap-2.5 px-3 py-2.5 text-left transition-colors ${
                         isSelected
                           ? "bg-gold-wash text-gold"
                           : isHighlighted
@@ -224,22 +224,22 @@ export function CodexSelect({
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         {opt.icon && (
-                          <div className="codex-sprite-well flex h-7 w-7 shrink-0 items-center justify-center p-1">
+                          <div className="codex-sprite-well flex h-7.5 w-7.5 shrink-0 items-center justify-center p-1">
                             {opt.icon}
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className={`truncate text-[12.5px] font-medium ${isSelected ? "text-gold" : "text-ink"}`}>
+                            <span className={`truncate text-[13px] font-medium ${isSelected ? "text-gold" : "text-ink"}`}>
                               {opt.label}
                             </span>
                             {opt.badge && (
-                              <span className="shrink-0 rounded-[1px] border border-line bg-panel-sunken px-1.5 py-0.5 font-data text-[9.5px] uppercase text-ink-muted">
+                              <span className="shrink-0 rounded-[1px] border border-line bg-panel-sunken px-1.5 py-0.5 font-data text-[10.5px] uppercase text-ink-muted">
                                 {opt.badge}
                               </span>
                             )}
                           </div>
-                          {opt.subLabel && <div className="truncate text-[11px] text-ink-subtle">{opt.subLabel}</div>}
+                          {opt.subLabel && <div className="mt-0.5 truncate text-[12px] text-ink-subtle">{opt.subLabel}</div>}
                         </div>
                       </div>
                       {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-gold" />}

@@ -94,9 +94,9 @@ export function CombatScrollView({
               Combat Scroll
             </h1>
           </div>
-          <p className="mt-1 font-editorial text-[15px] italic text-ink-muted">
+          <p className="mt-1.5 font-ui text-[14px] leading-relaxed text-ink-muted">
             {rotation.totalDurationSec.toFixed(1)}s sequence · {formatNum(rotation.totalDamage)} total damage ·{" "}
-            <span className="not-italic font-data font-semibold text-gold">{formatNum(rotation.rotationDps, 1)} DPS</span>
+            <span className="font-data font-semibold text-gold">{formatNum(rotation.rotationDps, 1)} DPS</span>
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export function CombatScrollView({
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`px-3.5 py-1.5 font-display text-[11px] font-medium tracking-[0.08em] uppercase transition-colors rounded-[1px] ${
+              className={`px-3.5 py-1.5 font-ui text-[12px] font-semibold tracking-[0.05em] uppercase transition-colors rounded-[1px] ${
                 subTab === t.id ? "bg-gold text-on-gold" : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -124,18 +124,18 @@ export function CombatScrollView({
 
       {subTab === "sources" && (
         <div className="space-y-6">
-          <section className="codex-plaque-double p-5 sm:p-6">
+          <section className="codex-plaque-double p-6 sm:p-7">
             <CornerFiligree size={10} />
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-[13px] font-semibold tracking-[0.14em] uppercase text-gold">
                 Damage Share by Discipline
               </h2>
-              <span className="font-editorial text-[13.5px] italic text-ink-muted">
+              <span className="font-ui text-[13.5px] leading-relaxed text-ink-muted">
                 Weapon, Mystic Art &amp; Divinecraft contribution
               </span>
             </div>
 
-            <div className="mt-5 flex h-4 w-full gap-0.5 overflow-hidden bg-panel-sunken p-0.5 border border-line">
+            <div className="mt-6 flex h-5 w-full gap-0.5 overflow-hidden bg-panel-sunken p-0.5 border border-line rounded-[2px]">
               {categories.map((cat, idx) => (
                 <FlexBar
                   key={cat.id}
@@ -146,7 +146,7 @@ export function CombatScrollView({
               ))}
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {categories.map((cat, idx) => {
                 const iconUrl =
                   cat.id === "weapon1"
@@ -157,10 +157,10 @@ export function CombatScrollView({
                 return (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between gap-2.5 border border-line bg-panel-sunken px-3 py-2.5 rounded-[2px]"
+                    className="flex items-center justify-between gap-3 border-t border-line/75 pt-3.5 pb-1"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="codex-sprite-well flex h-8 w-8 shrink-0 items-center justify-center p-1">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="codex-sprite-well flex h-9 w-9 shrink-0 items-center justify-center p-1.5">
                         {iconUrl ? (
                           <img src={iconUrl} alt="" className="codex-sprite-img h-full w-full object-contain" />
                         ) : cat.id === "mystic" ? (
@@ -170,14 +170,14 @@ export function CombatScrollView({
                         )}
                       </span>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <span className={`h-1.5 w-1.5 shrink-0 rotate-45 ${INK_SEGMENTS[idx] ?? "bg-gold"}`} />
-                          <span className="truncate text-[12px] font-medium text-ink">{cat.name}</span>
+                          <span className="truncate text-[13px] font-semibold text-ink">{cat.name}</span>
                         </div>
-                        <div className="font-data text-[10.5px] text-ink-subtle">{formatNum(cat.damage, 0)} DMG</div>
+                        <div className="mt-0.5 font-data text-[11.5px] text-ink-muted">{formatNum(cat.damage, 0)} DMG</div>
                       </div>
                     </div>
-                    <span className="font-data text-[13px] font-semibold text-gold">{cat.pct.toFixed(1)}%</span>
+                    <span className="font-data text-[14px] font-semibold text-gold">{cat.pct.toFixed(1)}%</span>
                   </div>
                 )
               })}
@@ -186,38 +186,38 @@ export function CombatScrollView({
 
           <ScrollDivider label="Hit Formula Waterfall · MV 1.0" />
 
-          <section className="codex-plaque p-5 sm:p-6">
+          <section className="codex-plaque p-6 sm:p-7">
             <CornerFiligree size={9} />
-            <div className="codex-rule-b flex flex-wrap items-baseline justify-between gap-2 pb-3">
-              <span className="font-display text-[12px] tracking-[0.14em] uppercase text-ink-muted">
+            <div className="codex-rule-b flex flex-wrap items-baseline justify-between gap-2 pb-3.5">
+              <span className="font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-muted">
                 Five-Stage Settlement Ledger
               </span>
-              <span className="font-data text-[11.5px] text-ink-muted">
+              <span className="font-data text-[12.5px] text-ink-muted">
                 Expected <span className="text-gold">{formatNum(damage.expectedDph, 0)}</span> · Crit{" "}
                 <span className="text-celadon">{formatNum(damage.critAvg, 0)}</span> · Affinity{" "}
                 <span className="text-indigo">{formatNum(damage.affinityHit, 0)}</span>
               </span>
             </div>
 
-            <div className="mt-4 space-y-3.5">
+            <div className="mt-5 space-y-4.5">
               {damage.waterfall.map((stage, i) => {
                 const maxVal = Math.max(1, damage.waterfall[damage.waterfall.length - 1]?.value ?? 1)
                 const pct = Math.min(100, (stage.value / maxVal) * 100)
                 return (
-                  <div key={stage.stage} className="space-y-1.5">
-                    <div className="flex items-baseline gap-1 text-[13px]">
-                      <span className="font-display text-[10.5px] text-gold/80 mr-1.5">
+                  <div key={stage.stage} className="space-y-2">
+                    <div className="flex items-baseline gap-1.5 text-[13.5px]">
+                      <span className="font-data text-[11.5px] font-semibold text-gold/85 mr-1">
                         {["I.", "II.", "III.", "IV.", "V."][i] ?? `${i + 1}.`}
                       </span>
-                      <span className="font-medium text-ink">{stage.stage}</span>
-                      <span className="hidden text-[11.5px] font-editorial italic text-ink-subtle sm:inline ml-1.5">
+                      <span className="font-semibold text-ink">{stage.stage}</span>
+                      <span className="hidden font-ui text-[13px] leading-relaxed text-ink-subtle sm:inline ml-1.5">
                         {stage.detail}
                       </span>
                       <span className="codex-dotted-leader" />
-                      <span className="font-data font-semibold text-gold">{formatNum(stage.value, 0)}</span>
+                      <span className="font-data text-[13.5px] font-semibold text-gold">{formatNum(stage.value, 0)}</span>
                     </div>
-                    <div className="h-[3px] w-full bg-panel-sunken">
-                      <FlexBar className="h-full bg-gradient-to-r from-indigo/70 via-celadon/80 to-gold" widthPct={Math.max(5, pct)} />
+                    <div className="h-[4px] w-full bg-panel-sunken rounded-[1px]">
+                      <FlexBar className="h-full bg-gradient-to-r from-indigo/70 via-celadon/80 to-gold rounded-[1px]" widthPct={Math.max(5, pct)} />
                     </div>
                   </div>
                 )
@@ -241,24 +241,24 @@ export function CombatScrollView({
               },
               { label: "DMG / Vitality", value: formatNum(rotation.damagePerVitality, 0), tone: "text-indigo" },
             ].map(cell => (
-              <div key={cell.label} className="p-4 text-center">
-                <div className="font-display text-[9.5px] tracking-[0.16em] uppercase text-ink-subtle">{cell.label}</div>
-                <div className={`mt-1 font-data text-[18px] font-semibold ${cell.tone}`}>{cell.value}</div>
+              <div key={cell.label} className="p-5 text-center">
+                <div className="font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">{cell.label}</div>
+                <div className={`mt-1.5 font-data text-[20px] font-semibold ${cell.tone}`}>{cell.value}</div>
               </div>
             ))}
           </div>
 
           {/* Horizontal Scrollable Bamboo-Slip Rotation Ribbon */}
-          <div className="codex-plaque-double p-5">
+          <div className="codex-plaque-double p-6 sm:p-7">
             <CornerFiligree size={10} />
-            <div className="codex-rule-b mb-4 flex items-center justify-between pb-2.5">
-              <span className="font-display text-[12px] tracking-[0.14em] uppercase text-gold">
+            <div className="codex-rule-b mb-5 flex items-center justify-between gap-2 pb-3">
+              <span className="font-display text-[13px] font-semibold tracking-[0.12em] uppercase text-gold">
                 Active Choreography Scroll ({rotation.skills.length} Slips)
               </span>
-              <span className="font-editorial text-[13px] italic text-ink-muted">Scroll horizontally →</span>
+              <span className="font-ui text-[13px] leading-relaxed text-ink-muted">Scroll horizontally →</span>
             </div>
 
-            <div className="codex-no-scrollbar flex gap-2.5 overflow-x-auto pb-3">
+            <div className="codex-no-scrollbar flex gap-3 overflow-x-auto pb-3">
               {rotation.skills.map((sr, idx) => {
                 const wIcon =
                   sr.source === "weapon1"
@@ -275,15 +275,15 @@ export function CombatScrollView({
                 return (
                   <div
                     key={sr.id}
-                    className={`flex w-[156px] shrink-0 flex-col justify-between border border-line border-t-2 ${sourceAccent} bg-panel-sunken p-3 rounded-[2px]`}
+                    className={`flex w-[180px] shrink-0 flex-col justify-between border border-line/80 border-t-2 ${sourceAccent} bg-panel-sunken p-4 rounded-[2px]`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="font-data text-[10px] text-ink-subtle">#{idx + 1}</span>
-                        <span className="font-data text-[10px] text-gold">{sr.durationSec.toFixed(2)}s</span>
+                        <span className="font-data text-[11.5px] text-ink-subtle">#{idx + 1}</span>
+                        <span className="font-data text-[11.5px] font-medium text-gold">{sr.durationSec.toFixed(2)}s</span>
                       </div>
 
-                      <div className="mt-2.5 flex justify-center">
+                      <div className="mt-3 flex justify-center">
                         <span className="codex-sprite-well flex h-11 w-11 items-center justify-center p-1.5">
                           {wIcon ? (
                             <img src={wIcon} alt="" className="codex-sprite-img h-full w-full object-contain" />
@@ -293,41 +293,41 @@ export function CombatScrollView({
                         </span>
                       </div>
 
-                      <div className="mt-2.5 text-center text-[12px] font-semibold text-ink leading-snug line-clamp-2 min-h-[32px]">
+                      <div className="mt-3 text-center text-[13px] font-semibold text-ink leading-snug line-clamp-2 min-h-[36px]">
                         {sr.name}
                       </div>
-                      <div className="mt-1 text-center font-data text-[11.5px] font-semibold text-gold">
+                      <div className="mt-1.5 text-center font-data text-[13px] font-semibold text-gold">
                         {formatNum(sr.totalDamage, 0)}
                       </div>
-                      <div className="text-center font-data text-[10px] text-ink-subtle">
+                      <div className="mt-0.5 text-center font-data text-[11.5px] text-ink-subtle">
                         {sr.dpsSharePct.toFixed(1)}% share
                       </div>
                     </div>
 
-                    <div className="codex-rule-t mt-3 flex items-center justify-center gap-1 pt-2">
+                    <div className="codex-rule-t mt-3.5 flex items-center justify-center gap-1.5 pt-2.5">
                       <button
                         type="button"
                         onClick={() => moveStep(idx, -1)}
                         aria-label="Move slip left"
-                        className="codex-btn-ink p-1 text-ink-muted"
+                        className="codex-btn-ink p-1.5 text-ink-muted"
                       >
-                        <ArrowLeft className="h-3 w-3" />
+                        <ArrowLeft className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => moveStep(idx, 1)}
                         aria-label="Move slip right"
-                        className="codex-btn-ink p-1 text-ink-muted"
+                        className="codex-btn-ink p-1.5 text-ink-muted"
                       >
-                        <ArrowRight className="h-3 w-3" />
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => removeStep(idx)}
                         aria-label="Remove slip"
-                        className="codex-btn-seal p-1"
+                        className="codex-btn-seal p-1.5"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -337,18 +337,18 @@ export function CombatScrollView({
           </div>
 
           {/* Append Skill Palette */}
-          <div className="codex-plaque p-4 sm:p-5">
-            <div className="mb-3 flex items-center gap-2 font-display text-[11px] tracking-[0.14em] uppercase text-ink-muted">
+          <div className="codex-plaque p-6 sm:p-7">
+            <div className="mb-3.5 flex items-center gap-2 font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-muted">
               <Plus className="h-3.5 w-3.5 text-gold" />
               <span>Inscribe Skill onto Scroll</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {primaryWeapon.skills.map(s => (
                 <button
                   key={`w1-${s.id}`}
                   type="button"
                   onClick={() => appendSkill("weapon1", s.id)}
-                  className="rounded-[2px] border border-gold/40 bg-gold-wash px-2.5 py-1 text-[11.5px] font-medium text-ink hover:border-gold hover:text-gold"
+                  className="rounded-[2px] border border-gold/40 bg-gold-wash px-3 py-1.5 text-[12px] font-medium text-ink hover:border-gold hover:text-gold"
                 >
                   + {s.name}
                 </button>
@@ -358,7 +358,7 @@ export function CombatScrollView({
                   key={`w2-${s.id}`}
                   type="button"
                   onClick={() => appendSkill("weapon2", s.id)}
-                  className="rounded-[2px] border border-celadon/40 bg-celadon-wash px-2.5 py-1 text-[11.5px] font-medium text-ink hover:border-celadon hover:text-celadon"
+                  className="rounded-[2px] border border-celadon/40 bg-celadon-wash px-3 py-1.5 text-[12px] font-medium text-ink hover:border-celadon hover:text-celadon"
                 >
                   + {s.name}
                 </button>
@@ -368,7 +368,7 @@ export function CombatScrollView({
                   key={`m-${m.id}`}
                   type="button"
                   onClick={() => appendSkill("mystic", m.id)}
-                  className="rounded-[2px] border border-indigo/40 bg-indigo-wash px-2.5 py-1 text-[11.5px] font-medium text-ink hover:border-indigo hover:text-indigo"
+                  className="rounded-[2px] border border-indigo/40 bg-indigo-wash px-3 py-1.5 text-[12px] font-medium text-ink hover:border-indigo hover:text-indigo"
                 >
                   + {m.name}
                 </button>
@@ -379,30 +379,30 @@ export function CombatScrollView({
       )}
 
       {subTab === "order" && (
-        <section className="codex-plaque p-5 sm:p-6">
+        <section className="codex-plaque p-6 sm:p-7">
           <CornerFiligree size={9} />
           <h2 className="font-display text-[13px] font-semibold tracking-[0.14em] uppercase text-gold">
             Ranked Technique Contribution
           </h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full text-left text-[13.5px]">
               <thead>
-                <tr className="codex-rule-b font-display text-[10px] tracking-[0.14em] uppercase text-ink-subtle">
-                  <th className="py-2.5 pr-3 font-medium">Technique</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Casts</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Duration</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Total DMG</th>
-                  <th className="py-2.5 pl-3 text-right font-medium">Share</th>
+                <tr className="codex-rule-b font-ui text-[11.5px] font-semibold tracking-[0.06em] uppercase text-ink-subtle">
+                  <th className="py-3 pr-3">Technique</th>
+                  <th className="px-3 py-3 text-right">Casts</th>
+                  <th className="px-3 py-3 text-right">Duration</th>
+                  <th className="px-3 py-3 text-right">Total DMG</th>
+                  <th className="py-3 pl-3 text-right">Share</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60 font-data">
                 {rankedSkills.map(row => (
                   <tr key={row.name} className="transition-colors hover:bg-panel-raised/60">
-                    <td className="py-3 pr-3 font-ui font-medium text-ink">{row.name}</td>
-                    <td className="px-3 py-3 text-right text-ink-muted">{row.casts}</td>
-                    <td className="px-3 py-3 text-right text-ink-muted">{row.duration.toFixed(2)}s</td>
-                    <td className="px-3 py-3 text-right font-semibold text-ink">{formatNum(row.damage, 0)}</td>
-                    <td className="py-3 pl-3 text-right text-gold">{row.sharePct.toFixed(1)}%</td>
+                    <td className="py-3.5 pr-3 font-ui font-medium text-ink">{row.name}</td>
+                    <td className="px-3 py-3.5 text-right text-ink-muted">{row.casts}</td>
+                    <td className="px-3 py-3.5 text-right text-ink-muted">{row.duration.toFixed(2)}s</td>
+                    <td className="px-3 py-3.5 text-right font-semibold text-ink">{formatNum(row.damage, 0)}</td>
+                    <td className="py-3.5 pl-3 text-right text-gold">{row.sharePct.toFixed(1)}%</td>
                   </tr>
                 ))}
               </tbody>

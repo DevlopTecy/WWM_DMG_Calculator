@@ -54,10 +54,10 @@ export function CodexDrawer({
           <div className="flex min-w-0 items-center gap-3">
             <ChopSeal text={seal} tone="cinnabar" size="sm" />
             <div className="min-w-0">
-              <h2 className="truncate font-display text-[15px] font-semibold tracking-[0.09em] uppercase text-ink sm:text-[16px]">
+              <h2 className="truncate font-display text-[16px] font-semibold tracking-[0.07em] uppercase text-ink sm:text-[17px]">
                 {title}
               </h2>
-              {subtitle && <p className="mt-0.5 truncate font-editorial text-[14px] italic text-ink-muted">{subtitle}</p>}
+              {subtitle && <p className="mt-1 truncate font-ui text-[13px] leading-snug text-ink-muted">{subtitle}</p>}
             </div>
           </div>
           <button
