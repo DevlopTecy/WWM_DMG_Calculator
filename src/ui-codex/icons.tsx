@@ -93,7 +93,6 @@ export function setIconUrl(setId: string | undefined): string | undefined {
   return `${BASE}icons/sets/${setId}.png`
 }
 
-/** Custom crisp SVG slot silhouettes so Weapon/Disc/Pendant/Helmet/Armor/Greaves/Bracer look distinct. */
 export function SlotIcon({ slotId, className = "h-4 w-4" }: { slotId: GearSlotId; className?: string }) {
   switch (slotId) {
     case "weapon1":
@@ -102,7 +101,7 @@ export function SlotIcon({ slotId, className = "h-4 w-4" }: { slotId: GearSlotId
       return <Swords className={className} />
     case "disc":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <circle cx="12" cy="12" r="8.5" />
           <circle cx="12" cy="12" r="2.8" />
           <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" strokeLinecap="round" />
@@ -110,7 +109,7 @@ export function SlotIcon({ slotId, className = "h-4 w-4" }: { slotId: GearSlotId
       )
     case "pendant":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <path d="M8 3h8l-2 4h-4L8 3Z" strokeLinejoin="round" />
           <path d="M12 7l4.5 5.2L12 18.5 7.5 12.2 12 7Z" strokeLinejoin="round" />
           <path d="M12 18.5V22" strokeLinecap="round" />
@@ -118,27 +117,27 @@ export function SlotIcon({ slotId, className = "h-4 w-4" }: { slotId: GearSlotId
       )
     case "helmet":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <path d="M5 14a7 7 0 0 1 14 0v4.5l-2.5 1.5h-9L5 18.5V14Z" strokeLinejoin="round" />
           <path d="M12 4v6M8 14h8" strokeLinecap="round" />
         </svg>
       )
     case "armor":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <path d="M8 4l4 2.5L16 4l4 3-2 4.5V20H6v-8.5L4 7l4-3Z" strokeLinejoin="round" />
           <path d="M12 6.5V20" strokeLinecap="round" />
         </svg>
       )
     case "greaves":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <path d="M7 4h4l1 9-1.5 7H6l1-7V4ZM13 4h4l1 9-1 7h-4.5l-.5-7V4Z" strokeLinejoin="round" />
         </svg>
       )
     case "wristguards":
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+        <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.65">
           <path d="M7 5h10l1.5 7-1.5 7H7l-1.5-7L7 5Z" strokeLinejoin="round" />
           <path d="M6.5 10h11M6.5 14h11" strokeLinecap="round" />
         </svg>
@@ -149,13 +148,13 @@ export function SlotIcon({ slotId, className = "h-4 w-4" }: { slotId: GearSlotId
 export function PathBadgeIcon({ pathId, className = "h-4 w-4" }: { pathId: PathId; className?: string }) {
   switch (pathId) {
     case "bellstrike":
-      return <Zap className={`${className} text-mist`} />
+      return <Zap className={`${className} text-indigo`} />
     case "bamboocut":
-      return <Wind className={`${className} text-rose`} />
+      return <Wind className={`${className} text-cinnabar`} />
     case "stonesplit":
-      return <Mountain className={`${className} text-sand`} />
+      return <Mountain className={`${className} text-gold`} />
     case "silkbind":
-      return <Feather className={`${className} text-sage`} />
+      return <Feather className={`${className} text-celadon`} />
   }
 }
 
@@ -163,35 +162,35 @@ export function StatIcon({ stat, className = "h-4 w-4" }: { stat: TuningStatKey;
   switch (stat) {
     case "maxPhysAtk":
     case "minPhysAtk":
-      return <Sword className={`${className} text-sand`} />
+      return <Sword className={`${className} text-gold`} />
     case "maxPathAtk":
     case "minPathAtk":
     case "offPathMinAtk":
     case "formlessAtk":
-      return <Sparkles className={`${className} text-mist`} />
+      return <Sparkles className={`${className} text-indigo`} />
     case "precisionRatePct":
-      return <Crosshair className={`${className} text-sage`} />
+      return <Crosshair className={`${className} text-celadon`} />
     case "critRatePct":
-      return <Target className={`${className} text-sand`} />
+      return <Target className={`${className} text-gold`} />
     case "affinityRatePct":
-      return <Gem className={`${className} text-mist`} />
+      return <Gem className={`${className} text-indigo`} />
     case "critDmgBonusPct":
     case "affinityDmgBonusPct":
-      return <Flame className={`${className} text-sand`} />
+      return <Flame className={`${className} text-gold`} />
     case "penetration":
     case "formlessPenetration":
-      return <Shield className={`${className} text-rose`} />
+      return <Shield className={`${className} text-cinnabar`} />
     case "weaponDmgBoostPct":
     case "chargedDmgBoostPct":
-      return <Swords className={`${className} text-sand`} />
+      return <Swords className={`${className} text-gold`} />
     case "mysticDmgBoostPct":
-      return <Wand2 className={`${className} text-mist`} />
+      return <Wand2 className={`${className} text-indigo`} />
     case "bossDmgBoostPct":
-      return <Award className={`${className} text-rose`} />
+      return <Award className={`${className} text-cinnabar`} />
     case "agility":
     case "power":
     case "momentum":
-      return <Activity className={`${className} text-sage`} />
+      return <Activity className={`${className} text-celadon`} />
   }
 }
 
@@ -205,17 +204,17 @@ export function ConditionGlyph({
   className?: string
 }) {
   if (kind === "divinecraft") {
-    if (id?.startsWith("fire")) return <Flame className={`${className} text-sand`} />
-    if (id?.startsWith("water")) return <Droplets className={`${className} text-mist`} />
-    if (id?.startsWith("poison")) return <FlaskConical className={`${className} text-sage`} />
+    if (id?.startsWith("fire")) return <Flame className={`${className} text-gold`} />
+    if (id?.startsWith("water")) return <Droplets className={`${className} text-indigo`} />
+    if (id?.startsWith("poison")) return <FlaskConical className={`${className} text-celadon`} />
     return <Sparkles className={`${className} text-ink-muted`} />
   }
-  if (kind === "script") return <ScrollText className={`${className} text-mist`} />
-  if (kind === "bowRing") return <Compass className={`${className} text-sand`} />
-  if (kind === "food") return <Utensils className={`${className} text-sage`} />
-  if (kind === "innerWay") return <BookOpen className={`${className} text-sand`} />
-  if (kind === "tier") return <Layers className={`${className} text-sand`} />
-  return <ShieldAlert className={`${className} text-mist`} />
+  if (kind === "script") return <ScrollText className={`${className} text-indigo`} />
+  if (kind === "bowRing") return <Compass className={`${className} text-gold`} />
+  if (kind === "food") return <Utensils className={`${className} text-celadon`} />
+  if (kind === "innerWay") return <BookOpen className={`${className} text-gold`} />
+  if (kind === "tier") return <Layers className={`${className} text-gold`} />
+  return <ShieldAlert className={`${className} text-indigo`} />
 }
 
 export function MetricGlyph({
@@ -227,18 +226,18 @@ export function MetricGlyph({
 }) {
   switch (metric) {
     case "precision":
-      return <Crosshair className={`${className} text-sage`} />
+      return <Crosshair className={`${className} text-celadon`} />
     case "crit":
-      return <Target className={`${className} text-sand`} />
+      return <Target className={`${className} text-gold`} />
     case "affinity":
-      return <Gem className={`${className} text-mist`} />
+      return <Gem className={`${className} text-indigo`} />
     case "attack":
-      return <Swords className={`${className} text-sand`} />
+      return <Swords className={`${className} text-gold`} />
     case "abrasion":
-      return <ShieldAlert className={`${className} text-rose`} />
+      return <ShieldAlert className={`${className} text-cinnabar`} />
     case "normal":
       return <Sword className={`${className} text-ink-muted`} />
     case "gauge":
-      return <Gauge className={`${className} text-sand`} />
+      return <Gauge className={`${className} text-gold`} />
   }
 }

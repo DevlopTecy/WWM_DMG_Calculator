@@ -13,6 +13,7 @@ import type {
 } from "@/engine/types"
 
 import { MetricGlyph, PathBadgeIcon, StatIcon } from "./icons"
+import { ChopSeal, CornerFiligree, ScrollDivider } from "./Ornaments"
 
 const PATH_ORDER: PathId[] = ["bellstrike", "stonesplit", "silkbind", "bamboocut"]
 
@@ -37,7 +38,7 @@ function formatNum(value: number, digits = 0): string {
   })
 }
 
-function StatNumberCell({
+function LedgerRow({
   label,
   value,
   unit,
@@ -60,14 +61,21 @@ function StatNumberCell({
   const displayValue = draft !== null ? draft : Number.isFinite(value) ? String(value) : "0"
 
   return (
-    <div className="rounded-xl border border-line/80 bg-surface-2/45 px-3 py-2.5 transition-colors focus-within:border-sand/60 hover:border-line-strong">
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {icon && <span className="shrink-0">{icon}</span>}
-          <span className="truncate text-[13px] font-medium text-ink" title={label}>
-            {label}
+    <div className="min-w-0 border-b border-line/45 py-2 last:border-b-0">
+      <div className="flex min-w-0 items-baseline gap-1">
+        {icon && (
+          <span className="mr-1 shrink-0 self-center" aria-hidden="true">
+            {icon}
           </span>
-        </div>
+        )}
+        <label
+          title={label}
+          className="min-w-0 shrink truncate text-[12.5px] font-medium text-ink sm:text-[13px]"
+        >
+          {label}
+        </label>
+
+        <span className="codex-dotted-leader" aria-hidden="true" />
 
         <div className="relative shrink-0">
           <input
@@ -91,12 +99,12 @@ function StatNumberCell({
               }
             }}
             onBlur={() => setDraft(null)}
-            className={`w-24 rounded-lg border border-line bg-surface py-1.5 font-data text-[13px] font-medium text-ink transition-colors [appearance:textfield] focus:border-sand focus:outline-none sm:w-28 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
-              unit === "%" ? "pl-2.5 pr-6 text-right" : "px-2.5 text-right"
+            className={`codex-input w-[78px] py-0.5 text-right text-[12.5px] font-medium sm:w-[92px] sm:text-[13px] ${
+              unit === "%" ? "pl-1.5 pr-4" : "px-1.5"
             }`}
           />
           {unit === "%" && (
-            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-data text-[11px] text-ink-subtle">
+            <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 font-data text-[10.5px] text-ink-subtle">
               %
             </span>
           )}
@@ -104,8 +112,12 @@ function StatNumberCell({
       </div>
 
       {effValue !== undefined && effLabel && (
-        <div className="mt-1 flex items-center justify-between gap-2 pl-6 font-data text-[11.5px] text-mist">
-          <span className="truncate">{effLabel}:</span>
+        <div
+          className={`mt-0.5 flex min-w-0 items-center justify-between gap-2 font-data text-[10.5px] leading-tight text-celadon ${
+            icon ? "pl-5" : ""
+          }`}
+        >
+          <span className="truncate opacity-85">{effLabel}:</span>
           <span className="shrink-0 font-semibold">{effValue}</span>
         </div>
       )}
@@ -113,7 +125,7 @@ function StatNumberCell({
   )
 }
 
-export function CharacterStatsView({
+export function MeridianLedgerView({
   config,
   damage,
   mainDps,
@@ -199,36 +211,48 @@ export function CharacterStatsView({
   const primaryArchetypeLabel = ARCHETYPE_LABELS[primaryWeapon.archetype] ?? "Primary Weapon"
 
   return (
-    <div className="min-w-0 space-y-6">
-      {/* Top Header Bar */}
-      <div className="space-y-3.5 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0 space-y-1">
+    <div className="codex-reveal min-w-0 space-y-5">
+      {/* Compact Header Plaque */}
+      <header className="codex-plaque-double min-w-0 p-4 sm:p-5">
+        <CornerFiligree size={10} />
+
+        <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-center">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[20px] font-semibold tracking-tight text-ink">Character Stats</h1>
+              <ChopSeal text="脉" tone={isCustomMode ? "gold" : "celadon"} size="sm" />
+              <h1 className="font-display text-[20px] font-semibold tracking-[0.1em] uppercase text-ink sm:text-[24px]">
+                Meridian Ledger
+              </h1>
               <span
-                className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-data text-[11px] font-semibold ${
+                className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 font-display text-[9.5px] font-semibold tracking-[0.12em] uppercase ${
                   isCustomMode
-                    ? "border border-sand/40 bg-sand-container/60 text-sand"
-                    : "border border-sage/35 bg-sage-container/60 text-sage"
+                    ? "border-gold/50 bg-gold-wash text-gold"
+                    : "border-celadon/45 bg-celadon-wash text-celadon"
                 }`}
               >
                 {isCustomMode ? "Custom Numbers" : "Auto from Gear"}
               </span>
             </div>
-            <p className="text-[12px] text-ink-muted">
-              Type your exact in-game Character Details numbers, copy from your equipped gear, or scan a screenshot
+            <p className="mt-1 font-editorial text-[14px] italic text-ink-muted sm:text-[15px]">
+              Inscribe exact Character Details figures, copy equipped gear baselines, or import a stats sheet
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {/* Segmented Mode Pill */}
-            <div className="inline-flex rounded-full border border-line bg-surface-2 p-1">
+          <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
+            {/* Segmented Mode Toggle */}
+            <div
+              role="group"
+              aria-label="Stats source mode"
+              className="inline-flex rounded-[2px] border border-line-gold bg-panel-sunken p-0.5"
+            >
               <button
                 type="button"
                 onClick={() => onToggleOverride(false)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-                  !isCustomMode ? "bg-sand text-on-sand shadow-sm" : "text-ink-muted hover:text-ink"
+                aria-pressed={!isCustomMode}
+                className={`whitespace-nowrap rounded-[1px] px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
+                  !isCustomMode
+                    ? "bg-celadon text-on-celadon"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 Auto from Gear
@@ -236,44 +260,53 @@ export function CharacterStatsView({
               <button
                 type="button"
                 onClick={() => onToggleOverride(true)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-                  isCustomMode ? "bg-sand text-on-sand shadow-sm" : "text-ink-muted hover:text-ink"
+                aria-pressed={isCustomMode}
+                className={`whitespace-nowrap rounded-[1px] px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
+                  isCustomMode
+                    ? "bg-gold text-on-gold"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 Custom Numbers
               </button>
             </div>
 
-            {/* Live DPS Pill */}
-            <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sand/40 bg-sand-container/40 px-3.5 py-1.5 font-data text-[12px] font-semibold text-sand">
-              <span>{mainDps.toLocaleString("en-US", { maximumFractionDigits: 1 })} DPS</span>
+            {/* Live DPS Brass Counter */}
+            <div className="inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-[2px] border border-gold/55 bg-gold-wash px-3 py-1">
+              <span className="font-display text-[9px] font-semibold tracking-[0.16em] uppercase text-ink-subtle">
+                DPS
+              </span>
+              <span className="font-data text-[13.5px] font-semibold text-gold">
+                {mainDps.toLocaleString("en-US", { maximumFractionDigits: 1 })}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
+        {/* Utility Action Strip */}
+        <div className="codex-rule-t mt-3.5 flex flex-wrap items-center gap-2 pt-3">
           <button
             type="button"
             onClick={() => onCopyGearNumbersWithPatch()}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line-strong bg-surface-2/80 px-3 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-sand/60 hover:text-sand"
+            className="codex-btn-ink inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="h-3.5 w-3.5 text-gold" />
             <span>Copy Gear Numbers</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenScanner}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-sand/45 bg-sand-container/35 px-3 py-1.5 text-[12px] font-medium text-sand transition-colors hover:border-sand hover:bg-sand-container/60"
+            className="codex-btn-seal inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium"
           >
             <Camera className="h-3.5 w-3.5" />
-            <span>Scan Screenshot</span>
+            <span>Scan Stats Sheet</span>
           </button>
 
           <button
             type="button"
             onClick={onResetOverride}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-surface-2/50 px-3 py-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-rose/50 hover:text-rose"
+            className="codex-btn-ink inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-medium text-ink-muted hover:border-cinnabar/70 hover:text-cinnabar"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -283,204 +316,225 @@ export function CharacterStatsView({
             type="button"
             onClick={() => setShowAllPaths(prev => !prev)}
             aria-pressed={showAllPaths}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors sm:ml-auto ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors sm:ml-auto ${
               showAllPaths
-                ? "border-mist/50 bg-mist-container/60 text-mist"
-                : "border-line bg-surface-2/50 text-ink-muted hover:border-line-strong hover:text-ink"
+                ? "border-celadon/60 bg-celadon-wash text-celadon"
+                : "border-line-gold bg-panel-raised text-ink-muted hover:border-gold hover:text-gold"
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Show All 4 Element Paths</span>
+            <span>Show All 4 Paths</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mode / Attribute Hint Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface/70 px-3.5 py-2 text-[12px] text-ink-muted">
-        <span>
+      {/* Scholar's Annotation Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-line/75 bg-panel-sunken/45 px-3 py-1.5 text-[12px] text-ink-muted">
+        <span className="font-editorial text-[13.5px] italic">
           {isCustomMode
-            ? "Custom Numbers mode active — calculator uses your direct Character Details inputs below."
-            : "Auto from Gear mode — editing any stat below automatically copies your gear baseline into Custom Numbers."}
+            ? "Custom Numbers active — damage calculations read your direct Character Details entries below."
+            : "Auto from Gear active — altering any entry below copies your gear baseline into Custom Numbers."}
         </span>
         {config.conditions.includeAttributeConversions && (
-          <span className="font-data text-[11px] text-mist">
-            Attr Conversions ON (Power/Agility/Momentum add to Eff. ATK, Crit & Affinity)
+          <span className="font-data text-[10.5px] text-celadon">
+            Attr Conversions ON · Power/Agility/Momentum feed Eff. values
           </span>
         )}
       </div>
 
-      {/* Two-Column Stat Cards Grid */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {/* Card 1: Attack & Core Attributes */}
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-          <div className="mb-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Swords className="h-4 w-4 text-sand" />
-              <h2 className="text-[15px] font-semibold text-ink">Attack & Core Attributes</h2>
+      <ScrollDivider label="天机谱 · Meridian Folio" />
+
+      {/* 2-Column Ruled Ledger Grid */}
+      <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+        {/* Section I: Core Combat & Attributes */}
+        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+          <CornerFiligree size={9} />
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Swords className="h-4 w-4 shrink-0 text-gold" />
+              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+                I. Core Combat &amp; Attributes
+              </h2>
             </div>
-            <span className="font-data text-[11px] text-ink-subtle">vs {damage.enemy.id}</span>
+            <span className="shrink-0 font-data text-[10.5px] text-ink-subtle">
+              vs {damage.enemy.id}
+            </span>
           </div>
 
-          <div className="space-y-2">
-            <StatNumberCell
+          <div className="min-w-0">
+            <LedgerRow
               label="Min Physical Attack"
               value={sheet.minPhysAtk}
               step="1"
               effLabel="Eff. Min Physical ATK"
               effValue={formatNum(resolved.minPhysAtk, 1)}
-              icon={<StatIcon stat="minPhysAtk" className="h-4 w-4" />}
+              icon={<StatIcon stat="minPhysAtk" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ minPhysAtk: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Max Physical Attack"
               value={sheet.maxPhysAtk}
               step="1"
               effLabel="Eff. Max Physical ATK"
               effValue={formatNum(resolved.maxPhysAtk, 1)}
-              icon={<StatIcon stat="maxPhysAtk" className="h-4 w-4" />}
+              icon={<StatIcon stat="maxPhysAtk" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ maxPhysAtk: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Power"
               value={sheet.power}
               step="1"
-              icon={<StatIcon stat="power" className="h-4 w-4" />}
+              icon={<StatIcon stat="power" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ power: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Agility"
               value={sheet.agility}
               step="1"
-              icon={<StatIcon stat="agility" className="h-4 w-4" />}
+              icon={<StatIcon stat="agility" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ agility: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Momentum"
               value={sheet.momentum}
               step="1"
-              icon={<StatIcon stat="momentum" className="h-4 w-4" />}
+              icon={<StatIcon stat="momentum" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ momentum: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Precision Rate"
               value={sheet.precisionRatePct}
               unit="%"
               step="0.1"
               effLabel="Effective Precision"
               effValue={`${resolved.effectivePrecisionPct.toFixed(1)}%`}
-              icon={<StatIcon stat="precisionRatePct" className="h-4 w-4" />}
+              icon={<StatIcon stat="precisionRatePct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ precisionRatePct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Critical Rate"
               value={sheet.critRatePct}
               unit="%"
               step="0.1"
               effLabel="Effective Critical"
               effValue={`${resolved.cappedCritPct.toFixed(1)}%`}
-              icon={<StatIcon stat="critRatePct" className="h-4 w-4" />}
+              icon={<StatIcon stat="critRatePct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ critRatePct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Direct Critical Rate"
               value={sheet.directCritRatePct}
               unit="%"
               step="0.1"
               effLabel="Final Critical"
               effValue={`${resolved.finalCritPct.toFixed(1)}%`}
-              icon={<MetricGlyph metric="crit" className="h-4 w-4" />}
+              icon={<MetricGlyph metric="crit" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ directCritRatePct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Affinity Rate"
               value={sheet.affinityRatePct}
               unit="%"
               step="0.1"
               effLabel="Effective Affinity"
               effValue={`${resolved.cappedAffinityPct.toFixed(1)}%`}
-              icon={<StatIcon stat="affinityRatePct" className="h-4 w-4" />}
+              icon={<StatIcon stat="affinityRatePct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ affinityRatePct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Direct Affinity Rate"
               value={sheet.directAffinityRatePct}
               unit="%"
               step="0.1"
               effLabel="Final Affinity"
               effValue={`${resolved.finalAffinityPct.toFixed(1)}%`}
-              icon={<MetricGlyph metric="affinity" className="h-4 w-4" />}
+              icon={<MetricGlyph metric="affinity" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ directAffinityRatePct: v })}
             />
           </div>
         </section>
 
-        {/* Card 2: Path & Formless Attacks & Penetration */}
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-          <div className="mb-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <PathBadgeIcon pathId={primaryWeapon.path} className="h-4 w-4" />
-              <h2 className="text-[15px] font-semibold text-ink">Path & Formless Attacks & Penetration</h2>
+        {/* Section II: Element Paths & Penetration */}
+        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+          <CornerFiligree size={9} />
+          <div className="codex-rule-b mb-2.5 flex items-center justify-between gap-2 pb-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <PathBadgeIcon pathId={primaryWeapon.path} className="h-4 w-4 shrink-0" />
+              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+                II. Element Paths &amp; Penetration
+              </h2>
             </div>
-            <span className="font-data text-[11px] text-mist">{PATH_LABELS[primaryWeapon.path]}</span>
+            <span className="shrink-0 font-data text-[10.5px] text-celadon">
+              {PATH_LABELS[primaryWeapon.path]}
+            </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             {visiblePaths.map(pathId => {
               const pathLabel = PATH_LABELS[pathId]
               const isPrimary = pathId === primaryWeapon.path
               const minKey = `${pathId}MinAtk` as const
               const maxKey = `${pathId}MaxAtk` as const
               const penKey = `${pathId}Penetration` as const
+
               return (
                 <div
                   key={pathId}
-                  className={`space-y-2 rounded-xl border p-2.5 ${
-                    isPrimary ? "border-mist/35 bg-mist-container/15" : "border-line/70 bg-surface-2/25"
+                  className={`min-w-0 py-1.5 pl-3 pr-2 ${
+                    isPrimary
+                      ? "border-l-2 border-gold/65 bg-panel-sunken/40"
+                      : "border-l border-line bg-panel-sunken/15"
                   }`}
                 >
-                  <div className="flex items-center justify-between px-1">
-                    <div className="flex items-center gap-1.5">
-                      <PathBadgeIcon pathId={pathId} className="h-3.5 w-3.5" />
-                      <span className="text-[12px] font-semibold text-ink">{pathLabel}</span>
+                  <div className="mb-1 flex items-center justify-between gap-2 border-b border-line/50 pb-1">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <PathBadgeIcon pathId={pathId} className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate font-display text-[10.5px] font-semibold tracking-[0.1em] uppercase text-ink">
+                        {pathLabel}
+                      </span>
                     </div>
-                    <span className="font-data text-[10px] uppercase tracking-wider text-ink-subtle">
-                      {isPrimary ? "Primary Weapon Path" : "Off-Path"}
+                    <span className="shrink-0 font-data text-[9.5px] tracking-[0.1em] uppercase text-ink-subtle">
+                      {isPrimary ? "Primary Path" : "Off-Path"}
                     </span>
                   </div>
 
-                  <StatNumberCell
+                  <LedgerRow
                     label={`Min ${pathLabel} Attack`}
                     value={getPathMinAtk(pathId)}
                     step="1"
                     effLabel={isPrimary ? "Eff. Min Path ATK" : undefined}
                     effValue={isPrimary ? formatNum(resolved.minPathAtk, 1) : undefined}
-                    icon={<StatIcon stat="minPathAtk" className="h-4 w-4" />}
+                    icon={<StatIcon stat="minPathAtk" className="h-3.5 w-3.5" />}
                     onChange={v =>
                       applyPatch(
                         isPrimary ? { [minKey]: v, minPathAtk: v } : { [minKey]: v },
                       )
                     }
                   />
-                  <StatNumberCell
+                  <LedgerRow
                     label={`Max ${pathLabel} Attack`}
                     value={getPathMaxAtk(pathId)}
                     step="1"
                     effLabel={isPrimary ? "Eff. Max Path ATK" : undefined}
                     effValue={isPrimary ? formatNum(resolved.maxPathAtk, 1) : undefined}
-                    icon={<StatIcon stat="maxPathAtk" className="h-4 w-4" />}
+                    icon={<StatIcon stat="maxPathAtk" className="h-3.5 w-3.5" />}
                     onChange={v =>
                       applyPatch(
                         isPrimary ? { [maxKey]: v, maxPathAtk: v } : { [maxKey]: v },
                       )
                     }
                   />
-                  <StatNumberCell
+                  <LedgerRow
                     label={`${pathLabel} Penetration`}
                     value={getPathPen(pathId)}
                     step="0.1"
                     effLabel={isPrimary ? "Eff. Path Penetration" : undefined}
-                    effValue={isPrimary ? (resolved.penetration + resolved.formlessPenetration).toFixed(1) : undefined}
-                    icon={<StatIcon stat="penetration" className="h-4 w-4" />}
+                    effValue={
+                      isPrimary
+                        ? (resolved.penetration + resolved.formlessPenetration).toFixed(1)
+                        : undefined
+                    }
+                    icon={<StatIcon stat="penetration" className="h-3.5 w-3.5" />}
                     onChange={v =>
                       applyPatch(
                         isPrimary ? { [penKey]: v, penetration: v } : { [penKey]: v },
@@ -491,14 +545,14 @@ export function CharacterStatsView({
               )
             })}
 
-            <div className="space-y-2 pt-1">
-              <StatNumberCell
+            <div className="min-w-0 border-t border-line/70 pt-1">
+              <LedgerRow
                 label="Min Formless Attack"
                 value={minFormless}
                 step="1"
                 effLabel="Eff. Formless ATK"
                 effValue={formatNum(resolved.formlessAtk, 1)}
-                icon={<StatIcon stat="formlessAtk" className="h-4 w-4" />}
+                icon={<StatIcon stat="formlessAtk" className="h-3.5 w-3.5" />}
                 onChange={v =>
                   applyPatch({
                     minFormlessAtk: v,
@@ -506,11 +560,11 @@ export function CharacterStatsView({
                   })
                 }
               />
-              <StatNumberCell
+              <LedgerRow
                 label="Max Formless Attack"
                 value={maxFormless}
                 step="1"
-                icon={<StatIcon stat="formlessAtk" className="h-4 w-4" />}
+                icon={<StatIcon stat="formlessAtk" className="h-3.5 w-3.5" />}
                 onChange={v =>
                   applyPatch({
                     maxFormlessAtk: v,
@@ -518,67 +572,70 @@ export function CharacterStatsView({
                   })
                 }
               />
-              <StatNumberCell
+              <LedgerRow
                 label="Physical Penetration"
                 value={sheet.penetration}
                 step="0.1"
                 effLabel="Eff. Physical Pen"
                 effValue={resolved.penetration.toFixed(1)}
-                icon={<StatIcon stat="penetration" className="h-4 w-4" />}
+                icon={<StatIcon stat="penetration" className="h-3.5 w-3.5" />}
                 onChange={v => applyPatch({ penetration: v })}
               />
-              <StatNumberCell
+              <LedgerRow
                 label="Formless Penetration"
                 value={sheet.formlessPenetration}
                 step="0.1"
                 effLabel="Eff. Formless Pen"
                 effValue={resolved.formlessPenetration.toFixed(1)}
-                icon={<StatIcon stat="formlessPenetration" className="h-4 w-4" />}
+                icon={<StatIcon stat="formlessPenetration" className="h-3.5 w-3.5" />}
                 onChange={v => applyPatch({ formlessPenetration: v })}
               />
             </div>
           </div>
         </section>
 
-        {/* Card 3: Damage Multipliers */}
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-          <div className="mb-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-sand" />
-              <h2 className="text-[15px] font-semibold text-ink">Damage Multipliers</h2>
+        {/* Section III: Damage Multipliers */}
+        <section className="codex-plaque min-w-0 p-4 sm:p-5">
+          <CornerFiligree size={9} />
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Sparkles className="h-4 w-4 shrink-0 text-gold" />
+              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+                III. Damage Multipliers
+              </h2>
             </div>
-            <span className="font-data text-[11px] text-ink-subtle">
+            <span className="shrink-0 font-data text-[10.5px] text-ink-subtle">
               Total ×{damage.dmgBonusMultiplier.toFixed(2)}
             </span>
           </div>
 
-          <div className="space-y-2">
-            <StatNumberCell
+          <div className="min-w-0">
+            <LedgerRow
               label="Crit DMG Bonus"
               value={sheet.critDmgBonusPct}
               unit="%"
               step="0.5"
               effLabel="Effective Crit DMG"
               effValue={`${((damage.critMultiplier - 1) * 100).toFixed(1)}% (×${damage.critMultiplier.toFixed(2)})`}
-              icon={<StatIcon stat="critDmgBonusPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="critDmgBonusPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ critDmgBonusPct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Affinity DMG Bonus"
               value={sheet.affinityDmgBonusPct}
               unit="%"
               step="0.5"
               effLabel="Effective Affinity DMG"
               effValue={`${((damage.affinityMultiplier - 1) * 100).toFixed(1)}% (×${damage.affinityMultiplier.toFixed(2)})`}
-              icon={<StatIcon stat="affinityDmgBonusPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="affinityDmgBonusPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ affinityDmgBonusPct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Physical DMG Bonus"
               value={sheet.physDmgBoostPct}
               unit="%"
               step="0.1"
-              icon={<StatIcon stat="minPhysAtk" className="h-4 w-4" />}
+              icon={<StatIcon stat="minPhysAtk" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ physDmgBoostPct: v })}
             />
 
@@ -587,7 +644,7 @@ export function CharacterStatsView({
               const isPrimary = pathId === primaryWeapon.path
               const dmgKey = `${pathId}DmgBoostPct` as const
               return (
-                <StatNumberCell
+                <LedgerRow
                   key={`dmg-${pathId}`}
                   label={`${pathLabel} DMG Bonus`}
                   value={getPathDmgBoost(pathId)}
@@ -595,7 +652,7 @@ export function CharacterStatsView({
                   step="0.1"
                   effLabel={isPrimary ? "Eff. Path DMG Bonus" : undefined}
                   effValue={isPrimary ? `${resolved.pathDmgBoostPct.toFixed(1)}%` : undefined}
-                  icon={<PathBadgeIcon pathId={pathId} className="h-4 w-4" />}
+                  icon={<PathBadgeIcon pathId={pathId} className="h-3.5 w-3.5" />}
                   onChange={v =>
                     applyPatch(
                       isPrimary ? { [dmgKey]: v, pathDmgBoostPct: v } : { [dmgKey]: v },
@@ -605,94 +662,103 @@ export function CharacterStatsView({
               )
             })}
 
-            <StatNumberCell
+            <LedgerRow
               label="All Martial Arts Boost"
               value={sheet.weaponDmgBoostPct}
               unit="%"
               step="0.1"
               effLabel="Eff. Martial Boost"
               effValue={`${resolved.weaponDmgBoostPct.toFixed(1)}%`}
-              icon={<StatIcon stat="weaponDmgBoostPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="weaponDmgBoostPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ weaponDmgBoostPct: v })}
             />
-            <StatNumberCell
-              label={`${primaryArchetypeLabel} / Primary Weapon Boost`}
+            <LedgerRow
+              label={`${primaryArchetypeLabel} DMG Boost`}
               value={sheet.primaryWeaponDmgBoostPct}
               unit="%"
               step="0.1"
-              icon={<StatIcon stat="weaponDmgBoostPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="weaponDmgBoostPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ primaryWeaponDmgBoostPct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Charged Skill DMG Boost"
               value={sheet.chargedDmgBoostPct}
               unit="%"
               step="0.1"
               effLabel="Eff. Charged Boost"
               effValue={`${resolved.chargedDmgBoostPct.toFixed(1)}%`}
-              icon={<StatIcon stat="chargedDmgBoostPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="chargedDmgBoostPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ chargedDmgBoostPct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="All Mystic Skill DMG Boost"
               value={sheet.mysticDmgBoostPct}
               unit="%"
               step="0.1"
               effLabel="Eff. Mystic Boost"
               effValue={`${resolved.mysticDmgBoostPct.toFixed(1)}%`}
-              icon={<StatIcon stat="mysticDmgBoostPct" className="h-4 w-4" />}
+              icon={<StatIcon stat="mysticDmgBoostPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ mysticDmgBoostPct: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Boss DMG Bonus"
               value={sheet.bossDmgBoostPct}
               unit="%"
               step="0.1"
               effLabel="Eff. Boss DMG"
-              effValue={config.conditions.isBossTarget ? `${resolved.bossDmgBoostPct.toFixed(1)}%` : "Target non-boss"}
-              icon={<StatIcon stat="bossDmgBoostPct" className="h-4 w-4" />}
+              effValue={
+                config.conditions.isBossTarget
+                  ? `${resolved.bossDmgBoostPct.toFixed(1)}%`
+                  : "Target non-boss"
+              }
+              icon={<StatIcon stat="bossDmgBoostPct" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ bossDmgBoostPct: v })}
             />
           </div>
         </section>
 
-        {/* Card 4: HP & Defense Sheet */}
-        <section className="min-w-0 self-start rounded-2xl border border-line bg-surface p-4 sm:p-5">
-          <div className="mb-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-sage" />
-              <h2 className="text-[15px] font-semibold text-ink">HP & Defense Sheet</h2>
+        {/* Section IV: Vitality & Defense Almanac */}
+        <section className="codex-plaque min-w-0 self-start p-4 sm:p-5">
+          <CornerFiligree size={9} />
+          <div className="codex-rule-b mb-2 flex items-center justify-between gap-2 pb-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Shield className="h-4 w-4 shrink-0 text-celadon" />
+              <h2 className="truncate font-display text-[12px] font-semibold tracking-[0.12em] uppercase text-gold sm:text-[12.5px]">
+                IV. Vitality &amp; Defense Almanac
+              </h2>
             </div>
-            <span className="font-data text-[11px] text-ink-subtle">Survivability</span>
+            <span className="shrink-0 font-editorial text-[12.5px] italic text-ink-subtle">
+              Survivability
+            </span>
           </div>
 
-          <div className="space-y-2">
-            <StatNumberCell
+          <div className="min-w-0">
+            <LedgerRow
               label="Max HP"
               value={sheet.maxHp}
               step="100"
-              icon={<Heart className="h-4 w-4 text-rose" />}
+              icon={<Heart className="h-3.5 w-3.5 text-cinnabar" />}
               onChange={v => applyPatch({ maxHp: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Body"
               value={sheet.body}
               step="1"
-              icon={<StatIcon stat="power" className="h-4 w-4" />}
+              icon={<StatIcon stat="power" className="h-3.5 w-3.5" />}
               onChange={v => applyPatch({ body: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Physical Defense"
               value={sheet.physicalDefense}
               step="1"
-              icon={<Shield className="h-4 w-4 text-sage" />}
+              icon={<Shield className="h-3.5 w-3.5 text-celadon" />}
               onChange={v => applyPatch({ physicalDefense: v })}
             />
-            <StatNumberCell
+            <LedgerRow
               label="Defense"
               value={sheet.defense}
               step="1"
-              icon={<Shield className="h-4 w-4 text-mist" />}
+              icon={<Shield className="h-3.5 w-3.5 text-indigo" />}
               onChange={v => applyPatch({ defense: v })}
             />
           </div>

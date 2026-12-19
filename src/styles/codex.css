@@ -1,0 +1,400 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-lacquer: var(--lacquer);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-panel-sunken: var(--panel-sunken);
+  --color-line: var(--line);
+  --color-line-gold: var(--gold-dim);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-on-gold: var(--on-gold);
+  --color-gold-wash: var(--gold-wash);
+  --color-cinnabar: var(--cinnabar);
+  --color-on-cinnabar: var(--on-cinnabar);
+  --color-cinnabar-wash: var(--cinnabar-wash);
+  --color-celadon: var(--celadon);
+  --color-on-celadon: var(--on-celadon);
+  --color-celadon-wash: var(--celadon-wash);
+  --color-indigo: var(--indigo);
+  --color-indigo-wash: var(--indigo-wash);
+
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-seal: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-ui: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Imperial Silk Scroll · Xuan Paper (Light Mode) */
+:root {
+  --lacquer: #f0e8da;
+  --panel: #faf5ec;
+  --panel-raised: #ede4d4;
+  --panel-sunken: #e5dac6;
+  --line: rgba(138, 97, 30, 0.2);
+  --gold: #8a611e;
+  --gold-bright: #a67828;
+  --gold-dim: rgba(138, 97, 30, 0.28);
+  --on-gold: #faf5ec;
+  --gold-wash: rgba(138, 97, 30, 0.1);
+  --cinnabar: #a63225;
+  --on-cinnabar: #faf5ec;
+  --cinnabar-wash: rgba(166, 50, 37, 0.11);
+  --celadon: #2a6d62;
+  --on-celadon: #faf5ec;
+  --celadon-wash: rgba(42, 109, 98, 0.11);
+  --indigo: #3e5682;
+  --indigo-wash: rgba(62, 86, 130, 0.11);
+  --ink: #1e1a15;
+  --ink-muted: #5b5247;
+  --ink-subtle: #786d5f;
+  --sprite-plate: #221d18;
+  --sprite-filter: none;
+  --horizon-ink: rgba(74, 62, 48, 0.085);
+  --horizon-ink-far: rgba(74, 62, 48, 0.045);
+  --grain-opacity: 0.04;
+  --ambient-glow: rgba(138, 97, 30, 0.09);
+  --plaque-shadow: 0 12px 32px rgba(45, 32, 16, 0.08), inset 0 1px 0 rgba(255, 252, 245, 0.85);
+}
+
+/* Song / Ming Black Lacquerware & Gold Filigree (Dark Default) */
+html.dark {
+  --lacquer: #090b0d;
+  --panel: #111418;
+  --panel-raised: #171b21;
+  --panel-sunken: #0d0f13;
+  --line: rgba(212, 175, 106, 0.16);
+  --gold: #d4af6a;
+  --gold-bright: #e8c989;
+  --gold-dim: rgba(212, 175, 106, 0.28);
+  --on-gold: #171209;
+  --gold-wash: rgba(212, 175, 106, 0.1);
+  --cinnabar: #c84b3b;
+  --on-cinnabar: #f6ede0;
+  --cinnabar-wash: rgba(200, 75, 59, 0.14);
+  --celadon: #73b5aa;
+  --on-celadon: #0d1c19;
+  --celadon-wash: rgba(115, 181, 170, 0.12);
+  --indigo: #889ec4;
+  --indigo-wash: rgba(136, 158, 196, 0.12);
+  --ink: #eae2d3;
+  --ink-muted: #a29a8c;
+  --ink-subtle: #787064;
+  --sprite-plate: #0d1014;
+  --sprite-filter: drop-shadow(0 2px 6px rgba(212, 175, 106, 0.14));
+  --horizon-ink: rgba(212, 175, 106, 0.055);
+  --horizon-ink-far: rgba(136, 158, 196, 0.045);
+  --grain-opacity: 0.032;
+  --ambient-glow: rgba(212, 175, 106, 0.08);
+  --plaque-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(232, 201, 137, 0.08);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--lacquer);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    outline-color: var(--gold);
+  }
+}
+
+/* Custom subtle scrollbars styled as antique brass tracks */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border-radius: 1px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+/* Silk / Lacquer background grain overlay */
+.codex-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+}
+
+/* Ambient warm halo behind Hero & Pedestals */
+.codex-ambient-bg {
+  background:
+    radial-gradient(680px 420px at 26% 18%, var(--ambient-glow), transparent 68%),
+    radial-gradient(520px 380px at 82% 8%, var(--indigo-wash), transparent 72%),
+    var(--lacquer);
+}
+
+/* Antique chamfered lacquer plaque */
+.codex-plaque {
+  position: relative;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: var(--plaque-shadow);
+}
+
+.codex-plaque-elevated {
+  position: relative;
+  background-color: var(--panel-raised);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  box-shadow: var(--plaque-shadow);
+}
+
+/* Double-framed antique seal plaque for featured centerpiece */
+.codex-plaque-double {
+  position: relative;
+  background-color: var(--panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  box-shadow: var(--plaque-shadow);
+}
+.codex-plaque-double::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+/* Mother-of-pearl (Luodian) weapon sprite recess */
+.codex-sprite-well {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(212, 175, 106, 0.14), transparent 70%),
+    var(--sprite-plate);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+}
+
+.codex-sprite-img {
+  filter: var(--sprite-filter);
+}
+
+/* Primary Gilded Brass Button with subtle light sweep */
+.codex-btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+  color: var(--on-gold);
+  border: 1px solid var(--gold-bright);
+  border-radius: 2px;
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 160ms ease, box-shadow 200ms ease, filter 180ms ease;
+}
+.codex-btn-gold:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(212, 175, 106, 0.24);
+}
+.codex-btn-gold:active {
+  transform: translateY(1px);
+}
+.codex-btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 250, 232, 0.34) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.codex-btn-gold:hover::after {
+  transform: translateX(110%);
+}
+
+/* Secondary etched lacquer button */
+.codex-btn-ink {
+  background-color: var(--panel-raised);
+  color: var(--ink);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+.codex-btn-ink:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Cinnabar wax seal stamp button */
+.codex-btn-seal {
+  background-color: var(--cinnabar-wash);
+  color: var(--cinnabar);
+  border: 1px solid color-mix(in srgb, var(--cinnabar) 55%, transparent);
+  border-radius: 2px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.codex-btn-seal:hover {
+  background-color: color-mix(in srgb, var(--cinnabar) 22%, transparent);
+  border-color: var(--cinnabar);
+}
+
+/* Dotted bronze leader rule used on the Meridian Ledger */
+.codex-dotted-leader {
+  flex: 1 1 auto;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--gold-dim);
+  margin: 0 8px;
+  transform: translateY(-4px);
+}
+
+/* Engraved bottom-border numeric input (zero chunky rounded box) */
+.codex-input {
+  background-color: var(--panel-sunken);
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--gold-dim);
+  border-radius: 1px 1px 0 0;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.codex-input:hover {
+  border-bottom-color: var(--gold);
+}
+.codex-input:focus {
+  outline: none;
+  border-bottom-color: var(--gold-bright);
+  background-color: var(--panel-raised);
+}
+.codex-input::-webkit-inner-spin-button,
+.codex-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.codex-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Cinnabar overcap diagonal ink hatching */
+.codex-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cinnabar) 48%, transparent),
+    color-mix(in srgb, var(--cinnabar) 48%, transparent) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* Engraved rule dividers */
+.codex-rule-b {
+  border-bottom: 1px solid var(--line);
+}
+.codex-rule-t {
+  border-top: 1px solid var(--line);
+}
+.codex-rule-r {
+  border-right: 1px solid var(--line);
+}
+.codex-rule-l {
+  border-left: 1px solid var(--line);
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+.font-seal {
+  font-family: var(--font-seal);
+}
+.font-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compositor-only ambient motion */
+@keyframes armillarySpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes armillarySpinRev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes codexReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.codex-spin-slow {
+  animation: armillarySpin 110s linear infinite;
+  transform-origin: center;
+}
+.codex-spin-rev {
+  animation: armillarySpinRev 150s linear infinite;
+  transform-origin: center;
+}
+.codex-reveal {
+  animation: codexReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.codex-drawer-in {
+  animation: drawerSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-spin-slow,
+  .codex-spin-rev,
+  .codex-reveal,
+  .codex-drawer-in {
+    animation: none !important;
+  }
+  .codex-btn-gold::after {
+    display: none;
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal bamboo-slip timeline where desired */
+.codex-no-scrollbar::-webkit-scrollbar {
+  height: 4px;
+}

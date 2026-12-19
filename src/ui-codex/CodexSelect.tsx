@@ -2,7 +2,7 @@ import { Check, ChevronDown, Search } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
-export type IconSelectOption = {
+export type CodexSelectOption = {
   value: string
   label: string
   subLabel?: string
@@ -11,7 +11,7 @@ export type IconSelectOption = {
   searchText?: string
 }
 
-export function IconSelect({
+export function CodexSelect({
   options,
   value,
   onChange,
@@ -20,9 +20,9 @@ export function IconSelect({
   ariaLabel,
   className = "",
   size = "md",
-  maxMenuWidth = 360,
+  maxMenuWidth = 370,
 }: {
-  options: IconSelectOption[]
+  options: CodexSelectOption[]
   value: string
   onChange: (value: string) => void
   placeholder?: string
@@ -133,7 +133,7 @@ export function IconSelect({
     }
   }
 
-  const padCls = size === "sm" ? "px-2.5 py-1.5 text-[12px]" : "px-3 py-2 text-[13px]"
+  const padCls = size === "sm" ? "px-2.5 py-1.5 text-[12px]" : "px-3 py-2 text-[12.5px]"
 
   return (
     <>
@@ -148,19 +148,19 @@ export function IconSelect({
           setOpen(prev => !prev)
         }}
         onKeyDown={onMenuKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 text-left text-ink transition-colors hover:border-line-strong focus:border-sand focus:outline-none ${padCls} ${className}`}
+        className={`flex w-full items-center justify-between gap-2 rounded-[2px] border border-line-gold bg-panel-sunken text-left text-ink transition-colors hover:border-gold focus:border-gold focus:outline-none ${padCls} ${className}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {selected?.icon && <span className="flex shrink-0 items-center justify-center">{selected.icon}</span>}
           <span className="truncate font-medium text-ink">{selected?.label ?? placeholder}</span>
           {selected?.badge && (
-            <span className="shrink-0 rounded bg-surface px-1.5 py-0.5 font-data text-[10px] text-sand">
+            <span className="shrink-0 rounded-[1px] border border-line-gold bg-gold-wash px-1.5 py-0.5 font-data text-[9.5px] uppercase text-gold">
               {selected.badge}
             </span>
           )}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? "rotate-180 text-sand" : ""}`}
+          className={`h-3.5 w-3.5 shrink-0 text-gold/80 transition-transform ${open ? "rotate-180 text-gold" : ""}`}
         />
       </button>
 
@@ -178,11 +178,11 @@ export function IconSelect({
               bottom: coords.flipUp ? `${window.innerHeight - coords.top}px` : undefined,
               width: `${coords.width}px`,
             }}
-            className="z-[95] overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl"
+            className="z-[95] overflow-hidden rounded-[2px] border border-gold/55 bg-panel shadow-2xl"
           >
             {showSearch && (
-              <div className="flex items-center gap-2 border-b border-line bg-surface-2/60 px-3 py-2">
-                <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+              <div className="codex-rule-b flex items-center gap-2 bg-panel-raised px-3 py-2">
+                <Search className="h-3.5 w-3.5 shrink-0 text-gold/75" />
                 <input
                   ref={searchRef}
                   type="text"
@@ -191,15 +191,17 @@ export function IconSelect({
                     setQuery(e.target.value)
                     setHighlightIdx(0)
                   }}
-                  placeholder="Filter options..."
+                  placeholder="Filter index..."
                   className="w-full bg-transparent text-[12px] text-ink placeholder:text-ink-subtle focus:outline-none"
                 />
               </div>
             )}
 
-            <div className="max-h-72 overflow-y-auto p-1.5">
+            <div className="max-h-72 divide-y divide-line/60 overflow-y-auto p-1">
               {filtered.length === 0 ? (
-                <div className="px-3 py-4 text-center text-[12px] text-ink-muted">No matching option</div>
+                <div className="px-3 py-4 text-center font-editorial text-[14px] italic text-ink-muted">
+                  No matching entry
+                </div>
               ) : (
                 filtered.map((opt, idx) => {
                   const isSelected = opt.value === value
@@ -212,27 +214,27 @@ export function IconSelect({
                       aria-selected={isSelected}
                       onMouseEnter={() => setHighlightIdx(idx)}
                       onClick={() => handleSelect(opt.value)}
-                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                      className={`flex w-full items-center justify-between gap-2.5 px-2.5 py-2 text-left transition-colors ${
                         isSelected
-                          ? "bg-sand-container/60 text-ink"
+                          ? "bg-gold-wash text-gold"
                           : isHighlighted
-                            ? "bg-surface-2 text-ink"
-                            : "text-ink-muted hover:bg-surface-2/70 hover:text-ink"
+                            ? "bg-panel-raised text-ink"
+                            : "text-ink-muted hover:bg-panel-raised/70 hover:text-ink"
                       }`}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         {opt.icon && (
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-[#1b1f26] p-1">
+                          <div className="codex-sprite-well flex h-7 w-7 shrink-0 items-center justify-center p-1">
                             {opt.icon}
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className={`truncate text-[12.5px] font-medium ${isSelected ? "text-sand" : "text-ink"}`}>
+                            <span className={`truncate text-[12.5px] font-medium ${isSelected ? "text-gold" : "text-ink"}`}>
                               {opt.label}
                             </span>
                             {opt.badge && (
-                              <span className="shrink-0 rounded bg-surface-2 px-1.5 py-0.5 font-data text-[10px] text-ink-muted">
+                              <span className="shrink-0 rounded-[1px] border border-line bg-panel-sunken px-1.5 py-0.5 font-data text-[9.5px] uppercase text-ink-muted">
                                 {opt.badge}
                               </span>
                             )}
@@ -240,7 +242,7 @@ export function IconSelect({
                           {opt.subLabel && <div className="truncate text-[11px] text-ink-subtle">{opt.subLabel}</div>}
                         </div>
                       </div>
-                      {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-sand" />}
+                      {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-gold" />}
                     </button>
                   )
                 })

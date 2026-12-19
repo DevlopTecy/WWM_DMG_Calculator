@@ -1,7 +1,7 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
-import "./styles/moonlit.css"
+import "./styles/codex.css"
 import App from "./App"
 
 createRoot(document.getElementById("root")!).render(
